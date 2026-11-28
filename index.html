@@ -67,6 +67,7 @@
     }
     body.editorial-theme #ambient-bg { opacity: 0.16; filter: blur(80px) saturate(140%); }
 
+    /* Sembunyikan iframe tanpa display:none agar pemutaran tetap stabil */
     .audio-hidden {
       position: absolute !important;
       width: 1px !important;
@@ -177,7 +178,7 @@
     <!-- MAIN PLAYER CARD -->
     <section class="surface-card rounded-3xl p-4 sm:p-5 space-y-4">
       <div class="flex items-center justify-between gap-2">
-        <span id="source-badge" class="text-[11px] uppercase tracking-widest opacity-60 font-semibold">Now Playing • Stream</span>
+        <span class="text-[11px] uppercase tracking-widest opacity-60 font-semibold">Now Playing</span>
         <div class="surface-pill p-0.5 rounded-full flex text-xs font-medium">
           <button id="btn-video" onclick="setMediaMode(false)" class="px-3 py-1 rounded-full bg-white/20 shadow-sm transition">🎬 Video</button>
           <button id="btn-audio" onclick="setMediaMode(true)" class="px-3 py-1 rounded-full opacity-65 hover:opacity-100 transition">🎧 Audio</button>
@@ -186,12 +187,11 @@
 
       <!-- Stage Media -->
       <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black/30 border border-white/10 flex items-center justify-center">
-        <div id="player-wrapper" class="w-full h-full">
+        <div id="player-wrapper" class="w-full h-full relative">
           <div id="yt-player"></div>
+          <!-- Shield transparan agar klik di area video tidak membuka menu/link YouTube -->
+          <div id="video-shield" onclick="togglePlay()" class="absolute inset-0 z-10 cursor-pointer" title="Tap untuk Play / Pause"></div>
         </div>
-
-        <!-- Audio HTML5 Player (untuk lagu yang tersimpan di IndexedDB / file audio langsung) -->
-        <audio id="local-audio" class="hidden"></audio>
 
         <div id="audio-stage" class="paused hidden flex-col items-center justify-center p-4 w-full h-full text-center">
           <div class="relative mb-3">
@@ -207,16 +207,11 @@
         </div>
       </div>
 
-      <!-- Info Lagu & Kontrol -->
+      <!-- Info Lagu & Kontrol Utama -->
       <div class="space-y-3">
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <h1 id="now-title" class="font-dynamic-heading font-semibold text-base sm:text-lg truncate">Memuat media...</h1>
-            <p id="now-channel" class="text-xs opacity-65 truncate">Audio Player</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="btn-save-storage" onclick="saveCurrentTrackToStorage()" class="surface-pill px-2.5 py-1.5 rounded-xl text-xs font-medium">💾 Simpan</button>
-          </div>
+        <div>
+          <h1 id="now-title" class="font-dynamic-heading font-semibold text-base sm:text-lg truncate">Memuat media...</h1>
+          <p id="now-channel" class="text-xs opacity-65 truncate">YouTube Stream</p>
         </div>
 
         <div class="space-y-1">
@@ -239,30 +234,20 @@
     <main id="app-views" class="relative">
 
       <!-- 1. BERANDA -->
-      <section id="view-home" class="tab-view view-active space-y-4">
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="font-dynamic-heading font-semibold text-lg">Tersimpan di Storage</h2>
-            <span id="saved-count" class="text-xs opacity-60">0 lagu</span>
-          </div>
-          <div id="saved-list" class="space-y-2"></div>
+      <section id="view-home" class="tab-view view-active space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="font-dynamic-heading font-semibold text-lg">Untuk Kamu (FYP)</h2>
+          <span class="text-xs opacity-60">Trending & Viral</span>
         </div>
-
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="font-dynamic-heading font-semibold text-lg">Untuk Kamu (FYP)</h2>
-            <span class="text-xs opacity-60">Katalog</span>
-          </div>
-          <div id="fyp-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </div>
+        <div id="fyp-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </section>
 
-      <!-- 2. SEARCH -->
+      <!-- 2. SEARCH / TEMPEL LINK -->
       <section id="view-search" class="tab-view view-hidden space-y-4">
         <form onsubmit="handleSearch(event)" class="flex gap-2">
-          <input id="search-input" type="text" placeholder="Cari judul, artis, atau tempel link YT..."
+          <input id="search-input" type="text" placeholder="Tempel link YouTube atau cari judul di FYP..."
             class="surface-card w-full px-4 py-3 rounded-2xl text-sm focus:outline-none" />
-          <button type="submit" class="surface-card px-4 py-3 rounded-2xl text-sm font-medium shrink-0">Cari</button>
+          <button type="submit" class="surface-card px-4 py-3 rounded-2xl text-sm font-medium shrink-0">Putar / Cari</button>
         </form>
         <div id="search-results" class="space-y-2.5"></div>
       </section>
@@ -273,7 +258,7 @@
           <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-cyan-400 to-fuchsia-500 flex items-center justify-center font-bold text-white text-lg">A</div>
           <div>
             <h3 class="font-dynamic-heading font-semibold text-base">Pendengar Airrfyx</h3>
-            <p class="text-xs opacity-65">Airrfyx Liquid Edition • IndexedDB Ready</p>
+            <p class="text-xs opacity-65">Airrfyx Liquid Edition • MediaSession Active</p>
           </div>
         </div>
 
@@ -306,32 +291,11 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    // Catatan: Isi audioUrl dengan URL file audio langsung (.mp3/.ogg) yang bisa diakses & diunduh
     const fypCatalog = [
-      {
-        id: 'jfKfPfyJRdk',
-        title: 'lofi hip hop radio 📚 beats to relax/study to',
-        channel: 'Lofi Girl',
-        audioUrl: ''
-      },
-      {
-        id: '4xDzrJKXOOY',
-        title: 'synthwave radio 🌌 beats to chill/game to',
-        channel: 'Lofi Girl',
-        audioUrl: ''
-      },
-      {
-        id: '5qap5aO4i9A',
-        title: 'Midnight City Chill • Ambient Mix',
-        channel: 'Airrfyx Curated',
-        audioUrl: ''
-      },
-      {
-        id: 'DWcJFNfaw9c',
-        title: 'Deep Focus & Rain Sounds • Acoustic Session',
-        channel: 'Chillhop Music',
-        audioUrl: ''
-      }
+      { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio 📚 beats to relax/study to', channel: 'Lofi Girl' },
+      { id: '4xDzrJKXOOY', title: 'synthwave radio 🌌 beats to chill/game to', channel: 'Lofi Girl' },
+      { id: '5qap5aO4i9A', title: 'Midnight City Chill • Ambient Mix', channel: 'Airrfyx Curated' },
+      { id: 'DWcJFNfaw9c', title: 'Deep Focus & Rain Sounds • Acoustic Session', channel: 'Chillhop Music' }
     ];
 
     let player, timer;
@@ -341,209 +305,107 @@
     let playHistory = [];
     let searchResultsData = [];
     let activeTab = 'home';
-    let playingFromLocalBlob = false;
-    let activeObjectUrl = null;
     const tabOrder = ['home', 'search', 'account'];
 
-    const localAudio = document.getElementById('local-audio');
-
-    // === MODUL INDEXEDDB UNTUK PENYIMPANAN AUDIO LOKAL ===
-    function openMusicDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open('airrfyx_music_db', 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains('tracks')) {
-            db.createObjectStore('tracks', { keyPath: 'id' });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+    function syncMediaSession(track) {
+      if (!('mediaSession' in navigator) || !track) return;
+      const thumbUrl = `https://i.ytimg.com/vi/${track.id}/hqdefault.jpg`;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.title,
+        artist: track.channel,
+        album: 'Airrfyx',
+        artwork: [
+          { src: thumbUrl, sizes: '480x360', type: 'image/jpeg' }
+        ]
       });
-    }
 
-    async function saveTrackBlob(track, blob) {
-      const db = await openMusicDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction('tracks', 'readwrite');
-        tx.objectStore('tracks').put({
-          id: track.id,
-          title: track.title,
-          channel: track.channel,
-          audioUrl: track.audioUrl || '',
-          blob,
-          savedAt: Date.now()
-        });
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => reject(tx.error);
+      navigator.mediaSession.setActionHandler('play', () => {
+        if (player && player.playVideo) player.playVideo();
       });
-    }
-
-    async function getSavedTrack(id) {
-      const db = await openMusicDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction('tracks', 'readonly');
-        const req = tx.objectStore('tracks').get(id);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => reject(req.error);
+      navigator.mediaSession.setActionHandler('pause', () => {
+        if (player && player.pauseVideo) player.pauseVideo();
       });
+      navigator.mediaSession.setActionHandler('previoustrack', playPrev);
+      navigator.mediaSession.setActionHandler('nexttrack', playNext);
     }
 
-    async function getAllSavedTracks() {
-      const db = await openMusicDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction('tracks', 'readonly');
-        const req = tx.objectStore('tracks').getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function renderSavedTracks() {
-      const list = await getAllSavedTracks();
-      document.getElementById('saved-count').innerText = `${list.length} lagu`;
-      const container = document.getElementById('saved-list');
-
-      if (!list.length) {
-        container.innerHTML = `<div class="surface-pill rounded-2xl p-3 text-xs opacity-65">Belum ada lagu tersimpan di storage.</div>`;
-        return;
-      }
-
-      container.innerHTML = list.map((item, idx) => `
-        <div onclick="playSavedByIndex(${idx})" class="surface-card rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="https://i.ytimg.com/vi/${item.id}/mqdefault.jpg" alt="${escapeHtml(item.title)}" class="w-12 h-10 rounded-xl object-cover shrink-0" />
-            <div class="min-w-0">
-              <p class="text-xs font-semibold truncate">${escapeHtml(item.title)}</p>
-              <p class="text-[11px] opacity-60 truncate">${escapeHtml(item.channel)} • Storage</p>
-            </div>
-          </div>
-          <span class="surface-pill px-2.5 py-1 rounded-full text-[11px] shrink-0">▶ Putar</span>
-        </div>
-      `).join('');
-      window.__savedTracksCache = list;
-    }
-
-    async function playSavedByIndex(idx) {
-      const list = window.__savedTracksCache || [];
-      const item = list[idx];
-      if (!item || !item.blob) return;
-
-      currentTrack = item;
-      playingFromLocalBlob = true;
-      updateTrackUI(item, 'Storage Lokal');
-      setMediaMode(true);
-
-      if (player && player.pauseVideo) player.pauseVideo();
-      if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
-
-      activeObjectUrl = URL.createObjectURL(item.blob);
-      localAudio.src = activeObjectUrl;
-      await localAudio.play();
-      syncPlayStateUI(true);
-      addToHistory(item);
-    }
-
-    async function saveCurrentTrackToStorage() {
-      if (!currentTrack) return;
-      if (!navigator.onLine) {
-        showToast('Tidak ada koneksi internet untuk mengunduh');
-        return;
-      }
-      if (!currentTrack.audioUrl) {
-        showToast('Track ini belum punya audioUrl langsung untuk disimpan ke storage');
-        return;
-      }
-
-      try {
-        showToast('Mengunduh file audio ke storage...');
-        const res = await fetch(currentTrack.audioUrl);
-        if (!res.ok) throw new Error('Gagal mengunduh audio');
-        const blob = await res.blob();
-        await saveTrackBlob(currentTrack, blob);
-        await renderSavedTracks();
-        showToast('Berhasil disimpan ke storage lokal');
-      } catch (err) {
-        showToast(`Gagal menyimpan: ${err.message}`);
-      }
-    }
-
-    // === YOUTUBE PLAYER & AUDIO SYNC ===
     function onYouTubeIframeAPIReady() {
       const initial = fypCatalog[0];
       player = new YT.Player('yt-player', {
         width: '100%',
         height: '100%',
         videoId: initial.id,
-        playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+        playerVars: {
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          controls: 0,
+          fs: 0,
+          iv_load_policy: 3
+        },
         events: {
           onReady: () => loadTrack(initial, false),
-          onStateChange: onPlayerStateChange
+          onStateChange: onPlayerStateChange,
+          onError: onPlayerError
         }
       });
     }
 
-    function updateTrackUI(track, sourceLabel) {
+    function onPlayerError(event) {
+      if (event.data === 101 || event.data === 150) {
+        showToast('Video ini memblokir pemutaran di luar YouTube, lanjut ke track berikutnya');
+        playNext();
+      } else {
+        showToast('Gagal memuat media YouTube');
+      }
+    }
+
+    function loadTrack(track, autoPlay = true) {
+      currentTrack = track;
       const thumbUrl = `https://i.ytimg.com/vi/${track.id}/hqdefault.jpg`;
       document.getElementById('now-title').innerText = track.title;
       document.getElementById('now-channel').innerText = track.channel;
-      document.getElementById('source-badge').innerText = `Now Playing • ${sourceLabel}`;
       document.getElementById('audio-cover').src = thumbUrl;
       document.getElementById('ambient-bg').style.backgroundImage = `url('${thumbUrl}')`;
-    }
 
-    async function loadTrack(track, autoPlay = true) {
-      currentTrack = track;
-      const saved = await getSavedTrack(track.id);
+      syncMediaSession(track);
 
-      if (saved && saved.blob) {
-        playingFromLocalBlob = true;
-        updateTrackUI(saved, 'Storage Lokal');
-        if (player && player.pauseVideo) player.pauseVideo();
-        if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
-        activeObjectUrl = URL.createObjectURL(saved.blob);
-        localAudio.src = activeObjectUrl;
-        if (autoPlay) {
-          await localAudio.play();
-          syncPlayStateUI(true);
-        }
-      } else {
-        playingFromLocalBlob = false;
-        localAudio.pause();
-        updateTrackUI(track, 'YouTube Stream');
-        if (autoPlay && player && player.loadVideoById) {
-          player.loadVideoById(track.id);
-        }
+      if (autoPlay && player && player.loadVideoById) {
+        player.loadVideoById(track.id);
+      }
+
+      if (track.channel === 'Direct Link' && player && player.getVideoData) {
+        setTimeout(() => {
+          const info = player.getVideoData();
+          if (info && info.title) {
+            currentTrack.title = info.title;
+            currentTrack.channel = info.author || 'YouTube Link';
+            document.getElementById('now-title').innerText = currentTrack.title;
+            document.getElementById('now-channel').innerText = currentTrack.channel;
+            syncMediaSession(currentTrack);
+          }
+        }, 1200);
       }
 
       addToHistory(track);
     }
 
-    function syncPlayStateUI(isPlaying) {
+    function onPlayerStateChange(e) {
       const playBtn = document.getElementById('play-btn');
       const audioStage = document.getElementById('audio-stage');
-      playBtn.innerText = isPlaying ? '⏸' : '▶';
-      audioStage.classList.toggle('paused', !isPlaying);
-      clearInterval(timer);
-      if (isPlaying) {
+      if (e.data === YT.PlayerState.PLAYING) {
+        playBtn.innerText = '⏸';
+        audioStage.classList.remove('paused');
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+        clearInterval(timer);
         timer = setInterval(updateProgress, 500);
+      } else {
+        playBtn.innerText = '▶';
+        audioStage.classList.add('paused');
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+        clearInterval(timer);
       }
     }
-
-    function onPlayerStateChange(e) {
-      if (playingFromLocalBlob) return;
-      syncPlayStateUI(e.data === YT.PlayerState.PLAYING);
-    }
-
-    localAudio.addEventListener('play', () => {
-      if (playingFromLocalBlob) syncPlayStateUI(true);
-    });
-    localAudio.addEventListener('pause', () => {
-      if (playingFromLocalBlob) syncPlayStateUI(false);
-    });
-    localAudio.addEventListener('ended', () => {
-      if (playingFromLocalBlob) syncPlayStateUI(false);
-    });
 
     function setMediaMode(audioOnly) {
       const wrapper = document.getElementById('player-wrapper');
@@ -567,10 +429,6 @@
     }
 
     function togglePlay() {
-      if (playingFromLocalBlob) {
-        localAudio.paused ? localAudio.play() : localAudio.pause();
-        return;
-      }
       if (!player) return;
       player.getPlayerState() === YT.PlayerState.PLAYING ? player.pauseVideo() : player.playVideo();
     }
@@ -586,28 +444,12 @@
     }
 
     function seekTo(val) {
-      if (playingFromLocalBlob) {
-        if (!isNaN(localAudio.duration) && localAudio.duration > 0) {
-          localAudio.currentTime = (val / 100) * localAudio.duration;
-        }
-        return;
-      }
-      if (player && player.getDuration) {
-        player.seekTo((val / 100) * player.getDuration(), true);
-      }
+      if (player && player.getDuration) player.seekTo((val / 100) * player.getDuration(), true);
     }
 
     function updateProgress() {
-      let cur = 0;
-      let dur = 0;
-      if (playingFromLocalBlob) {
-        cur = localAudio.currentTime || 0;
-        dur = localAudio.duration || 0;
-      } else if (player && player.getCurrentTime && player.getDuration) {
-        cur = player.getCurrentTime() || 0;
-        dur = player.getDuration() || 0;
-      }
-
+      const cur = player.getCurrentTime() || 0;
+      const dur = player.getDuration() || 0;
       if (dur > 0) {
         document.getElementById('seek-bar').value = (cur / dur) * 100;
         document.getElementById('time-cur').innerText = fmtTime(cur);
@@ -685,20 +527,20 @@
       const q = document.getElementById('search-input').value.trim();
       if (!q) return;
 
-      const ytMatch = q.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([a-zA-Z0-9_-]{11})/);
+      const ytMatch = q.match(/(?:youtu\.be\/|(?:music\.)?youtube\.com\/(?:watch\?v=|shorts\/))([a-zA-Z0-9_-]{11})/);
       const resultsEl = document.getElementById('search-results');
 
       if (ytMatch) {
-        const customTrack = { id: ytMatch[1], title: `YouTube Video (${ytMatch[1]})`, channel: 'Direct Link', audioUrl: '' };
+        const customTrack = { id: ytMatch[1], title: `YouTube Video (${ytMatch[1]})`, channel: 'Direct Link' };
         loadTrack(customTrack);
-        showToast('Memutar link YouTube langsung');
+        showToast('Memutar link YouTube langsung di player');
         return;
       }
 
       const filtered = fypCatalog.filter(v => v.title.toLowerCase().includes(q.toLowerCase()) || v.channel.toLowerCase().includes(q.toLowerCase()));
       searchResultsData = filtered.length ? filtered : [
-        { id: 'jfKfPfyJRdk', title: `${q} — Top Result`, channel: 'Curated', audioUrl: '' },
-        { id: '4xDzrJKXOOY', title: `${q} (Chill Mix)`, channel: 'Curated', audioUrl: '' }
+        { id: 'jfKfPfyJRdk', title: `${q} — Chill Mix`, channel: 'Airrfyx FYP' },
+        { id: '4xDzrJKXOOY', title: `${q} — Synth Radio`, channel: 'Airrfyx FYP' }
       ];
 
       resultsEl.innerHTML = searchResultsData.map((item, idx) => `
@@ -757,7 +599,6 @@
     }
 
     renderFYP();
-    renderSavedTracks();
     window.addEventListener('load', () => moveLiquidPill(document.getElementById('nav-home'), false));
     window.addEventListener('resize', () => moveLiquidPill(document.getElementById(`nav-${activeTab}`), false));
   </script>
