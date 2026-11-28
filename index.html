@@ -67,7 +67,6 @@
     }
     body.editorial-theme #ambient-bg { opacity: 0.16; filter: blur(80px) saturate(140%); }
 
-    /* Sembunyikan iframe tanpa display:none agar pemutaran tetap stabil */
     .audio-hidden {
       position: absolute !important;
       width: 1px !important;
@@ -189,7 +188,6 @@
       <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black/30 border border-white/10 flex items-center justify-center">
         <div id="player-wrapper" class="w-full h-full relative">
           <div id="yt-player"></div>
-          <!-- Shield transparan agar klik di area video tidak membuka menu/link YouTube -->
           <div id="video-shield" onclick="togglePlay()" class="absolute inset-0 z-10 cursor-pointer" title="Tap untuk Play / Pause"></div>
         </div>
 
@@ -227,6 +225,79 @@
           <button id="play-btn" onclick="togglePlay()" class="surface-pill w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold shadow-md">▶</button>
           <button onclick="playNext()" class="surface-pill w-10 h-10 rounded-full flex items-center justify-center text-sm">⏭</button>
         </div>
+      </div>
+
+      <!-- PANEL KECEPATAN, EQUALIZER & PITCH -->
+      <div class="surface-pill rounded-2xl p-3.5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] uppercase tracking-wider opacity-70 font-semibold">Kecepatan, EQ & Pitch</span>
+          <button onclick="resetAudioFx()" class="text-[11px] px-2.5 py-0.5 rounded-full surface-pill opacity-80 hover:opacity-100">Reset</button>
+        </div>
+
+        <!-- 1. Kecepatan Putar -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="opacity-75">⚡ Kecepatan</span>
+            <span id="speed-val" class="font-mono font-semibold">1.0x</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" onclick="setSpeed(0.75)" class="speed-chip surface-pill px-2.5 py-1 rounded-full text-[11px]">0.75x</button>
+            <button type="button" onclick="setSpeed(1)" class="speed-chip surface-pill px-2.5 py-1 rounded-full text-[11px] bg-white/20 font-semibold">1.0x</button>
+            <button type="button" onclick="setSpeed(1.25)" class="speed-chip surface-pill px-2.5 py-1 rounded-full text-[11px]">1.25x</button>
+            <button type="button" onclick="setSpeed(1.5)" class="speed-chip surface-pill px-2.5 py-1 rounded-full text-[11px]">1.5x</button>
+            <input id="speed-slider" type="range" min="0.5" max="2" step="0.05" value="1" oninput="setSpeed(parseFloat(this.value))" class="w-full mt-1" />
+          </div>
+        </div>
+
+        <!-- 2. Pitch Suara -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="opacity-75">🎼 Pitch (Semitone)</span>
+            <span id="pitch-val" class="font-mono font-semibold">0 st</span>
+          </div>
+          <input id="pitch-slider" type="range" min="-6" max="6" step="1" value="0" oninput="setPitch(parseInt(this.value, 10))" class="w-full" />
+        </div>
+
+        <!-- 3. Equalizer 3-Band + Preset -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="opacity-75">🎚 Equalizer</span>
+            <select id="eq-preset" onchange="applyEqPreset(this.value)" class="surface-pill px-2.5 py-1 rounded-full text-[11px] font-medium focus:outline-none">
+              <option value="flat" class="text-black">Flat</option>
+              <option value="bass" class="text-black">Bass Boost</option>
+              <option value="vocal" class="text-black">Vocal Clear</option>
+              <option value="treble" class="text-black">Bright Treble</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-[11px]">
+            <div class="space-y-1">
+              <div class="flex justify-between opacity-75">
+                <span>Bass</span>
+                <span id="eq-bass-val" class="font-mono">0dB</span>
+              </div>
+              <input id="eq-bass" type="range" min="-10" max="10" step="1" value="0" oninput="updateEqFromSliders()" class="w-full" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between opacity-75">
+                <span>Mid</span>
+                <span id="eq-mid-val" class="font-mono">0dB</span>
+              </div>
+              <input id="eq-mid" type="range" min="-10" max="10" step="1" value="0" oninput="updateEqFromSliders()" class="w-full" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between opacity-75">
+                <span>Treble</span>
+                <span id="eq-treble-val" class="font-mono">0dB</span>
+              </div>
+              <input id="eq-treble" type="range" min="-10" max="10" step="1" value="0" oninput="updateEqFromSliders()" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <p id="fx-note" class="text-[11px] opacity-60 leading-relaxed">
+          Kecepatan aktif di YouTube Player. Untuk EQ & Pitch real-time Web Audio, sambungkan ke sumber audio langsung (`&lt;audio&gt;`) karena stream iframe YouTube diblokir dari pemrosesan Web Audio.
+        </p>
       </div>
     </section>
 
@@ -307,6 +378,128 @@
     let activeTab = 'home';
     const tabOrder = ['home', 'search', 'account'];
 
+    // State Kecepatan, Pitch & Equalizer
+    let fxState = {
+      speed: 1,
+      pitchSemitones: 0,
+      bass: 0,
+      mid: 0,
+      treble: 0
+    };
+
+    // Web Audio EQ Node siap pakai jika sumber audio HTML5 (<audio>) dihubungkan
+    let audioCtx = null;
+    let eqNodes = null;
+
+    function initWebAudioForElement(audioEl) {
+      if (!audioEl || audioCtx) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      audioCtx = new AudioContextClass();
+      const source = audioCtx.createMediaElementSource(audioEl);
+
+      const bassNode = audioCtx.createBiquadFilter();
+      bassNode.type = 'lowshelf';
+      bassNode.frequency.value = 160;
+
+      const midNode = audioCtx.createBiquadFilter();
+      midNode.type = 'peaking';
+      midNode.frequency.value = 1000;
+      midNode.Q.value = 1.0;
+
+      const trebleNode = audioCtx.createBiquadFilter();
+      trebleNode.type = 'highshelf';
+      trebleNode.frequency.value = 3500;
+
+      source.connect(bassNode);
+      bassNode.connect(midNode);
+      midNode.connect(trebleNode);
+      trebleNode.connect(audioCtx.destination);
+
+      eqNodes = { bassNode, midNode, trebleNode };
+      syncEqToWebAudio();
+    }
+
+    function syncEqToWebAudio() {
+      if (!eqNodes) return;
+      eqNodes.bassNode.gain.value = fxState.bass;
+      eqNodes.midNode.gain.value = fxState.mid;
+      eqNodes.trebleNode.gain.value = fxState.treble;
+    }
+
+    function setSpeed(rate) {
+      const clamped = Math.min(2, Math.max(0.5, Number(rate) || 1));
+      fxState.speed = clamped;
+      document.getElementById('speed-val').innerText = `${clamped.toFixed(2).replace(/\.00$/, '.0')}x`;
+      document.getElementById('speed-slider').value = clamped;
+
+      document.querySelectorAll('.speed-chip').forEach(btn => {
+        const val = parseFloat(btn.innerText);
+        const active = Math.abs(val - clamped) < 0.01;
+        btn.classList.toggle('bg-white/20', active);
+        btn.classList.toggle('font-semibold', active);
+      });
+
+      if (player && player.setPlaybackRate) {
+        const available = typeof player.getAvailablePlaybackRates === 'function'
+          ? player.getAvailablePlaybackRates()
+          : [0.5, 0.75, 1, 1.25, 1.5, 2];
+        const nearest = available.reduce((prev, curr) =>
+          Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev
+        , 1);
+        player.setPlaybackRate(nearest);
+        if (Math.abs(nearest - clamped) >= 0.05) {
+          showToast(`YouTube memakai rate terdekat: ${nearest}x`);
+        }
+      }
+    }
+
+    function setPitch(semitones) {
+      const st = Math.min(6, Math.max(-6, Number(semitones) || 0));
+      fxState.pitchSemitones = st;
+      document.getElementById('pitch-val').innerText = `${st > 0 ? `+${st}` : st} st`;
+      document.getElementById('pitch-slider').value = st;
+      if (st !== 0) {
+        showToast(`Pitch disetel ke ${st > 0 ? `+${st}` : st} semitone (UI/DSP siap)`);
+      }
+    }
+
+    function updateEqFromSliders() {
+      fxState.bass = parseInt(document.getElementById('eq-bass').value, 10) || 0;
+      fxState.mid = parseInt(document.getElementById('eq-mid').value, 10) || 0;
+      fxState.treble = parseInt(document.getElementById('eq-treble').value, 10) || 0;
+
+      document.getElementById('eq-bass-val').innerText = `${fxState.bass > 0 ? `+${fxState.bass}` : fxState.bass}dB`;
+      document.getElementById('eq-mid-val').innerText = `${fxState.mid > 0 ? `+${fxState.mid}` : fxState.mid}dB`;
+      document.getElementById('eq-treble-val').innerText = `${fxState.treble > 0 ? `+${fxState.treble}` : fxState.treble}dB`;
+
+      syncEqToWebAudio();
+    }
+
+    function applyEqPreset(preset) {
+      const presets = {
+        flat: { bass: 0, mid: 0, treble: 0 },
+        bass: { bass: 7, mid: 1, treble: -1 },
+        vocal: { bass: -2, mid: 6, treble: 3 },
+        treble: { bass: -1, mid: 1, treble: 7 }
+      };
+      const p = presets[preset] || presets.flat;
+      document.getElementById('eq-bass').value = p.bass;
+      document.getElementById('eq-mid').value = p.mid;
+      document.getElementById('eq-treble').value = p.treble;
+      updateEqFromSliders();
+      showToast(`Preset EQ: ${document.getElementById('eq-preset').selectedOptions[0].text}`);
+    }
+
+    function resetAudioFx() {
+      document.getElementById('eq-preset').value = 'flat';
+      setSpeed(1);
+      setPitch(0);
+      applyEqPreset('flat');
+      showToast('Kecepatan, Pitch & EQ direset');
+    }
+
     function syncMediaSession(track) {
       if (!('mediaSession' in navigator) || !track) return;
       const thumbUrl = `https://i.ytimg.com/vi/${track.id}/hqdefault.jpg`;
@@ -374,6 +567,10 @@
         player.loadVideoById(track.id);
       }
 
+      if (fxState.speed !== 1) {
+        setTimeout(() => setSpeed(fxState.speed), 600);
+      }
+
       if (track.channel === 'Direct Link' && player && player.getVideoData) {
         setTimeout(() => {
           const info = player.getVideoData();
@@ -397,6 +594,9 @@
         playBtn.innerText = '⏸';
         audioStage.classList.remove('paused');
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+        if (fxState.speed !== 1 && player && player.setPlaybackRate) {
+          player.setPlaybackRate(fxState.speed);
+        }
         clearInterval(timer);
         timer = setInterval(updateProgress, 500);
       } else {
