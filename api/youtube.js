@@ -1,6 +1,7 @@
 export default async function handler(req, res) {
   const q = (req.query.q || '').trim();
   const channelId = (req.query.channelId || '').trim();
+  const pageToken = (req.query.pageToken || '').trim();
   const apiKey = process.env.YOUTUBE_API_KEY;
 
   if (!apiKey) {
@@ -14,8 +15,12 @@ export default async function handler(req, res) {
   try {
     const url = new URL('https://www.googleapis.com/youtube/v3/search');
     url.searchParams.set('part', 'snippet');
-    url.searchParams.set('maxResults', '10');
+    url.searchParams.set('maxResults', channelId ? '25' : '15');
     url.searchParams.set('key', apiKey);
+
+    if (pageToken) {
+      url.searchParams.set('pageToken', pageToken);
+    }
 
     if (channelId) {
       url.searchParams.set('channelId', channelId);
@@ -47,7 +52,10 @@ export default async function handler(req, res) {
       };
     }).filter((item) => item.id);
 
-    return res.status(200).json({ items });
+    return res.status(200).json({
+      items,
+      nextPageToken: data.nextPageToken || ''
+    });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Terjadi kesalahan pada server.' });
   }
