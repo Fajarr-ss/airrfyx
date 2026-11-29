@@ -75,6 +75,25 @@
       filter: blur(90px) saturate(160%) brightness(1.05);
     }
 
+    .audio-hidden {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      opacity: 0.001 !important;
+      pointer-events: none !important;
+    }
+
+    .spin-slow { animation: spin 20s linear infinite; }
+    .paused .spin-slow { animation-play-state: paused; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    .wave-bar { animation: wave 0.95s ease-in-out infinite alternate; }
+    .wave-bar:nth-child(2) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.4s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.15s; }
+    .paused .wave-bar { animation-play-state: paused; height: 4px !important; }
+    @keyframes wave { 0% { height: 5px; } 100% { height: 22px; } }
+
     .ios27-dock {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.06) 100%);
       backdrop-filter: blur(40px) saturate(220%);
@@ -106,30 +125,9 @@
     }
     .tab-view.view-hidden { display: none; }
     .tab-view.view-active { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-
-    input[type="range"] {
-      -webkit-appearance: none;
-      background: rgba(255, 255, 255, 0.18);
-      height: 4px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    body.light-glass input[type="range"] {
-      background: rgba(15, 17, 21, 0.15);
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: currentColor;
-    }
   </style>
 </head>
 <body class="min-h-screen pb-28 relative overflow-x-hidden selection:bg-white/20">
-
-  <!-- Mesin audio utama untuk pemutaran latar belakang & layar mati -->
-  <audio id="main-audio" playsinline preload="metadata"></audio>
 
   <div id="ambient-bg" class="fixed inset-0 z-0 pointer-events-none opacity-85"></div>
 
@@ -144,21 +142,54 @@
 
     <!-- NOW PLAYING -->
     <section id="now-playing-card" class="hidden liquid-card rounded-[32px] p-4 space-y-4">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] uppercase tracking-wider opacity-55 font-semibold">Background Audio</span>
-        <button onclick="closePlayer()" aria-label="Tutup" class="liquid-pill w-7 h-7 rounded-full flex items-center justify-center opacity-70 hover:opacity-100">
+      <div class="flex items-center justify-between gap-2">
+        <div class="liquid-pill p-0.5 rounded-full flex text-[11px] font-medium">
+          <button id="btn-video" onclick="setMediaMode(false)" class="px-3 py-1 rounded-full bg-white/20 transition">Video</button>
+          <button id="btn-audio" onclick="setMediaMode(true)" class="px-3 py-1 rounded-full opacity-60 hover:opacity-100 transition">Audio</button>
+        </div>
+
+        <button onclick="closeNowPlaying()" aria-label="Tutup" class="liquid-pill w-7 h-7 rounded-full flex items-center justify-center opacity-70 hover:opacity-100">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M18 6L6 18M6 6l12 12"/>
           </svg>
         </button>
       </div>
 
-      <div class="flex items-center gap-3.5">
-        <img id="now-cover" src="" alt="" class="w-16 h-16 rounded-2xl object-cover border border-white/15 shrink-0" />
-        <div class="min-w-0 flex-1">
-          <h1 id="now-title" class="font-semibold text-sm sm:text-base truncate">Judul Lagu</h1>
-          <p id="now-artist" class="text-xs opacity-60 truncate mt-0.5">Artis</p>
+      <div class="relative w-full aspect-video rounded-[22px] overflow-hidden bg-black/90 border border-white/10 flex items-center justify-center">
+        <div id="player-wrapper" class="w-full h-full relative">
+          <iframe
+            id="yt-iframe"
+            class="w-full h-full border-0"
+            src="about:blank"
+            title="Airrfyx Player"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen>
+          </iframe>
         </div>
+
+        <div id="audio-stage" class="hidden flex-col items-center justify-center p-4 w-full h-full text-center bg-black/50">
+          <div class="relative mb-3">
+            <img id="audio-cover" src="" alt="" class="spin-slow w-24 h-24 rounded-full object-cover border border-white/25 shadow-2xl" />
+            <div class="absolute inset-0 m-auto w-5 h-5 rounded-full bg-black/80 border border-white/25"></div>
+          </div>
+          <div class="flex items-end justify-center gap-1 h-6">
+            <span class="wave-bar w-0.5 bg-white/80 rounded-full"></span>
+            <span class="wave-bar w-0.5 bg-white/60 rounded-full"></span>
+            <span class="wave-bar w-0.5 bg-white/90 rounded-full"></span>
+            <span class="wave-bar w-0.5 bg-white/70 rounded-full"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-0.5">
+        <div class="min-w-0 flex-1">
+          <h1 id="now-title" class="font-semibold text-sm sm:text-base truncate">Memuat...</h1>
+          <button type="button" onclick="openCurrentChannel()" class="text-xs opacity-60 hover:opacity-100 truncate block text-left mt-0.5">
+            <span id="now-channel">Channel</span>
+          </button>
+        </div>
+
         <div class="flex items-center gap-1.5 shrink-0">
           <button onclick="playPrev()" aria-label="Sebelumnya" class="liquid-pill w-9 h-9 rounded-full flex items-center justify-center">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -180,54 +211,53 @@
           </button>
         </div>
       </div>
-
-      <!-- Progress Bar -->
-      <div class="space-y-1">
-        <input id="seek-bar" type="range" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)" class="w-full" />
-        <div class="flex justify-between text-[10px] opacity-55 font-mono">
-          <span id="time-current">0:00</span>
-          <span id="time-duration">0:00</span>
-        </div>
-      </div>
-
-      <!-- Fallback YouTube NoCookie embed jika memutar ID YouTube -->
-      <div id="yt-fallback-box" class="hidden pt-1">
-        <iframe
-          id="yt-nocookie-frame"
-          class="w-full aspect-video rounded-2xl border border-white/10"
-          src="about:blank"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen>
-        </iframe>
-      </div>
     </section>
 
     <!-- PAGES -->
     <main>
+      <!-- BERANDA -->
       <section id="view-home" class="tab-view view-active space-y-3">
         <div class="flex items-center justify-between px-1">
-          <h2 class="font-semibold text-base">Daftar Putar</h2>
-          <span class="text-[11px] opacity-50">Jalan saat layar mati</span>
+          <h2 class="font-semibold text-base">Untuk Kamu</h2>
+          <span class="text-[11px] opacity-50">Ketuk untuk memutar</span>
         </div>
-        <div id="track-list" class="space-y-2.5"></div>
+        <div id="fyp-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </section>
 
-      <section id="view-search" class="tab-view view-hidden space-y-3">
-        <form onsubmit="handleCustomInput(event)" class="flex gap-2">
-          <input id="custom-input" type="text" placeholder="Tempel link audio (.mp3/.ogg/.m3u8) atau link YouTube..."
+      <!-- CARI LAGU, CHANNEL & LINK -->
+      <section id="view-search" class="tab-view view-hidden space-y-3.5">
+        <form onsubmit="handleSearch(event)" class="flex gap-2">
+          <input id="search-input" type="text" placeholder="Cari lagu, channel, atau tempel link YouTube..."
             class="liquid-card w-full px-4 py-3 rounded-2xl text-sm focus:outline-none placeholder:opacity-45" />
-          <button type="submit" class="liquid-card px-4 py-3 rounded-2xl text-xs font-semibold shrink-0">Putar</button>
+          <button type="submit" id="search-submit-btn" class="liquid-card px-4 py-3 rounded-2xl text-xs font-semibold shrink-0">
+            Cari
+          </button>
         </form>
+
+        <div id="channel-banner" class="hidden liquid-card rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-wider opacity-50 font-semibold">Channel</p>
+            <h3 id="channel-banner-title" class="font-semibold text-sm truncate">Nama Channel</h3>
+          </div>
+          <button type="button" onclick="clearChannelView()" class="liquid-pill px-3 py-1 rounded-full text-[11px] shrink-0">
+            Tutup
+          </button>
+        </div>
+
         <p id="search-status" class="text-xs opacity-60 px-1 hidden"></p>
+        <div id="search-results" class="space-y-2.5"></div>
+
+        <button type="button" id="load-more-btn" onclick="loadMoreSearch()"
+          class="hidden w-full liquid-card py-2.5 rounded-2xl text-xs font-medium opacity-80 hover:opacity-100">
+          Muat Lebih Banyak
+        </button>
       </section>
 
+      <!-- RIWAYAT -->
       <section id="view-account" class="tab-view view-hidden space-y-3">
-        <div class="liquid-card rounded-[28px] p-4 space-y-1.5">
-          <h3 class="font-semibold text-sm">Mode Latar Belakang</h3>
-          <p class="text-xs opacity-65 leading-relaxed">
-            Lagu dari daftar putar atau tautan audio langsung diputar melalui mesin audio utama agar tetap menyala saat keluar aplikasi atau layar mati. Jika di Android masih terhenti saat layar mati, setel izin baterai browser/APK ke <b>Tidak dibatasi</b>.
-          </p>
+        <h2 class="font-semibold text-base px-1">Riwayat Putar</h2>
+        <div id="history-list" class="space-y-2">
+          <p class="text-xs opacity-50 px-1">Belum ada lagu yang diputar.</p>
         </div>
       </section>
     </main>
@@ -241,209 +271,200 @@
       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
       </svg>
-      <span>Lagu</span>
+      <span>Beranda</span>
     </button>
 
     <button onclick="switchTab('search')" id="nav-search" class="nav-btn relative z-10 px-5 py-2 rounded-full text-xs font-medium opacity-60 hover:opacity-100 transition-all duration-300 flex items-center gap-1.5">
       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
       </svg>
-      <span>Tautan</span>
+      <span>Cari</span>
     </button>
 
     <button onclick="switchTab('account')" id="nav-account" class="nav-btn relative z-10 px-5 py-2 rounded-full text-xs font-medium opacity-60 hover:opacity-100 transition-all duration-300 flex items-center gap-1.5">
       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 1.5"/>
       </svg>
-      <span>Info</span>
+      <span>Riwayat</span>
     </button>
   </nav>
 
   <script>
-    // Contoh stream audio langsung yang mendukung pemutaran latar belakang di HP/layar mati
-    const tracks = [
-      {
-        title: 'Ambient Chill Stream',
-        artist: 'SoundHelix',
-        url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-        cover: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=400&q=80'
-      },
-      {
-        title: 'Late Night Groove',
-        artist: 'SoundHelix',
-        url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
-        cover: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&q=80'
-      },
-      {
-        title: 'Deep Focus Pulse',
-        artist: 'SoundHelix',
-        url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3',
-        cover: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&q=80'
-      }
+    const fypCatalog = [
+      { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study to', channel: 'Lofi Girl', channelId: 'UCSJ4gkVC6NrvII8umztf0Ow' },
+      { id: '4xDzrJKXOOY', title: 'synthwave radio - beats to chill/game to', channel: 'Lofi Girl', channelId: 'UCSJ4gkVC6NrvII8umztf0Ow' },
+      { id: '5qap5aO4i9A', title: 'Midnight City Chill - Ambient Mix', channel: 'Airrfyx', channelId: '' },
+      { id: 'DWcJFNfaw9c', title: 'Deep Focus & Rain Sounds - Acoustic Session', channel: 'Chillhop Music', channelId: 'UCOxqgCwgOqC2lMqC5yewxVQ' }
     ];
 
-    const audio = document.getElementById('main-audio');
-    const seekBar = document.getElementById('seek-bar');
-    let currentIdx = 0;
+    let isPlaying = false;
+    let isAudioOnlyMode = false;
+    let currentIndex = 0;
+    let currentTrack = fypCatalog[0];
+    let isLightGlass = false;
+    let playHistory = [];
+    let searchResultsData = [];
+    let nextPageToken = '';
+    let lastQueryState = { mode: 'search', q: '', channelId: '', channelName: '' };
     let activeTab = 'home';
     const tabOrder = ['home', 'search', 'account'];
-    let isLight = false;
+    let wakeLockSentinel = null;
 
-    function formatTime(sec) {
-      if (!Number.isFinite(sec) || sec < 0) return '0:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    function decodeEntities(str) {
+      const txt = document.createElement('textarea');
+      txt.innerHTML = String(str || '');
+      return txt.value;
     }
 
-    function updateIcons(playing) {
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sendYtCommand(func, args = []) {
+      const iframe = document.getElementById('yt-iframe');
+      if (!iframe || !iframe.contentWindow) return;
+      try {
+        iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+      } catch (_) {}
+    }
+
+    function buildNoCookieUrl(videoId) {
+      const params = new URLSearchParams({
+        autoplay: '1',
+        playsinline: '1',
+        rel: '0',
+        modestbranding: '1',
+        enablejsapi: '1',
+        origin: window.location.origin
+      });
+      return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+    }
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (!wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+        }
+      } catch (_) {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && isPlaying) {
+        requestWakeLock();
+        setTimeout(() => sendYtCommand('playVideo'), 200);
+      }
+    });
+
+    function updatePlayIcon(playing) {
       document.getElementById('icon-pause').classList.toggle('hidden', !playing);
       document.getElementById('icon-play').classList.toggle('hidden', playing);
     }
 
-    function syncMediaSession(track) {
-      if (!('mediaSession' in navigator)) return;
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title,
-        artist: track.artist,
-        album: 'Airrfyx',
-        artwork: [{ src: track.cover, sizes: '512x512', type: 'image/jpeg' }]
-      });
-      navigator.mediaSession.setActionHandler('play', () => audio.play().catch(() => {}));
-      navigator.mediaSession.setActionHandler('pause', () => audio.pause());
-      navigator.mediaSession.setActionHandler('previoustrack', playPrev);
-      navigator.mediaSession.setActionHandler('nexttrack', playNext);
+    function loadTrack(track) {
+      currentTrack = {
+        ...track,
+        title: decodeEntities(track.title || 'Stream'),
+        channel: decodeEntities(track.channel || 'YouTube NoCookie')
+      };
+
+      requestWakeLock();
+      document.getElementById('now-playing-card').classList.remove('hidden');
+
+      const thumbUrl = `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
+      document.getElementById('now-title').innerText = currentTrack.title;
+      document.getElementById('now-channel').innerText = currentTrack.channel;
+      document.getElementById('audio-cover').src = thumbUrl;
+      document.getElementById('ambient-bg').style.backgroundImage = `url('${thumbUrl}')`;
+      document.getElementById('yt-iframe').src = buildNoCookieUrl(currentTrack.id);
+
+      isPlaying = true;
+      updatePlayIcon(true);
+      document.getElementById('audio-stage').classList.remove('paused');
+      addToHistory(currentTrack);
     }
 
-    function playTrackByIndex(idx) {
-      currentIdx = (idx + tracks.length) % tracks.length;
-      const t = tracks[currentIdx];
-
-      document.getElementById('yt-fallback-box').classList.add('hidden');
-      document.getElementById('yt-nocookie-frame').src = 'about:blank';
-
-      document.getElementById('now-playing-card').classList.remove('hidden');
-      document.getElementById('now-title').innerText = t.title;
-      document.getElementById('now-artist').innerText = t.artist;
-      document.getElementById('now-cover').src = t.cover;
-      document.getElementById('ambient-bg').style.backgroundImage = `url('${t.cover}')`;
-
-      audio.src = t.url;
-      audio.play().then(() => {
-        updateIcons(true);
-        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
-      }).catch(() => {
-        updateIcons(false);
-      });
-
-      syncMediaSession(t);
+    function closeNowPlaying() {
+      isPlaying = false;
+      releaseWakeLock();
+      document.getElementById('now-playing-card').classList.add('hidden');
+      document.getElementById('yt-iframe').src = 'about:blank';
     }
 
     function togglePlay() {
-      if (!audio.src) {
-        playTrackByIndex(0);
-        return;
-      }
-      if (audio.paused) {
-        audio.play().catch(() => {});
+      if (isPlaying) {
+        sendYtCommand('pauseVideo');
+        isPlaying = false;
+        releaseWakeLock();
+        updatePlayIcon(false);
+        document.getElementById('audio-stage').classList.add('paused');
       } else {
-        audio.pause();
+        requestWakeLock();
+        sendYtCommand('playVideo');
+        isPlaying = true;
+        updatePlayIcon(true);
+        document.getElementById('audio-stage').classList.remove('paused');
       }
     }
 
     function playNext() {
-      playTrackByIndex(currentIdx + 1);
+      const list = searchResultsData.filter(x => x.kind !== 'channel');
+      if (list.length > 1) {
+        const idx = list.findIndex(x => x.id === currentTrack.id);
+        if (idx !== -1) {
+          loadTrack(list[(idx + 1) % list.length]);
+          return;
+        }
+      }
+      currentIndex = (currentIndex + 1) % fypCatalog.length;
+      loadTrack(fypCatalog[currentIndex]);
     }
 
     function playPrev() {
-      playTrackByIndex(currentIdx - 1);
-    }
-
-    function seekAudio(val) {
-      if (!audio.duration) return;
-      audio.currentTime = (Number(val) / 100) * audio.duration;
-    }
-
-    audio.addEventListener('timeupdate', () => {
-      if (!audio.duration) return;
-      seekBar.value = (audio.currentTime / audio.duration) * 100;
-      document.getElementById('time-current').innerText = formatTime(audio.currentTime);
-      document.getElementById('time-duration').innerText = formatTime(audio.duration);
-    });
-
-    audio.addEventListener('play', () => {
-      updateIcons(true);
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
-    });
-
-    audio.addEventListener('pause', () => {
-      updateIcons(false);
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-    });
-
-    audio.addEventListener('ended', playNext);
-
-    function handleCustomInput(e) {
-      e.preventDefault();
-      const raw = document.getElementById('custom-input').value.trim();
-      const status = document.getElementById('search-status');
-      if (!raw) return;
-
-      const ytMatch = raw.match(/(?:youtu\.be\/|(?:music\.)?youtube(?:-nocookie)?\.com\/(?:watch\?v=|shorts\/|embed\/))([a-zA-Z0-9_-]{11})/);
-      if (ytMatch) {
-        audio.pause();
-        audio.src = '';
-        updateIcons(false);
-        const id = ytMatch[1];
-        const cover = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-        document.getElementById('now-playing-card').classList.remove('hidden');
-        document.getElementById('now-title').innerText = `YouTube (${id})`;
-        document.getElementById('now-artist').innerText = 'youtube-nocookie.com';
-        document.getElementById('now-cover').src = cover;
-        document.getElementById('ambient-bg').style.backgroundImage = `url('${cover}')`;
-        document.getElementById('yt-fallback-box').classList.remove('hidden');
-        document.getElementById('yt-nocookie-frame').src =
-          `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0`;
-        status.classList.remove('hidden');
-        status.innerText = 'Tautan YouTube dimuat via youtube-nocookie.com (mungkin berhenti saat layar mati).';
-        return;
+      const list = searchResultsData.filter(x => x.kind !== 'channel');
+      if (list.length > 1) {
+        const idx = list.findIndex(x => x.id === currentTrack.id);
+        if (idx !== -1) {
+          loadTrack(list[(idx - 1 + list.length) % list.length]);
+          return;
+        }
       }
-
-      document.getElementById('yt-fallback-box').classList.add('hidden');
-      document.getElementById('yt-nocookie-frame').src = 'about:blank';
-      const customTrack = {
-        title: raw.split('/').pop().split('?')[0] || 'Audio Stream',
-        artist: 'Direct Audio',
-        url: raw,
-        cover: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=400&q=80'
-      };
-      tracks.unshift(customTrack);
-      renderTracks();
-      playTrackByIndex(0);
-      status.classList.remove('hidden');
-      status.innerText = 'Memutar stream audio langsung.';
+      currentIndex = (currentIndex - 1 + fypCatalog.length) % fypCatalog.length;
+      loadTrack(fypCatalog[currentIndex]);
     }
 
-    function renderTracks() {
-      document.getElementById('track-list').innerHTML = tracks.map((t, i) => `
-        <div onclick="playTrackByIndex(${i})" class="liquid-card rounded-2xl p-2.5 flex items-center justify-between gap-3 cursor-pointer hover:scale-[1.01]">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="${t.cover}" alt="" class="w-12 h-12 rounded-xl object-cover shrink-0" />
-            <div class="min-w-0">
-              <p class="text-xs font-semibold truncate">${escapeHtml(t.title)}</p>
-              <p class="text-[11px] opacity-55 truncate mt-0.5">${escapeHtml(t.artist)}</p>
-            </div>
-          </div>
-          <span class="liquid-pill px-2.5 py-1 rounded-full text-[11px] shrink-0">Putar</span>
-        </div>
-      `).join('');
+    function setMediaMode(audioOnly) {
+      isAudioOnlyMode = audioOnly;
+      const wrapper = document.getElementById('player-wrapper');
+      const stage = document.getElementById('audio-stage');
+      const btnVid = document.getElementById('btn-video');
+      const btnAud = document.getElementById('btn-audio');
+
+      wrapper.classList.toggle('audio-hidden', audioOnly);
+      stage.classList.toggle('hidden', !audioOnly);
+      stage.classList.toggle('flex', audioOnly);
+
+      btnAud.className = audioOnly ? 'px-3 py-1 rounded-full bg-white/20 transition' : 'px-3 py-1 rounded-full opacity-60 hover:opacity-100 transition';
+      btnVid.className = !audioOnly ? 'px-3 py-1 rounded-full bg-white/20 transition' : 'px-3 py-1 rounded-full opacity-60 hover:opacity-100 transition';
     }
 
     function toggleTheme() {
-      isLight = !isLight;
-      document.body.classList.toggle('light-glass', isLight);
-      document.getElementById('theme-label').innerText = isLight ? 'Light' : 'Dark';
+      isLightGlass = !isLightGlass;
+      document.body.classList.toggle('light-glass', isLightGlass);
+      document.getElementById('theme-label').innerText = isLightGlass ? 'Light' : 'Dark';
     }
 
     function moveLiquidPill(targetBtn) {
@@ -462,9 +483,7 @@
       nextView.classList.remove('view-hidden');
       requestAnimationFrame(() => nextView.classList.add('view-active'));
 
-      const nextBtn = document.getElementById(`nav-${tab}`);
-      moveLiquidPill(nextBtn);
-
+      moveLiquidPill(document.getElementById(`nav-${tab}`));
       tabOrder.forEach(t => {
         const btn = document.getElementById(`nav-${t}`);
         const active = t === tab;
@@ -472,20 +491,218 @@
         btn.classList.toggle('font-medium', !active);
         btn.classList.toggle('opacity-60', !active);
       });
-
       activeTab = tab;
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function updateLoadMoreButton() {
+      const btn = document.getElementById('load-more-btn');
+      if (btn) btn.classList.toggle('hidden', !nextPageToken);
     }
 
-    renderTracks();
+    function renderFYP() {
+      document.getElementById('fyp-list').innerHTML = fypCatalog.map((item, idx) => `
+        <div onclick="currentIndex=${idx}; loadTrack(fypCatalog[${idx}])" class="liquid-card rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer hover:scale-[1.01]">
+          <img src="https://i.ytimg.com/vi/${item.id}/mqdefault.jpg" alt="" class="w-16 h-12 rounded-xl object-cover shrink-0" />
+          <div class="min-w-0">
+            <h3 class="text-xs font-semibold line-clamp-2">${escapeHtml(decodeEntities(item.title))}</h3>
+            <p class="text-[11px] opacity-55 truncate mt-0.5">${escapeHtml(decodeEntities(item.channel))}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSearchResults(items, append = false) {
+      const resultsEl = document.getElementById('search-results');
+      searchResultsData = append ? [...searchResultsData, ...items] : items;
+
+      resultsEl.innerHTML = searchResultsData.map((item, idx) => {
+        const isChannel = item.kind === 'channel';
+        const titleClean = decodeEntities(item.title);
+        const channelClean = decodeEntities(item.channel);
+        return `
+          <div onclick="playSearchResult(${idx})" class="liquid-card rounded-2xl p-2.5 flex items-center justify-between gap-3 cursor-pointer hover:scale-[1.01]">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}"
+                alt="" class="${isChannel ? 'w-11 h-11 rounded-full' : 'w-14 h-10 rounded-xl'} object-cover shrink-0 border border-white/10" />
+              <div class="min-w-0">
+                <p class="text-xs font-semibold truncate">${escapeHtml(titleClean)}</p>
+                <p class="text-[11px] opacity-55 truncate">${isChannel ? 'Channel' : escapeHtml(channelClean)}</p>
+              </div>
+            </div>
+            <span class="liquid-pill px-2.5 py-1 rounded-full text-[11px] shrink-0">${isChannel ? 'Buka' : 'Putar'}</span>
+          </div>
+        `;
+      }).join('');
+
+      updateLoadMoreButton();
+    }
+
+    async function loadChannelVideos(channelId, channelName, token = '', append = false) {
+      const cleanName = decodeEntities(channelName || 'Channel');
+      lastQueryState = { mode: 'channel', q: '', channelId, channelName: cleanName };
+      switchTab('search');
+
+      const banner = document.getElementById('channel-banner');
+      const statusEl = document.getElementById('search-status');
+      banner.classList.remove('hidden');
+      document.getElementById('channel-banner-title').innerText = cleanName;
+      statusEl.classList.remove('hidden');
+      statusEl.innerText = `Memuat ${cleanName}...`;
+
+      if (!append) {
+        nextPageToken = '';
+        updateLoadMoreButton();
+        document.getElementById('search-results').innerHTML = '';
+      }
+
+      try {
+        const params = new URLSearchParams({ channelId });
+        if (token) params.set('pageToken', token);
+        const res = await fetch('/api/youtube?' + params.toString());
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        const items = (data.items || []).map(v => ({
+          kind: 'video',
+          id: v.id || v.videoId,
+          title: decodeEntities(v.title),
+          channel: decodeEntities(v.channel || cleanName),
+          channelId: v.channelId || channelId,
+          thumbnail: v.thumbnail
+        })).filter(v => v.id);
+
+        nextPageToken = data.nextPageToken || '';
+        renderSearchResults(items, append);
+        statusEl.innerText = searchResultsData.length ? `${searchResultsData.length} video` : `Tidak ada video di ${cleanName}.`;
+      } catch (err) {
+        statusEl.innerText = `Gagal memuat channel (${err.message})`;
+      }
+    }
+
+    function clearChannelView() {
+      document.getElementById('channel-banner').classList.add('hidden');
+      document.getElementById('search-status').classList.add('hidden');
+      document.getElementById('search-results').innerHTML = '';
+      nextPageToken = '';
+      updateLoadMoreButton();
+    }
+
+    async function openCurrentChannel() {
+      if (!currentTrack) return;
+      if (currentTrack.channelId) {
+        await loadChannelVideos(currentTrack.channelId, currentTrack.channel);
+      } else if (currentTrack.channel && currentTrack.channel !== 'Direct Link') {
+        switchTab('search');
+        document.getElementById('search-input').value = currentTrack.channel;
+        await runYoutubeSearch(currentTrack.channel, '', false);
+      }
+    }
+
+    async function runYoutubeSearch(q, token = '', append = false) {
+      const statusEl = document.getElementById('search-status');
+      const btnEl = document.getElementById('search-submit-btn');
+      const moreBtn = document.getElementById('load-more-btn');
+
+      lastQueryState = { mode: 'search', q, channelId: '', channelName: '' };
+      btnEl.disabled = true;
+      if (moreBtn) moreBtn.disabled = true;
+
+      statusEl.classList.remove('hidden');
+      statusEl.innerText = 'Mencari...';
+
+      if (!append) {
+        nextPageToken = '';
+        updateLoadMoreButton();
+      }
+
+      try {
+        const params = new URLSearchParams({ q });
+        if (token) params.set('pageToken', token);
+        const res = await fetch('/api/youtube?' + params.toString());
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        const items = (data.items || []).map(v => ({
+          kind: v.kind || 'video',
+          id: v.id || v.videoId,
+          title: decodeEntities(v.title),
+          channel: decodeEntities(v.channel || 'YouTube'),
+          channelId: v.channelId || (v.kind === 'channel' ? (v.id || '') : ''),
+          thumbnail: v.thumbnail
+        })).filter(v => v.id);
+
+        nextPageToken = data.nextPageToken || '';
+        renderSearchResults(items, append);
+        statusEl.innerText = searchResultsData.length ? `${searchResultsData.length} hasil` : 'Tidak ada hasil.';
+      } catch (err) {
+        if (!append) {
+          statusEl.innerText = 'API pencarian tidak tersedia, menampilkan katalog lokal:';
+          const filtered = fypCatalog.filter(v =>
+            v.title.toLowerCase().includes(q.toLowerCase()) ||
+            v.channel.toLowerCase().includes(q.toLowerCase())
+          );
+          renderSearchResults(filtered, false);
+        } else {
+          statusEl.innerText = `Gagal memuat lanjutan (${err.message})`;
+        }
+      } finally {
+        btnEl.disabled = false;
+        if (moreBtn) moreBtn.disabled = false;
+      }
+    }
+
+    async function loadMoreSearch() {
+      if (!nextPageToken) return;
+      if (lastQueryState.mode === 'channel' && lastQueryState.channelId) {
+        await loadChannelVideos(lastQueryState.channelId, lastQueryState.channelName, nextPageToken, true);
+      } else if (lastQueryState.mode === 'search' && lastQueryState.q) {
+        await runYoutubeSearch(lastQueryState.q, nextPageToken, true);
+      }
+    }
+
+    async function handleSearch(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      const q = document.getElementById('search-input').value.trim();
+      if (!q) return;
+
+      document.getElementById('channel-banner').classList.add('hidden');
+
+      const ytMatch = q.match(/(?:youtu\.be\/|(?:music\.)?youtube(?:-nocookie)?\.com\/(?:watch\?v=|shorts\/|embed\/))([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        document.getElementById('search-status').classList.add('hidden');
+        nextPageToken = '';
+        updateLoadMoreButton();
+        loadTrack({ id: ytMatch[1], title: `Video (${ytMatch[1]})`, channel: 'Direct Link', channelId: '' });
+        return;
+      }
+
+      await runYoutubeSearch(q, '', false);
+    }
+
+    function playSearchResult(idx) {
+      const item = searchResultsData[idx];
+      if (!item) return;
+      if (item.kind === 'channel') {
+        loadChannelVideos(item.id, item.title);
+      } else {
+        loadTrack(item);
+      }
+    }
+
+    function addToHistory(track) {
+      playHistory = [track, ...playHistory.filter(t => t.id !== track.id)].slice(0, 6);
+      document.getElementById('history-list').innerHTML = playHistory.map((item, idx) => `
+        <div onclick="loadTrack(playHistory[${idx}])" class="liquid-pill rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer">
+          <img src="https://i.ytimg.com/vi/${item.id}/default.jpg" class="w-10 h-10 rounded-xl object-cover" />
+          <div class="min-w-0">
+            <p class="text-xs font-medium truncate">${escapeHtml(decodeEntities(item.title))}</p>
+            <p class="text-[10px] opacity-55">${escapeHtml(decodeEntities(item.channel))}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderFYP();
     window.addEventListener('load', () => moveLiquidPill(document.getElementById('nav-home')));
     window.addEventListener('resize', () => moveLiquidPill(document.getElementById(`nav-${activeTab}`)));
   </script>
