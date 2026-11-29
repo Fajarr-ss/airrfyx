@@ -13,31 +13,49 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-base: #05070c;
+      --bg-base: #07090e;
       --text-main: #ffffff;
-      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.08) 100%);
-      --glass-border: rgba(255, 255, 255, 0.18);
-      --glass-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0.5px rgba(255, 255, 255, 0.45);
-      --pill-bg: rgba(255, 255, 255, 0.07);
-      --pill-hover: rgba(255, 255, 255, 0.14);
+      --accent-blue: #0a84ff;
+      --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.09) 100%);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-shadow: 0 22px 44px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0.5px rgba(255, 255, 255, 0.5);
+      --dock-bg: linear-gradient(180deg, rgba(36, 39, 48, 0.72) 0%, rgba(22, 24, 30, 0.64) 100%);
+      --dock-border: rgba(255, 255, 255, 0.22);
+      --dock-shadow: 0 20px 44px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0.5px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+      --lens-bg: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0.22) 100%);
+      --lens-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.38),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.25),
+        inset 1.5px 0 2px rgba(120, 200, 255, 0.28),
+        inset -1.5px 0 2px rgba(255, 170, 220, 0.24);
       --ios-spring: cubic-bezier(0.22, 1.32, 0.36, 1);
       --ios-ease: cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     body.light-glass {
-      --bg-base: #eef1f6;
-      --text-main: #0f1115;
-      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.48) 100%);
-      --glass-border: rgba(15, 17, 21, 0.1);
-      --glass-shadow: 0 20px 40px -12px rgba(15, 17, 21, 0.12), inset 0 1px 0.5px rgba(255, 255, 255, 0.95);
-      --pill-bg: rgba(15, 17, 21, 0.05);
-      --pill-hover: rgba(15, 17, 21, 0.1);
+      --bg-base: #f2f2f7;
+      --text-main: #111216;
+      --accent-blue: #007aff;
+      --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.56) 100%);
+      --glass-border: rgba(255, 255, 255, 0.9);
+      --glass-shadow: 0 18px 36px -12px rgba(17, 18, 22, 0.12), inset 0 1px 0.5px rgba(255, 255, 255, 1);
+      --dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(242, 243, 248, 0.68) 100%);
+      --dock-border: rgba(255, 255, 255, 0.92);
+      --dock-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.14), inset 0 1.5px 1px rgba(255, 255, 255, 1), inset 0 -1px 1px rgba(0, 0, 0, 0.05);
+      --lens-bg: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.96) 0%, rgba(235, 238, 246, 0.62) 60%, rgba(255, 255, 255, 0.88) 100%);
+      --lens-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.1),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.06),
+        inset 1.5px 0 2px rgba(0, 122, 255, 0.16),
+        inset -1.5px 0 2px rgba(255, 90, 160, 0.12);
     }
 
     * { -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', sans-serif;
       background-color: var(--bg-base);
       color: var(--text-main);
       transition: background-color 0.4s var(--ios-ease), color 0.4s var(--ios-ease);
@@ -54,25 +72,27 @@
     }
 
     .liquid-pill {
-      background: var(--pill-bg);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
       border: 1px solid var(--glass-border);
       transition: all 0.22s var(--ios-ease);
     }
-    .liquid-pill:hover { background: var(--pill-hover); }
-    .liquid-pill:active { transform: scale(0.95); }
+    body.light-glass .liquid-pill {
+      background: rgba(255, 255, 255, 0.72);
+    }
+    .liquid-pill:active { transform: scale(0.94); }
 
     #ambient-bg {
       background-size: cover;
       background-position: center;
-      filter: blur(90px) saturate(210%) brightness(0.58);
-      transform: scale(1.3);
+      filter: blur(95px) saturate(210%) brightness(0.55);
+      transform: scale(1.35);
       transition: background-image 0.8s ease-in-out, opacity 0.5s ease;
     }
     body.light-glass #ambient-bg {
-      opacity: 0.22;
-      filter: blur(90px) saturate(160%) brightness(1.05);
+      opacity: 0.16;
+      filter: blur(95px) saturate(150%) brightness(1.08);
     }
 
     .stream-engine {
@@ -96,29 +116,91 @@
     .paused .wave-bar { animation-play-state: paused; height: 4px !important; }
     @keyframes wave { 0% { height: 5px; } 100% { height: 22px; } }
 
-    .ios27-dock {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.06) 100%);
-      backdrop-filter: blur(40px) saturate(220%);
-      -webkit-backdrop-filter: blur(40px) saturate(220%);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      box-shadow: 0 24px 48px -10px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.65);
-    }
-    body.light-glass .ios27-dock {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.65) 100%);
-      border-color: rgba(15, 17, 21, 0.1);
-      box-shadow: 0 20px 40px -10px rgba(15, 17, 21, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
+    /* === TRUE LIQUID GLASS DOCK (VIDEO-ACCURATE) === */
+    .liquid-dock-shell {
+      background: var(--dock-bg);
+      backdrop-filter: blur(42px) saturate(230%);
+      -webkit-backdrop-filter: blur(42px) saturate(230%);
+      border: 1px solid var(--dock-border);
+      box-shadow: var(--dock-shadow);
+      touch-action: none;
     }
 
-    #nav-liquid-pill {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.14) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.9);
-      transition: transform 0.5s var(--ios-spring), width 0.5s var(--ios-spring);
-      will-change: transform, width;
+    .liquid-search-orb {
+      background: var(--dock-bg);
+      backdrop-filter: blur(42px) saturate(230%);
+      -webkit-backdrop-filter: blur(42px) saturate(230%);
+      border: 1px solid var(--dock-border);
+      box-shadow: var(--dock-shadow);
+      transition: transform 0.32s var(--ios-spring);
     }
-    body.light-glass #nav-liquid-pill {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(245, 247, 250, 0.85) 100%);
-      border-color: rgba(15, 17, 21, 0.08);
+    .liquid-search-orb:active {
+      transform: scale(0.9);
+    }
+
+    /* Lensa tetesan kaca cair yang bergerak & membiaskan */
+    #liquid-glass-lens {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 0;
+      border-radius: 9999px;
+      background: var(--lens-bg);
+      box-shadow: var(--lens-shadow);
+      backdrop-filter: url(#liquid-refraction) blur(4px) saturate(160%);
+      -webkit-backdrop-filter: blur(6px) saturate(160%);
+      pointer-events: none;
+      transform-origin: center center;
+      transition:
+        transform 0.48s var(--ios-spring),
+        width 0.48s var(--ios-spring),
+        scale 0.28s var(--ios-spring);
+      will-change: transform, width;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* Kilau lengkung atas & bawah di dalam lensa kaca */
+    #liquid-glass-lens::before {
+      content: "";
+      position: absolute;
+      inset: 1px 6px auto 6px;
+      height: 44%;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 100%);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    #liquid-glass-lens::after {
+      content: "";
+      position: absolute;
+      inset: auto 10px 1.5px 10px;
+      height: 22%;
+      border-radius: 9999px;
+      background: linear-gradient(0deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    /* Saat jari sedang menggeser (scrubbing): respons instan tanpa delay + efek lensa membesar */
+    #liquid-glass-lens.is-scrubbing {
+      transition: scale 0.22s var(--ios-spring);
+      transform: translate3d(var(--lens-x, 0px), 0, 0) scale(1.09, 1.14);
+    }
+
+    .dock-item {
+      position: relative;
+      z-index: 2;
+      color: var(--text-main);
+      opacity: 0.72;
+      transition: color 0.22s ease, opacity 0.22s ease, transform 0.26s var(--ios-spring);
+    }
+    .dock-item.is-active {
+      color: var(--accent-blue);
+      opacity: 1;
+    }
+    .dock-item.is-under-lens {
+      transform: scale(1.06);
     }
 
     .tab-view {
@@ -129,7 +211,18 @@
     .tab-view.view-active { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
   </style>
 </head>
-<body class="min-h-screen pb-28 relative overflow-x-hidden selection:bg-white/20">
+<body class="light-glass min-h-screen pb-32 relative overflow-x-hidden selection:bg-blue-500/20">
+
+  <!-- SVG Optical Refraction Filter untuk distorsi lensa kaca cair -->
+  <svg width="0" height="0" class="fixed pointer-events-none" aria-hidden="true">
+    <defs>
+      <filter id="liquid-refraction" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018 0.035" numOctaves="1" seed="3" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="3" result="smoothNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="7" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
 
   <div id="ambient-bg" class="fixed inset-0 z-0 pointer-events-none opacity-85"></div>
 
@@ -151,7 +244,7 @@
           Install
         </button>
         <button onclick="toggleTheme()" class="liquid-pill px-3 py-1.5 rounded-full text-xs font-medium opacity-85 hover:opacity-100">
-          <span id="theme-label">Dark</span>
+          <span id="theme-label">Light</span>
         </button>
       </div>
     </header>
@@ -167,16 +260,16 @@
         </button>
       </div>
 
-      <div id="audio-stage" class="rounded-[24px] py-6 px-4 bg-black/40 border border-white/10 flex flex-col items-center justify-center text-center">
+      <div id="audio-stage" class="rounded-[24px] py-6 px-4 bg-black/10 dark:bg-black/40 border border-white/20 flex flex-col items-center justify-center text-center">
         <div class="relative mb-3">
-          <img id="audio-cover" src="" alt="" class="spin-slow w-24 h-24 rounded-full object-cover border border-white/25 shadow-2xl" />
-          <div class="absolute inset-0 m-auto w-5 h-5 rounded-full bg-black/80 border border-white/25"></div>
+          <img id="audio-cover" src="" alt="" class="spin-slow w-24 h-24 rounded-full object-cover border border-white/40 shadow-xl" />
+          <div class="absolute inset-0 m-auto w-5 h-5 rounded-full bg-black/75 border border-white/30"></div>
         </div>
         <div class="flex items-end justify-center gap-1 h-6">
-          <span class="wave-bar w-0.5 bg-white/80 rounded-full"></span>
-          <span class="wave-bar w-0.5 bg-white/60 rounded-full"></span>
-          <span class="wave-bar w-0.5 bg-white/90 rounded-full"></span>
-          <span class="wave-bar w-0.5 bg-white/70 rounded-full"></span>
+          <span class="wave-bar w-0.5 bg-[#007aff] rounded-full"></span>
+          <span class="wave-bar w-0.5 bg-[#007aff]/70 rounded-full"></span>
+          <span class="wave-bar w-0.5 bg-[#007aff] rounded-full"></span>
+          <span class="wave-bar w-0.5 bg-[#007aff]/80 rounded-full"></span>
         </div>
       </div>
 
@@ -194,7 +287,7 @@
               <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
             </svg>
           </button>
-          <button onclick="togglePlay()" aria-label="Putar atau Jeda" class="liquid-pill w-11 h-11 rounded-full flex items-center justify-center bg-white/15">
+          <button onclick="togglePlay()" aria-label="Putar atau Jeda" class="liquid-pill w-11 h-11 rounded-full flex items-center justify-center">
             <svg id="icon-pause" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
               <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
             </svg>
@@ -258,31 +351,47 @@
     </main>
   </div>
 
-  <!-- FLOATING LIQUID GLASS DOCK -->
-  <nav id="ios-nav" class="ios27-dock fixed bottom-5 left-1/2 -translate-x-1/2 z-40 rounded-full p-1.5 flex items-center gap-1 select-none">
-    <div id="nav-liquid-pill" class="absolute top-1.5 bottom-1.5 left-0 rounded-full pointer-events-none"></div>
+  <!-- FLOATING LIQUID GLASS NAVIGATION BAR (SCRUBBABLE LENS + DETACHED SEARCH ORB) -->
+  <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 select-none">
+    <nav id="liquid-dock" class="liquid-dock-shell relative rounded-full p-1 flex items-center">
+      <!-- Lensa tetesan kaca cair -->
+      <div id="liquid-glass-lens"></div>
 
-    <button onclick="switchTab('home')" id="nav-home" class="nav-btn relative z-10 px-5 py-2 rounded-full text-xs font-semibold transition-all duration-300 flex items-center gap-1.5">
-      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
-      </svg>
-      <span>Beranda</span>
-    </button>
+      <button type="button" onclick="switchTab('home')" id="nav-home" data-tab="home"
+        class="dock-item is-active w-[86px] py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z" />
+          <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" />
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">Beranda</span>
+      </button>
 
-    <button onclick="switchTab('search')" id="nav-search" class="nav-btn relative z-10 px-5 py-2 rounded-full text-xs font-medium opacity-60 hover:opacity-100 transition-all duration-300 flex items-center gap-1.5">
-      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
-      </svg>
-      <span>Cari</span>
-    </button>
+      <button type="button" onclick="switchTab('search')" id="nav-search" data-tab="search"
+        class="dock-item w-[86px] py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3a3 3 0 0 0-3 3v8.25a3.75 3.75 0 1 1-1.5-3V6a4.5 4.5 0 0 1 4.5-4.5h6a1.5 1.5 0 0 1 1.5 1.5v10.25a3.75 3.75 0 1 1-1.5-3V4.5H12Z"/>
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">Jelajah</span>
+      </button>
 
-    <button onclick="switchTab('account')" id="nav-account" class="nav-btn relative z-10 px-5 py-2 rounded-full text-xs font-medium opacity-60 hover:opacity-100 transition-all duration-300 flex items-center gap-1.5">
-      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 1.5"/>
+      <button type="button" onclick="switchTab('account')" id="nav-account" data-tab="account"
+        class="dock-item w-[86px] py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM12.75 6a.75.75 0 0 0-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 0 0 0-1.5h-3.75V6Z" clip-rule="evenodd" />
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">Riwayat</span>
+      </button>
+    </nav>
+
+    <!-- Tombol Lingkaran Kaca Terpisah di Kanan (Persis di Video) -->
+    <button type="button" onclick="focusSearchTab()" aria-label="Pencarian Cepat"
+      class="liquid-search-orb w-[52px] h-[52px] rounded-full flex items-center justify-center shrink-0">
+      <svg class="w-5 h-5 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="6.5"/>
+        <path d="M19.5 19.5l-3.8-3.8"/>
       </svg>
-      <span>Riwayat</span>
     </button>
-  </nav>
+  </div>
 
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 liquid-card px-4 py-2 rounded-full text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
@@ -297,7 +406,7 @@
     let isPlaying = false;
     let currentIndex = 0;
     let currentTrack = fypCatalog[0];
-    let isLightGlass = false;
+    let isLightGlass = true;
     let playHistory = [];
     let searchResultsData = [];
     let nextPageToken = '';
@@ -322,9 +431,7 @@
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const { outcome } = await deferredInstallPrompt.userChoice;
-        if (outcome === 'accepted') {
-          showToast('Airrfyx dipasang');
-        }
+        if (outcome === 'accepted') showToast('Airrfyx dipasang');
         deferredInstallPrompt = null;
       } else {
         showToast('Buka menu browser lalu pilih Tambahkan ke Layar Utama');
@@ -471,15 +578,92 @@
       document.getElementById('theme-label').innerText = isLightGlass ? 'Light' : 'Dark';
     }
 
-    function moveLiquidPill(targetBtn) {
-      const pill = document.getElementById('nav-liquid-pill');
-      if (!pill || !targetBtn) return;
-      pill.style.width = `${targetBtn.offsetWidth}px`;
-      pill.style.transform = `translate3d(${targetBtn.offsetLeft}px, 0, 0)`;
+    /* === INTERACTIVE LIQUID GLASS LENS (TOUCH DRAG + SPRING SNAP) === */
+    const dockEl = document.getElementById('liquid-dock');
+    const lensEl = document.getElementById('liquid-glass-lens');
+    const dockButtons = Array.from(document.querySelectorAll('.dock-item'));
+    let isScrubbing = false;
+    let didDrag = false;
+    let dragStartX = 0;
+
+    function positionLensToButton(btn) {
+      if (!lensEl || !btn) return;
+      lensEl.style.width = `${btn.offsetWidth}px`;
+      lensEl.style.setProperty('--lens-x', `${btn.offsetLeft}px`);
+      lensEl.style.transform = `translate3d(${btn.offsetLeft}px, 0, 0)`;
     }
 
-    function switchTab(tab) {
-      if (tab === activeTab) return;
+    function highlightItemUnderLens(centerX) {
+      let closestBtn = dockButtons[0];
+      let minDist = Infinity;
+
+      dockButtons.forEach(btn => {
+        const btnCenter = btn.offsetLeft + btn.offsetWidth / 2;
+        const dist = Math.abs(centerX - btnCenter);
+        btn.classList.toggle('is-under-lens', dist < btn.offsetWidth * 0.45);
+        btn.classList.toggle('is-active', dist < btn.offsetWidth * 0.45);
+        if (dist < minDist) {
+          minDist = dist;
+          closestBtn = btn;
+        }
+      });
+
+      return closestBtn;
+    }
+
+    dockEl.addEventListener('pointerdown', (e) => {
+      isScrubbing = true;
+      didDrag = false;
+      dragStartX = e.clientX;
+      dockEl.setPointerCapture(e.pointerId);
+      lensEl.classList.add('is-scrubbing');
+    });
+
+    dockEl.addEventListener('pointermove', (e) => {
+      if (!isScrubbing) return;
+      if (Math.abs(e.clientX - dragStartX) > 5) didDrag = true;
+
+      const dockRect = dockEl.getBoundingClientRect();
+      const lensWidth = lensEl.offsetWidth || 86;
+      const minX = 4;
+      const maxX = dockRect.width - lensWidth - 4;
+      const rawX = e.clientX - dockRect.left - lensWidth / 2;
+      const clampedX = Math.max(minX, Math.min(maxX, rawX));
+
+      lensEl.style.setProperty('--lens-x', `${clampedX}px`);
+      lensEl.style.transform = `translate3d(${clampedX}px, 0, 0) scale(1.09, 1.14)`;
+      highlightItemUnderLens(clampedX + lensWidth / 2);
+    });
+
+    function finishScrub(e) {
+      if (!isScrubbing) return;
+      isScrubbing = false;
+      lensEl.classList.remove('is-scrubbing');
+
+      const dockRect = dockEl.getBoundingClientRect();
+      const relX = e.clientX - dockRect.left;
+      const targetBtn = highlightItemUnderLens(relX);
+
+      dockButtons.forEach(btn => btn.classList.remove('is-under-lens'));
+      if (targetBtn) {
+        const tab = targetBtn.dataset.tab;
+        switchTab(tab, true);
+      }
+    }
+
+    dockEl.addEventListener('pointerup', finishScrub);
+    dockEl.addEventListener('pointercancel', finishScrub);
+
+    function switchTab(tab, forceSnap = false) {
+      const targetBtn = document.getElementById(`nav-${tab}`);
+      positionLensToButton(targetBtn);
+
+      dockButtons.forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.tab === tab);
+      });
+
+      if (tab === activeTab && !forceSnap) return;
+
       document.getElementById(`view-${activeTab}`).classList.add('view-hidden');
       document.getElementById(`view-${activeTab}`).classList.remove('view-active');
 
@@ -487,15 +671,15 @@
       nextView.classList.remove('view-hidden');
       requestAnimationFrame(() => nextView.classList.add('view-active'));
 
-      moveLiquidPill(document.getElementById(`nav-${tab}`));
-      tabOrder.forEach(t => {
-        const btn = document.getElementById(`nav-${t}`);
-        const active = t === tab;
-        btn.classList.toggle('font-semibold', active);
-        btn.classList.toggle('font-medium', !active);
-        btn.classList.toggle('opacity-60', !active);
-      });
       activeTab = tab;
+    }
+
+    function focusSearchTab() {
+      switchTab('search', true);
+      setTimeout(() => {
+        const input = document.getElementById('search-input');
+        if (input) input.focus();
+      }, 120);
     }
 
     function updateLoadMoreButton() {
@@ -506,7 +690,7 @@
     function renderFYP() {
       document.getElementById('fyp-list').innerHTML = fypCatalog.map((item, idx) => `
         <div onclick="currentIndex=${idx}; loadTrack(fypCatalog[${idx}])" class="liquid-card rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer hover:scale-[1.01]">
-          <img src="https://i.ytimg.com/vi/${item.id}/mqdefault.jpg" alt="" class="w-14 h-14 rounded-full object-cover shrink-0 border border-white/10" />
+          <img src="https://i.ytimg.com/vi/${item.id}/mqdefault.jpg" alt="" class="w-14 h-14 rounded-full object-cover shrink-0 border border-white/20" />
           <div class="min-w-0">
             <h3 class="text-xs font-semibold line-clamp-2">${escapeHtml(decodeEntities(item.title))}</h3>
             <p class="text-[11px] opacity-55 truncate mt-0.5">${escapeHtml(decodeEntities(item.channel))}</p>
@@ -527,7 +711,7 @@
           <div onclick="playSearchResult(${idx})" class="liquid-card rounded-2xl p-2.5 flex items-center justify-between gap-3 cursor-pointer hover:scale-[1.01]">
             <div class="flex items-center gap-3 min-w-0">
               <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}"
-                alt="" class="w-11 h-11 rounded-full object-cover shrink-0 border border-white/10" />
+                alt="" class="w-11 h-11 rounded-full object-cover shrink-0 border border-white/20" />
               <div class="min-w-0">
                 <p class="text-xs font-semibold truncate">${escapeHtml(titleClean)}</p>
                 <p class="text-[11px] opacity-55 truncate">${isChannel ? 'Channel' : escapeHtml(channelClean)}</p>
@@ -544,7 +728,7 @@
     async function loadChannelVideos(channelId, channelName, token = '', append = false) {
       const cleanName = decodeEntities(channelName || 'Channel');
       lastQueryState = { mode: 'channel', q: '', channelId, channelName: cleanName };
-      switchTab('search');
+      switchTab('search', true);
 
       const banner = document.getElementById('channel-banner');
       const statusEl = document.getElementById('search-status');
@@ -596,7 +780,7 @@
       if (currentTrack.channelId) {
         await loadChannelVideos(currentTrack.channelId, currentTrack.channel);
       } else if (currentTrack.channel && currentTrack.channel !== 'Direct Link') {
-        switchTab('search');
+        switchTab('search', true);
         document.getElementById('search-input').value = currentTrack.channel;
         await runYoutubeSearch(currentTrack.channel, '', false);
       }
@@ -716,8 +900,8 @@
     }
 
     renderFYP();
-    window.addEventListener('load', () => moveLiquidPill(document.getElementById('nav-home')));
-    window.addEventListener('resize', () => moveLiquidPill(document.getElementById(`nav-${activeTab}`)));
+    window.addEventListener('load', () => positionLensToButton(document.getElementById('nav-home')));
+    window.addEventListener('resize', () => positionLensToButton(document.getElementById(`nav-${activeTab}`)));
   </script>
 </body>
 </html>
