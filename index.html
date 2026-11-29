@@ -3,347 +3,262 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#07090f" />
+  <meta name="theme-color" content="#05070c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Airrfyx" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/727/727245.png" />
-  <title>Airrfyx • Liquid Glass Player</title>
+  <title>Airrfyx</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-base: #07090f;
+      --bg-base: #05070c;
       --text-main: #ffffff;
-      --text-muted: rgba(255, 255, 255, 0.65);
-      --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
-      --glass-border: rgba(255, 255, 255, 0.22);
-      --glass-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
-      --pill-bg: rgba(255, 255, 255, 0.08);
-      --pill-hover: rgba(255, 255, 255, 0.16);
-      --font-heading: 'Inter', sans-serif;
-      --ios-spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+      --text-muted: rgba(255, 255, 255, 0.58);
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.08) 100%);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-highlight: rgba(255, 255, 255, 0.45);
+      --glass-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0.5px var(--glass-highlight);
+      --pill-bg: rgba(255, 255, 255, 0.07);
+      --pill-hover: rgba(255, 255, 255, 0.14);
+      --ios-spring: cubic-bezier(0.22, 1.32, 0.36, 1);
       --ios-ease: cubic-bezier(0.25, 1, 0.5, 1);
     }
 
-    body.editorial-theme {
-      --bg-base: #f4f1ea;
-      --text-main: #141413;
-      --text-muted: rgba(20, 20, 19, 0.6);
-      --glass-bg: rgba(255, 253, 249, 0.88);
-      --glass-border: rgba(20, 20, 19, 0.15);
-      --glass-shadow: 0 12px 30px rgba(20, 20, 19, 0.08);
-      --pill-bg: rgba(20, 20, 19, 0.06);
-      --pill-hover: rgba(20, 20, 19, 0.12);
-      --font-heading: 'Playfair Display', serif;
+    body.light-glass {
+      --bg-base: #eef1f6;
+      --text-main: #0f1115;
+      --text-muted: rgba(15, 17, 21, 0.55);
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.45) 100%);
+      --glass-border: rgba(15, 17, 21, 0.1);
+      --glass-highlight: rgba(255, 255, 255, 0.95);
+      --glass-shadow: 0 20px 40px -12px rgba(15, 17, 21, 0.12), inset 0 1px 0.5px var(--glass-highlight);
+      --pill-bg: rgba(15, 17, 21, 0.05);
+      --pill-hover: rgba(15, 17, 21, 0.1);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
       background-color: var(--bg-base);
       color: var(--text-main);
-      transition: background-color 0.45s ease, color 0.45s ease;
+      transition: background-color 0.45s var(--ios-ease), color 0.45s var(--ios-ease);
+      letter-spacing: -0.015em;
     }
 
-    .font-dynamic-heading { font-family: var(--font-heading); }
-
-    .surface-card {
+    /* Liquid Glass Surface - iOS 27 Aesthetic */
+    .liquid-card {
       background: var(--glass-bg);
-      backdrop-filter: blur(24px) saturate(160%);
-      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      backdrop-filter: blur(36px) saturate(210%);
+      -webkit-backdrop-filter: blur(36px) saturate(210%);
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
-      transition: all 0.35s ease;
+      transition: transform 0.35s var(--ios-spring), background 0.35s ease, box-shadow 0.35s ease;
     }
 
-    .surface-pill {
+    .liquid-pill {
       background: var(--pill-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
       border: 1px solid var(--glass-border);
-      transition: all 0.2s ease;
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
+      transition: all 0.25s var(--ios-ease);
     }
-    .surface-pill:hover { background: var(--pill-hover); }
+    .liquid-pill:hover {
+      background: var(--pill-hover);
+    }
+    .liquid-pill:active {
+      transform: scale(0.95);
+    }
 
     #ambient-bg {
       background-size: cover;
       background-position: center;
-      filter: blur(75px) saturate(190%) brightness(0.65);
-      transform: scale(1.25);
-      transition: background-image 0.8s ease-in-out, opacity 0.5s ease;
+      filter: blur(90px) saturate(210%) brightness(0.6);
+      transform: scale(1.3);
+      transition: background-image 0.9s ease-in-out, opacity 0.5s ease;
     }
-    body.editorial-theme #ambient-bg { opacity: 0.16; filter: blur(80px) saturate(140%); }
+    body.light-glass #ambient-bg {
+      opacity: 0.22;
+      filter: blur(90px) saturate(160%) brightness(1.05);
+    }
 
     .audio-hidden {
       position: absolute !important;
       width: 1px !important;
       height: 1px !important;
-      opacity: 0.01 !important;
+      opacity: 0.001 !important;
       pointer-events: none !important;
     }
 
-    .spin-slow { animation: spin 16s linear infinite; }
+    .spin-slow { animation: spin 20s linear infinite; }
     .paused .spin-slow { animation-play-state: paused; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
 
-    .wave-bar { animation: wave 0.9s ease-in-out infinite alternate; }
+    .wave-bar { animation: wave 0.95s ease-in-out infinite alternate; }
     .wave-bar:nth-child(2) { animation-delay: 0.2s; }
     .wave-bar:nth-child(3) { animation-delay: 0.4s; }
     .wave-bar:nth-child(4) { animation-delay: 0.15s; }
-    .paused .wave-bar { animation-play-state: paused; height: 5px !important; }
-    @keyframes wave { 0% { height: 6px; } 100% { height: 26px; } }
+    .paused .wave-bar { animation-play-state: paused; height: 4px !important; }
+    @keyframes wave { 0% { height: 5px; } 100% { height: 22px; } }
 
-    input[type="range"] {
-      -webkit-appearance: none;
-      background: var(--glass-border);
-      height: 4px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .ios26-dock {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.14) 100%);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.28);
+    /* iOS 27 Floating Capsule Dock */
+    .ios27-dock {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.06) 100%);
+      backdrop-filter: blur(40px) saturate(220%);
+      -webkit-backdrop-filter: blur(40px) saturate(220%);
+      border: 1px solid rgba(255, 255, 255, 0.26);
       box-shadow:
-        0 20px 44px -8px rgba(0, 0, 0, 0.55),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.15);
+        0 24px 48px -10px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.1);
     }
-    body.editorial-theme .ios26-dock {
-      background: linear-gradient(165deg, rgba(255, 253, 249, 0.9) 0%, rgba(244, 241, 234, 0.8) 100%);
-      border-color: rgba(20, 20, 19, 0.14);
-      box-shadow: 0 16px 36px -8px rgba(20, 20, 19, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    body.light-glass .ios27-dock {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.65) 100%);
+      border-color: rgba(15, 17, 21, 0.1);
+      box-shadow: 0 20px 40px -10px rgba(15, 17, 21, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
     }
 
     #nav-liquid-pill {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.14) 100%);
       border: 1px solid rgba(255, 255, 255, 0.45);
-      box-shadow:
-        0 6px 18px rgba(0, 0, 0, 0.22),
-        inset 0 1px 1px rgba(255, 255, 255, 0.85);
-      transition: transform 0.52s var(--ios-spring), width 0.52s var(--ios-spring);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      transition: transform 0.5s var(--ios-spring), width 0.5s var(--ios-spring);
       will-change: transform, width;
     }
-    body.editorial-theme #nav-liquid-pill {
-      background: linear-gradient(180deg, rgba(20, 20, 19, 0.12) 0%, rgba(20, 20, 19, 0.06) 100%);
-      border-color: rgba(20, 20, 19, 0.18);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    body.light-glass #nav-liquid-pill {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(245, 247, 250, 0.85) 100%);
+      border-color: rgba(15, 17, 21, 0.08);
+      box-shadow: 0 4px 14px rgba(15, 17, 21, 0.08);
     }
 
-    #nav-liquid-pill.liquid-stretch { filter: brightness(1.15); }
-
     .tab-view {
-      transition: opacity 0.36s var(--ios-ease), transform 0.44s var(--ios-spring), filter 0.36s var(--ios-ease);
+      transition: opacity 0.34s var(--ios-ease), transform 0.44s var(--ios-spring);
       will-change: transform, opacity;
     }
     .tab-view.view-hidden { display: none; }
-    .tab-view.view-enter-right {
-      opacity: 0;
-      transform: translate3d(26px, 0, 0) scale(0.96);
-      filter: blur(8px);
-    }
-    .tab-view.view-enter-left {
-      opacity: 0;
-      transform: translate3d(-26px, 0, 0) scale(0.96);
-      filter: blur(8px);
-    }
-    .tab-view.view-active {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-      filter: blur(0px);
-    }
+    .tab-view.view-enter-right { opacity: 0; transform: translate3d(20px, 0, 0) scale(0.98); }
+    .tab-view.view-enter-left { opacity: 0; transform: translate3d(-20px, 0, 0) scale(0.98); }
+    .tab-view.view-active { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 
     @keyframes playerReveal {
-      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .player-reveal {
-      animation: playerReveal 0.38s var(--ios-spring) both;
-    }
+    .player-reveal { animation: playerReveal 0.4s var(--ios-spring) both; }
   </style>
 </head>
-<body class="min-h-screen pb-28 relative overflow-x-hidden selection:bg-cyan-400/30">
+<body class="min-h-screen pb-28 relative overflow-x-hidden selection:bg-white/20">
 
-  <!-- Elemen audio latar belakang untuk menjaga sesi media aktif di HP -->
+  <!-- Audio latar belakang untuk mengunci sesi media sistem -->
   <audio id="bg-audio-engine" loop playsinline preload="auto" class="hidden"></audio>
 
   <div id="ambient-bg" class="fixed inset-0 z-0 pointer-events-none opacity-85"></div>
 
-  <div class="relative z-10 max-w-xl mx-auto px-4 pt-5 space-y-5">
+  <div class="relative z-10 max-w-lg mx-auto px-4 pt-5 space-y-5">
 
-    <!-- Header -->
-    <header class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
-        <span class="font-dynamic-heading font-bold text-xl tracking-tight">Airrfyx</span>
-      </div>
+    <!-- Minimal Header -->
+    <header class="flex items-center justify-between">
+      <span class="font-semibold text-lg tracking-tight">Airrfyx</span>
 
-      <div class="flex items-center gap-1.5">
-        <button onclick="installPWA()" id="install-app-btn" class="hidden surface-pill px-3 py-1.5 rounded-full text-xs font-semibold text-cyan-300 border-cyan-400/40">
-          📲 Install App
+      <div class="flex items-center gap-2">
+        <button onclick="installPWA()" id="install-app-btn" class="hidden liquid-pill px-3 py-1.5 rounded-full text-xs font-medium">
+          Pasang
         </button>
-        <button onclick="closeNowPlaying()" id="hide-player-btn" class="hidden surface-pill px-3 py-1.5 rounded-full text-xs font-medium opacity-80 hover:opacity-100">
-          Tutup
-        </button>
-        <button onclick="toggleTheme()" id="theme-btn" class="surface-pill px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5">
-          <span>✨</span> <span id="theme-label">Liquid Glass</span>
+        <button onclick="toggleTheme()" id="theme-btn" class="liquid-pill px-3 py-1.5 rounded-full text-xs font-medium opacity-85 hover:opacity-100">
+          <span id="theme-label">Dark</span>
         </button>
       </div>
     </header>
 
     <!-- MAIN PLAYER CARD -->
-    <section id="now-playing-card" class="hidden surface-card rounded-3xl p-4 sm:p-5 space-y-4">
+    <section id="now-playing-card" class="hidden liquid-card rounded-[32px] p-4 space-y-4">
+      <!-- Top Bar Player -->
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="text-[11px] uppercase tracking-widest opacity-60 font-semibold">Now Playing</span>
-          <span id="bg-audio-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
-            BG Audio Aktif
-          </span>
+        <div class="liquid-pill p-0.5 rounded-full flex text-[11px] font-medium">
+          <button id="btn-video" onclick="setMediaMode(false)" class="px-3 py-1 rounded-full bg-white/20 transition">Video</button>
+          <button id="btn-audio" onclick="setMediaMode(true)" class="px-3 py-1 rounded-full opacity-60 hover:opacity-100 transition">Audio</button>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="switchEmbedHost()" id="embed-host-btn" class="surface-pill px-2.5 py-1 rounded-full text-[10px] opacity-75 hover:opacity-100" title="Ganti server embed jika video error">
-            Server: YT
-          </button>
-          <div class="surface-pill p-0.5 rounded-full flex text-xs font-medium">
-            <button id="btn-video" onclick="setMediaMode(false)" class="px-3 py-1 rounded-full bg-white/20 shadow-sm transition">🎬 Video</button>
-            <button id="btn-audio" onclick="setMediaMode(true)" class="px-3 py-1 rounded-full opacity-65 hover:opacity-100 transition">🎧 Audio</button>
-          </div>
-        </div>
+
+        <button onclick="closeNowPlaying()" aria-label="Tutup pemutar" class="liquid-pill w-7 h-7 rounded-full flex items-center justify-center opacity-70 hover:opacity-100">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
       </div>
 
-      <!-- Stage Media -->
-      <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-white/10 flex items-center justify-center">
+      <!-- Stage Media (youtube-nocookie.com) -->
+      <div class="relative w-full aspect-video rounded-[22px] overflow-hidden bg-black/90 border border-white/10 flex items-center justify-center">
         <div id="player-wrapper" class="w-full h-full relative">
           <iframe
             id="yt-iframe"
             class="w-full h-full border-0"
             src="about:blank"
-            title="YouTube video player"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            title="Airrfyx Media Stream"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             referrerpolicy="strict-origin-when-cross-origin"
             allowfullscreen>
           </iframe>
         </div>
 
-        <div id="audio-stage" class="hidden flex-col items-center justify-center p-4 w-full h-full text-center bg-black/60">
+        <div id="audio-stage" class="hidden flex-col items-center justify-center p-4 w-full h-full text-center bg-black/50">
           <div class="relative mb-3">
-            <img id="audio-cover" src="" alt="Cover" class="spin-slow w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-2 border-white/30 shadow-[0_0_30px_rgba(34,211,238,0.35)]" />
-            <div class="absolute inset-0 m-auto w-6 h-6 rounded-full bg-black/70 border border-white/30"></div>
+            <img id="audio-cover" src="" alt="Cover" class="spin-slow w-24 h-24 rounded-full object-cover border border-white/25 shadow-2xl" />
+            <div class="absolute inset-0 m-auto w-5 h-5 rounded-full bg-black/80 border border-white/25"></div>
           </div>
-          <div class="flex items-end justify-center gap-1 h-7">
-            <span class="wave-bar w-1 bg-cyan-400 rounded-full"></span>
-            <span class="wave-bar w-1 bg-fuchsia-400 rounded-full"></span>
-            <span class="wave-bar w-1 bg-indigo-400 rounded-full"></span>
-            <span class="wave-bar w-1 bg-cyan-300 rounded-full"></span>
+          <div class="flex items-end justify-center gap-1 h-6">
+            <span class="wave-bar w-0.5 bg-white/80 rounded-full"></span>
+            <span class="wave-bar w-0.5 bg-white/60 rounded-full"></span>
+            <span class="wave-bar w-0.5 bg-white/90 rounded-full"></span>
+            <span class="wave-bar w-0.5 bg-white/70 rounded-full"></span>
           </div>
         </div>
       </div>
 
-      <!-- Info Lagu, Lihat Channel & Kontrol Utama -->
-      <div class="space-y-3">
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <h1 id="now-title" class="font-dynamic-heading font-semibold text-base sm:text-lg truncate">Memuat media...</h1>
-            <button type="button" onclick="openCurrentChannel()" id="now-channel-btn"
-              class="text-xs opacity-75 hover:opacity-100 underline decoration-white/30 underline-offset-4 truncate flex items-center gap-1 mt-0.5 text-left"
-              title="Lihat semua video dari channel ini">
-              <span id="now-channel">YouTube Stream</span>
-              <span>↗</span>
-            </button>
-          </div>
-          <button type="button" onclick="openCurrentChannel()"
-            class="surface-pill px-3 py-1.5 rounded-full text-[11px] font-medium shrink-0">
-            Lihat Channel
+      <!-- Metadata & Essential Controls -->
+      <div class="flex items-center justify-between gap-3 pt-0.5">
+        <div class="min-w-0 flex-1">
+          <h1 id="now-title" class="font-semibold text-sm sm:text-base truncate">Memuat media...</h1>
+          <button type="button" onclick="openCurrentChannel()" class="text-xs opacity-60 hover:opacity-100 truncate block text-left mt-0.5">
+            <span id="now-channel">YouTube NoCookie</span>
           </button>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <div class="flex items-center gap-2">
-            <button onclick="playPrev()" class="surface-pill w-10 h-10 rounded-full flex items-center justify-center text-sm" title="Sebelumnya">⏮</button>
-            <button id="play-btn" onclick="togglePlay()" class="surface-pill w-11 h-11 rounded-full flex items-center justify-center text-base font-bold shadow-md" title="Play / Pause">⏸</button>
-            <button onclick="playNext()" class="surface-pill w-10 h-10 rounded-full flex items-center justify-center text-sm" title="Berikutnya">⏭</button>
-          </div>
-          <a id="open-yt-external" href="https://www.youtube.com" target="_blank" rel="noopener"
-            class="surface-pill px-3.5 py-2 rounded-full text-xs font-medium opacity-85 hover:opacity-100">
-            Buka di YouTube ↗
-          </a>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="playPrev()" aria-label="Sebelumnya" class="liquid-pill w-9 h-9 rounded-full flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+            </svg>
+          </button>
+          <button id="play-btn" onclick="togglePlay()" aria-label="Putar atau Jeda" class="liquid-pill w-11 h-11 rounded-full flex items-center justify-center bg-white/15">
+            <svg id="icon-pause" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+            </svg>
+            <svg id="icon-play" class="w-4 h-4 hidden ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </button>
+          <button onclick="playNext()" aria-label="Berikutnya" class="liquid-pill w-9 h-9 rounded-full flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+            </svg>
+          </button>
         </div>
       </div>
 
-      <!-- PANEL KECEPATAN, EQUALIZER & PITCH -->
-      <div class="surface-pill rounded-2xl p-3.5 space-y-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] uppercase tracking-wider opacity-70 font-semibold">Kecepatan, EQ & Pitch</span>
-          <button onclick="resetAudioFx()" class="text-[11px] px-2.5 py-0.5 rounded-full surface-pill opacity-80 hover:opacity-100">Reset</button>
-        </div>
-
-        <!-- 1. Kecepatan Putar -->
-        <div class="space-y-1.5">
-          <div class="flex justify-between text-xs">
-            <span class="opacity-75">⚡ Kecepatan</span>
-            <span id="speed-val" class="font-mono font-semibold">1.0x</span>
-          </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onclick="setSpeed(0.75)" class="speed-chip surface-pill px-2.5 py-1 rounded-full text-[11px]">0.75x</button>
-            <button type="button" onclick="setSpeed(1)" class="speed-chip surface-pill px-2.5 py-1 rounded-full text-[11px] bg-white/20 font-semibold">1.0x</button>
-            <button type="button" onclick="setSpeed(1.25)" class="speed-chip surface-pill px-2.5 py-1 rounded-full text-[11px]">1.25x</button>
-            <button type="button" onclick="setSpeed(1.5)" class="speed-chip surface-pill px-2.5 py-1 rounded-full text-[11px]">1.5x</button>
-            <input id="speed-slider" type="range" min="0.5" max="2" step="0.05" value="1" oninput="setSpeed(parseFloat(this.value))" class="w-full mt-1" />
-          </div>
-        </div>
-
-        <!-- 2. Pitch Suara -->
-        <div class="space-y-1">
-          <div class="flex justify-between text-xs">
-            <span class="opacity-75">🎼 Pitch (Semitone)</span>
-            <span id="pitch-val" class="font-mono font-semibold">0 st</span>
-          </div>
-          <input id="pitch-slider" type="range" min="-6" max="6" step="1" value="0" oninput="setPitch(parseInt(this.value, 10))" class="w-full" />
-        </div>
-
-        <!-- 3. Equalizer 3-Band + Preset -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <span class="opacity-75">🎚 Equalizer</span>
-            <select id="eq-preset" onchange="applyEqPreset(this.value)" class="surface-pill px-2.5 py-1 rounded-full text-[11px] font-medium focus:outline-none">
-              <option value="flat" class="text-black">Flat</option>
-              <option value="bass" class="text-black">Bass Boost</option>
-              <option value="vocal" class="text-black">Vocal Clear</option>
-              <option value="treble" class="text-black">Bright Treble</option>
-            </select>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5 text-[11px]">
-            <div class="space-y-1">
-              <div class="flex justify-between opacity-75">
-                <span>Bass</span>
-                <span id="eq-bass-val" class="font-mono">0dB</span>
-              </div>
-              <input id="eq-bass" type="range" min="-10" max="10" step="1" value="0" oninput="updateEqFromSliders()" class="w-full" />
-            </div>
-            <div class="space-y-1">
-              <div class="flex justify-between opacity-75">
-                <span>Mid</span>
-                <span id="eq-mid-val" class="font-mono">0dB</span>
-              </div>
-              <input id="eq-mid" type="range" min="-10" max="10" step="1" value="0" oninput="updateEqFromSliders()" class="w-full" />
-            </div>
-            <div class="space-y-1">
-              <div class="flex justify-between opacity-75">
-                <span>Treble</span>
-                <span id="eq-treble-val" class="font-mono">0dB</span>
-              </div>
-              <input id="eq-treble" type="range" min="-10" max="10" step="1" value="0" oninput="updateEqFromSliders()" class="w-full" />
-            </div>
-          </div>
+      <!-- Compact Speed Selector -->
+      <div class="flex items-center justify-between pt-2 border-t border-white/10 text-[11px]">
+        <span class="opacity-55">Kecepatan</span>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="setSpeed(0.75)" class="speed-chip liquid-pill px-2.5 py-0.5 rounded-full">0.75x</button>
+          <button type="button" onclick="setSpeed(1)" class="speed-chip liquid-pill px-2.5 py-0.5 rounded-full bg-white/20 font-semibold">1.0x</button>
+          <button type="button" onclick="setSpeed(1.25)" class="speed-chip liquid-pill px-2.5 py-0.5 rounded-full">1.25x</button>
+          <button type="button" onclick="setSpeed(1.5)" class="speed-chip liquid-pill px-2.5 py-0.5 rounded-full">1.5x</button>
         </div>
       </div>
     </section>
@@ -354,65 +269,59 @@
       <!-- 1. BERANDA -->
       <section id="view-home" class="tab-view view-active space-y-3">
         <div class="flex items-center justify-between px-1">
-          <h2 class="font-dynamic-heading font-semibold text-lg">Untuk Kamu (FYP)</h2>
-          <span class="text-xs opacity-60">Tap lagu untuk memutar</span>
+          <h2 class="font-semibold text-base">Pilihan Utama</h2>
+          <span class="text-[11px] opacity-50">Ketuk untuk memutar</span>
         </div>
         <div id="fyp-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </section>
 
-      <!-- 2. SEARCH / CHANNEL / TEMPEL LINK -->
-      <section id="view-search" class="tab-view view-hidden space-y-4">
+      <!-- 2. SEARCH / CHANNEL / LINK -->
+      <section id="view-search" class="tab-view view-hidden space-y-3.5">
         <form onsubmit="handleSearch(event)" class="flex gap-2">
-          <input id="search-input" type="text" placeholder="Cari lagu, channel orang, atau tempel link YouTube..."
-            class="surface-card w-full px-4 py-3 rounded-2xl text-sm focus:outline-none" />
-          <button type="submit" id="search-submit-btn" class="surface-card px-4 py-3 rounded-2xl text-sm font-medium shrink-0">Cari</button>
+          <input id="search-input" type="text" placeholder="Cari lagu, channel, atau tempel tautan..."
+            class="liquid-card w-full px-4 py-3 rounded-2xl text-sm focus:outline-none placeholder:opacity-45" />
+          <button type="submit" id="search-submit-btn" class="liquid-card px-4 py-3 rounded-2xl text-xs font-semibold shrink-0">
+            Cari
+          </button>
         </form>
 
-        <!-- Header Channel Aktif saat melihat isi channel -->
-        <div id="channel-banner" class="hidden surface-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div id="channel-banner" class="hidden liquid-card rounded-2xl p-3 flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-[10px] uppercase tracking-wider opacity-60 font-semibold">Channel YouTube</p>
-            <h3 id="channel-banner-title" class="font-dynamic-heading font-semibold text-sm truncate">Nama Channel</h3>
+            <p class="text-[10px] uppercase tracking-wider opacity-50 font-semibold">Channel</p>
+            <h3 id="channel-banner-title" class="font-semibold text-sm truncate">Nama Channel</h3>
           </div>
-          <button type="button" onclick="clearChannelView()" class="surface-pill px-3 py-1 rounded-full text-[11px] font-medium shrink-0">
-            ← Kembali
+          <button type="button" onclick="clearChannelView()" class="liquid-pill px-3 py-1 rounded-full text-[11px] shrink-0">
+            Tutup
           </button>
         </div>
 
-        <p id="search-status" class="text-xs opacity-65 px-1 hidden"></p>
+        <p id="search-status" class="text-xs opacity-60 px-1 hidden"></p>
         <div id="search-results" class="space-y-2.5"></div>
 
         <button type="button" id="load-more-btn" onclick="loadMoreSearch()"
-          class="hidden w-full surface-card py-2.5 rounded-2xl text-xs font-semibold opacity-85 hover:opacity-100 transition">
+          class="hidden w-full liquid-card py-2.5 rounded-2xl text-xs font-medium opacity-80 hover:opacity-100">
           Muat Lebih Banyak
         </button>
       </section>
 
-      <!-- 3. AKUN -->
+      <!-- 3. PUSTAKA / AKUN -->
       <section id="view-account" class="tab-view view-hidden space-y-4">
-        <div class="surface-card rounded-3xl p-4 flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-cyan-400 to-fuchsia-500 flex items-center justify-center font-bold text-white text-lg">A</div>
+        <div class="liquid-card rounded-[28px] p-4 flex items-center justify-between gap-3">
           <div>
-            <h3 class="font-dynamic-heading font-semibold text-base">Pendengar Airrfyx</h3>
-            <p class="text-xs opacity-65">Airrfyx Liquid Edition • Background Audio & PWA</p>
+            <h3 class="font-semibold text-sm">Airrfyx Background Engine</h3>
+            <p class="text-xs opacity-60 mt-0.5">Stream langsung via youtube-nocookie.com</p>
           </div>
+          <button type="button" onclick="installPWA()" class="liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">
+            Install App
+          </button>
         </div>
 
-        <!-- Info Install APK / PWA -->
-        <div class="surface-card rounded-2xl p-3.5 space-y-2 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold">📲 Pasang Sebagai Aplikasi / APK</span>
-            <button type="button" onclick="installPWA()" class="surface-pill px-3 py-1 rounded-full text-[11px] font-semibold">
-              Install Sekarang
-            </button>
-          </div>
-          <p class="opacity-70 leading-relaxed">
-            Buka menu browser (⋮) lalu pilih <b>Tambahkan ke Layar Utama / Install App</b> agar jalan seperti aplikasi penuh. Untuk menjaga tetap menyala saat layar mati di Android, setel izin baterai aplikasi/browser menjadi <b>Tidak dibatasi (Unrestricted)</b>.
-          </p>
+        <div class="liquid-card rounded-2xl p-3.5 text-xs opacity-75 leading-relaxed">
+          Agar audio tetap menyala saat keluar aplikasi atau layar mati di Android, atur izin baterai browser ke <b>Tidak dibatasi (Unrestricted)</b>.
         </div>
 
         <div class="space-y-2">
-          <h4 class="text-xs uppercase tracking-wider opacity-60 font-semibold px-1">Baru Saja Diputar</h4>
+          <h4 class="text-xs uppercase tracking-wider opacity-50 font-semibold px-1">Riwayat Putar</h4>
           <div id="history-list" class="space-y-2"></div>
         </div>
       </section>
@@ -420,39 +329,49 @@
     </main>
   </div>
 
-  <!-- FLOATING LIQUID GLASS NAVIGATION BAR -->
-  <nav id="ios-nav" class="ios26-dock fixed bottom-4 left-1/2 -translate-x-1/2 z-40 rounded-full p-1.5 flex items-center gap-1 select-none">
+  <!-- FLOATING LIQUID GLASS NAVIGATION DOCK (iOS 27) -->
+  <nav id="ios-nav" class="ios27-dock fixed bottom-5 left-1/2 -translate-x-1/2 z-40 rounded-full p-1.5 flex items-center gap-1 select-none">
     <div id="nav-liquid-pill" class="absolute top-1.5 bottom-1.5 left-0 rounded-full pointer-events-none"></div>
 
-    <button onclick="switchTab('home')" id="nav-home" data-index="0" class="nav-btn relative z-10 px-5 py-2.5 rounded-full text-xs font-semibold transition-all duration-300 active:scale-95 flex items-center gap-1.5">
-      <span>🏠</span> Beranda
+    <button onclick="switchTab('home')" id="nav-home" class="nav-btn relative z-10 px-5 py-2 rounded-full text-xs font-semibold transition-all duration-300 flex items-center gap-1.5">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+      </svg>
+      <span>Beranda</span>
     </button>
-    <button onclick="switchTab('search')" id="nav-search" data-index="1" class="nav-btn relative z-10 px-5 py-2.5 rounded-full text-xs font-medium opacity-65 hover:opacity-100 transition-all duration-300 active:scale-95 flex items-center gap-1.5">
-      <span>🔍</span> Search
+
+    <button onclick="switchTab('search')" id="nav-search" class="nav-btn relative z-10 px-5 py-2 rounded-full text-xs font-medium opacity-60 hover:opacity-100 transition-all duration-300 flex items-center gap-1.5">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+      </svg>
+      <span>Cari</span>
     </button>
-    <button onclick="switchTab('account')" id="nav-account" data-index="2" class="nav-btn relative z-10 px-5 py-2.5 rounded-full text-xs font-medium opacity-65 hover:opacity-100 transition-all duration-300 active:scale-95 flex items-center gap-1.5">
-      <span>👤</span> Akun
+
+    <button onclick="switchTab('account')" id="nav-account" class="nav-btn relative z-10 px-5 py-2 rounded-full text-xs font-medium opacity-60 hover:opacity-100 transition-all duration-300 flex items-center gap-1.5">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5 8-5s6.2 1.4 8 5"/>
+      </svg>
+      <span>Pustaka</span>
     </button>
   </nav>
 
-  <!-- Toast -->
-  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 surface-card px-4 py-2.5 rounded-full text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-300 shadow-lg"></div>
+  <!-- Minimal Toast -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 liquid-card px-4 py-2 rounded-full text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
   <script>
     const fypCatalog = [
-      { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio 📚 beats to relax/study to', channel: 'Lofi Girl', channelId: 'UCSJ4gkVC6NrvII8umztf0Ow' },
-      { id: '4xDzrJKXOOY', title: 'synthwave radio 🌌 beats to chill/game to', channel: 'Lofi Girl', channelId: 'UCSJ4gkVC6NrvII8umztf0Ow' },
-      { id: '5qap5aO4i9A', title: 'Midnight City Chill • Ambient Mix', channel: 'Airrfyx Curated', channelId: '' },
-      { id: 'DWcJFNfaw9c', title: 'Deep Focus & Rain Sounds • Acoustic Session', channel: 'Chillhop Music', channelId: 'UCOxqgCwgOqC2lMqC5yewxVQ' }
+      { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study to', channel: 'Lofi Girl', channelId: 'UCSJ4gkVC6NrvII8umztf0Ow' },
+      { id: '4xDzrJKXOOY', title: 'synthwave radio - beats to chill/game to', channel: 'Lofi Girl', channelId: 'UCSJ4gkVC6NrvII8umztf0Ow' },
+      { id: '5qap5aO4i9A', title: 'Midnight City Chill - Ambient Mix', channel: 'Airrfyx Curated', channelId: '' },
+      { id: 'DWcJFNfaw9c', title: 'Deep Focus & Rain Sounds - Acoustic Session', channel: 'Chillhop Music', channelId: 'UCOxqgCwgOqC2lMqC5yewxVQ' }
     ];
 
     let isPlaying = false;
     let hasActivePlayer = false;
     let isAudioOnlyMode = false;
-    let useNoCookie = false;
     let currentIndex = 0;
     let currentTrack = fypCatalog[0];
-    let isEditorial = false;
+    let isLightGlass = false;
     let playHistory = [];
     let searchResultsData = [];
     let nextPageToken = '';
@@ -461,16 +380,10 @@
     const tabOrder = ['home', 'search', 'account'];
     let deferredInstallPrompt = null;
     let bgKeepAliveInterval = null;
+    let wakeLockSentinel = null;
+    let currentSpeed = 1;
 
-    let fxState = {
-      speed: 1,
-      pitchSemitones: 0,
-      bass: 0,
-      mid: 0,
-      treble: 0
-    };
-
-    // WAV 1-detik senyap valid sebagai sumber HTML5 <audio> untuk menjaga media session aktif
+    // WAV senyap valid 1-detik untuk menjaga sesi audio latar belakang OS tetap aktif
     const SILENT_WAV_DATA_URI =
       'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
@@ -493,11 +406,30 @@
         const { outcome } = await deferredInstallPrompt.userChoice;
         if (outcome === 'accepted') {
           document.getElementById('install-app-btn').classList.add('hidden');
-          showToast('Airrfyx sedang dipasang ke layar utama');
+          showToast('Airrfyx dipasang ke layar utama');
         }
         deferredInstallPrompt = null;
       } else {
-        showToast('Buka menu browser (⋮) → Install App / Tambahkan ke Layar Utama');
+        showToast('Buka menu browser lalu pilih Install App');
+      }
+    }
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (!wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+          });
+        }
+      } catch (_) {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
       }
     }
 
@@ -508,16 +440,19 @@
         if (!audioEl.src || !audioEl.src.startsWith('data:audio/wav')) {
           audioEl.src = SILENT_WAV_DATA_URI;
         }
-        audioEl.volume = 0.01;
+        audioEl.volume = 0.005;
         const p = audioEl.play();
         if (p && typeof p.catch === 'function') p.catch(() => {});
       } catch (_) {}
+      requestWakeLock();
     }
 
     function stopBgAudioSession() {
       const audioEl = document.getElementById('bg-audio-engine');
-      if (!audioEl) return;
-      try { audioEl.pause(); } catch (_) {}
+      if (audioEl) {
+        try { audioEl.pause(); } catch (_) {}
+      }
+      releaseWakeLock();
     }
 
     function startBackgroundHeartbeat() {
@@ -525,28 +460,46 @@
       bgKeepAliveInterval = setInterval(() => {
         if (!hasActivePlayer || !isPlaying) return;
         activateBgAudioSession();
-        if (document.hidden) {
-          sendYtCommand('playVideo');
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.playbackState = 'playing';
         }
-      }, 2500);
+        // Pastikan iframe tetap berputar saat aplikasi di background
+        sendYtCommand('playVideo');
+      }, 1800);
     }
 
+    // Mencegah jeda otomatis ketika pengguna keluar dari aplikasi / pindah tab
     document.addEventListener('visibilitychange', () => {
-      const badge = document.getElementById('bg-audio-badge');
-      if (!hasActivePlayer || !isPlaying) {
-        if (badge) badge.classList.add('hidden');
-        return;
-      }
+      if (!hasActivePlayer || !isPlaying) return;
       if (document.hidden) {
         activateBgAudioSession();
         if (!isAudioOnlyMode) {
           setMediaMode(true, true);
         }
-        if (badge) badge.classList.remove('hidden');
-        setTimeout(() => sendYtCommand('playVideo'), 150);
-        setTimeout(() => sendYtCommand('playVideo'), 700);
+        [100, 350, 800, 1500].forEach(delay => {
+          setTimeout(() => {
+            if (isPlaying) {
+              activateBgAudioSession();
+              sendYtCommand('playVideo');
+            }
+          }, delay);
+        });
       } else {
-        if (badge) badge.classList.add('hidden');
+        requestWakeLock();
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (hasActivePlayer && isPlaying) {
+        activateBgAudioSession();
+        sendYtCommand('playVideo');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (hasActivePlayer && isPlaying) {
+        activateBgAudioSession();
+        setTimeout(() => sendYtCommand('playVideo'), 150);
       }
     });
 
@@ -568,96 +521,42 @@
       } catch (_) {}
     }
 
+    // Langsung menggunakan youtube-nocookie.com
     function buildEmbedUrl(videoId) {
-      const host = useNoCookie ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
       const params = new URLSearchParams({
         autoplay: '1',
         playsinline: '1',
         rel: '0',
         modestbranding: '1',
-        enablejsapi: '1'
+        enablejsapi: '1',
+        origin: window.location.origin
       });
-      return `${host}/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+      return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
     }
 
-    function switchEmbedHost() {
-      useNoCookie = !useNoCookie;
-      document.getElementById('embed-host-btn').innerText = useNoCookie ? 'Server: NoCookie' : 'Server: YT';
-      if (currentTrack && currentTrack.id) {
-        const iframe = document.getElementById('yt-iframe');
-        iframe.src = buildEmbedUrl(currentTrack.id);
-        showToast(`Beralih ke ${useNoCookie ? 'youtube-nocookie.com' : 'youtube.com'}`);
-      }
+    function updatePlayPauseIcon(playing) {
+      document.getElementById('icon-pause').classList.toggle('hidden', !playing);
+      document.getElementById('icon-play').classList.toggle('hidden', playing);
     }
 
     function setSpeed(rate) {
-      const clamped = Math.min(2, Math.max(0.5, Number(rate) || 1));
-      fxState.speed = clamped;
-      document.getElementById('speed-val').innerText = `${clamped.toFixed(2).replace(/\.00$/, '.0')}x`;
-      document.getElementById('speed-slider').value = clamped;
-
+      currentSpeed = rate;
       document.querySelectorAll('.speed-chip').forEach(btn => {
         const val = parseFloat(btn.innerText);
-        const active = Math.abs(val - clamped) < 0.01;
+        const active = Math.abs(val - rate) < 0.01;
         btn.classList.toggle('bg-white/20', active);
         btn.classList.toggle('font-semibold', active);
       });
-
-      const rates = [0.5, 0.75, 1, 1.25, 1.5, 2];
-      const nearest = rates.reduce((prev, curr) =>
-        Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev
-      , 1);
-      sendYtCommand('setPlaybackRate', [nearest]);
-    }
-
-    function setPitch(semitones) {
-      const st = Math.min(6, Math.max(-6, Number(semitones) || 0));
-      fxState.pitchSemitones = st;
-      document.getElementById('pitch-val').innerText = `${st > 0 ? `+${st}` : st} st`;
-      document.getElementById('pitch-slider').value = st;
-    }
-
-    function updateEqFromSliders() {
-      fxState.bass = parseInt(document.getElementById('eq-bass').value, 10) || 0;
-      fxState.mid = parseInt(document.getElementById('eq-mid').value, 10) || 0;
-      fxState.treble = parseInt(document.getElementById('eq-treble').value, 10) || 0;
-
-      document.getElementById('eq-bass-val').innerText = `${fxState.bass > 0 ? `+${fxState.bass}` : fxState.bass}dB`;
-      document.getElementById('eq-mid-val').innerText = `${fxState.mid > 0 ? `+${fxState.mid}` : fxState.mid}dB`;
-      document.getElementById('eq-treble-val').innerText = `${fxState.treble > 0 ? `+${fxState.treble}` : fxState.treble}dB`;
-    }
-
-    function applyEqPreset(preset) {
-      const presets = {
-        flat: { bass: 0, mid: 0, treble: 0 },
-        bass: { bass: 7, mid: 1, treble: -1 },
-        vocal: { bass: -2, mid: 6, treble: 3 },
-        treble: { bass: -1, mid: 1, treble: 7 }
-      };
-      const p = presets[preset] || presets.flat;
-      document.getElementById('eq-bass').value = p.bass;
-      document.getElementById('eq-mid').value = p.mid;
-      document.getElementById('eq-treble').value = p.treble;
-      updateEqFromSliders();
-    }
-
-    function resetAudioFx() {
-      document.getElementById('eq-preset').value = 'flat';
-      setSpeed(1);
-      setPitch(0);
-      applyEqPreset('flat');
-      showToast('Kecepatan, Pitch & EQ direset');
+      sendYtCommand('setPlaybackRate', [rate]);
     }
 
     function revealNowPlayingCard() {
       hasActivePlayer = true;
       const card = document.getElementById('now-playing-card');
-      const hideBtn = document.getElementById('hide-player-btn');
       card.classList.remove('hidden');
       card.classList.remove('player-reveal');
       void card.offsetWidth;
       card.classList.add('player-reveal');
-      hideBtn.classList.remove('hidden');
     }
 
     function closeNowPlaying() {
@@ -666,7 +565,6 @@
       clearInterval(bgKeepAliveInterval);
       stopBgAudioSession();
       document.getElementById('now-playing-card').classList.add('hidden');
-      document.getElementById('hide-player-btn').classList.add('hidden');
       document.getElementById('yt-iframe').src = 'about:blank';
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
     }
@@ -689,7 +587,7 @@
         activateBgAudioSession();
         sendYtCommand('playVideo');
         isPlaying = true;
-        document.getElementById('play-btn').innerText = '⏸';
+        updatePlayPauseIcon(true);
         document.getElementById('audio-stage').classList.remove('paused');
         navigator.mediaSession.playbackState = 'playing';
       });
@@ -697,7 +595,7 @@
         stopBgAudioSession();
         sendYtCommand('pauseVideo');
         isPlaying = false;
-        document.getElementById('play-btn').innerText = '▶';
+        updatePlayPauseIcon(false);
         document.getElementById('audio-stage').classList.add('paused');
         navigator.mediaSession.playbackState = 'paused';
       });
@@ -706,8 +604,8 @@
     }
 
     function loadTrack(track) {
-      const cleanTitle = decodeEntities(track.title || 'YouTube Video');
-      const cleanChannel = decodeEntities(track.channel || 'YouTube Stream');
+      const cleanTitle = decodeEntities(track.title || 'Media Stream');
+      const cleanChannel = decodeEntities(track.channel || 'YouTube NoCookie');
       currentTrack = { ...track, title: cleanTitle, channel: cleanChannel };
 
       activateBgAudioSession();
@@ -719,20 +617,19 @@
       document.getElementById('now-channel').innerText = currentTrack.channel;
       document.getElementById('audio-cover').src = thumbUrl;
       document.getElementById('ambient-bg').style.backgroundImage = `url('${thumbUrl}')`;
-      document.getElementById('open-yt-external').href = `https://www.youtube.com/watch?v=${encodeURIComponent(currentTrack.id)}`;
 
       const iframe = document.getElementById('yt-iframe');
       iframe.src = buildEmbedUrl(currentTrack.id);
 
       isPlaying = true;
-      document.getElementById('play-btn').innerText = '⏸';
+      updatePlayPauseIcon(true);
       document.getElementById('audio-stage').classList.remove('paused');
 
       syncMediaSession(currentTrack);
       addToHistory(currentTrack);
 
-      if (fxState.speed !== 1) {
-        setTimeout(() => setSpeed(fxState.speed), 1200);
+      if (currentSpeed !== 1) {
+        setTimeout(() => setSpeed(currentSpeed), 1200);
       }
     }
 
@@ -741,14 +638,14 @@
         stopBgAudioSession();
         sendYtCommand('pauseVideo');
         isPlaying = false;
-        document.getElementById('play-btn').innerText = '▶';
+        updatePlayPauseIcon(false);
         document.getElementById('audio-stage').classList.add('paused');
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
       } else {
         activateBgAudioSession();
         sendYtCommand('playVideo');
         isPlaying = true;
-        document.getElementById('play-btn').innerText = '⏸';
+        updatePlayPauseIcon(true);
         document.getElementById('audio-stage').classList.remove('paused');
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
       }
@@ -791,29 +688,22 @@
       stage.classList.toggle('hidden', !audioOnly);
       stage.classList.toggle('flex', audioOnly);
 
-      btnAud.className = audioOnly ? 'px-3 py-1 rounded-full bg-white/20 shadow-sm transition' : 'px-3 py-1 rounded-full opacity-65 hover:opacity-100 transition';
-      btnVid.className = !audioOnly ? 'px-3 py-1 rounded-full bg-white/20 shadow-sm transition' : 'px-3 py-1 rounded-full opacity-65 hover:opacity-100 transition';
+      btnAud.className = audioOnly ? 'px-3 py-1 rounded-full bg-white/20 transition' : 'px-3 py-1 rounded-full opacity-60 hover:opacity-100 transition';
+      btnVid.className = !audioOnly ? 'px-3 py-1 rounded-full bg-white/20 transition' : 'px-3 py-1 rounded-full opacity-60 hover:opacity-100 transition';
       if (!silent && audioOnly) {
         activateBgAudioSession();
       }
     }
 
     function toggleTheme() {
-      isEditorial = !isEditorial;
-      document.body.classList.toggle('editorial-theme', isEditorial);
-      document.getElementById('theme-label').innerText = isEditorial ? 'Editorial' : 'Liquid Glass';
-      showToast(`Tema diubah ke ${isEditorial ? 'Editorial' : 'Liquid Glass'}`);
+      isLightGlass = !isLightGlass;
+      document.body.classList.toggle('light-glass', isLightGlass);
+      document.getElementById('theme-label').innerText = isLightGlass ? 'Light' : 'Dark';
     }
 
-    function moveLiquidPill(targetBtn, animateStretch = true) {
+    function moveLiquidPill(targetBtn) {
       const pill = document.getElementById('nav-liquid-pill');
       if (!pill || !targetBtn) return;
-
-      if (animateStretch) {
-        pill.classList.add('liquid-stretch');
-        setTimeout(() => pill.classList.remove('liquid-stretch'), 340);
-      }
-
       pill.style.width = `${targetBtn.offsetWidth}px`;
       pill.style.transform = `translate3d(${targetBtn.offsetLeft}px, 0, 0)`;
     }
@@ -829,14 +719,14 @@
       const newView = document.getElementById(`view-${tab}`);
       const nextBtn = document.getElementById(`nav-${tab}`);
 
-      moveLiquidPill(nextBtn, true);
+      moveLiquidPill(nextBtn);
 
       tabOrder.forEach(t => {
         const btn = document.getElementById(`nav-${t}`);
         const isCurrent = t === tab;
         btn.classList.toggle('font-semibold', isCurrent);
         btn.classList.toggle('font-medium', !isCurrent);
-        btn.classList.toggle('opacity-65', !isCurrent);
+        btn.classList.toggle('opacity-60', !isCurrent);
       });
 
       oldView.classList.remove('view-active');
@@ -857,18 +747,17 @@
 
     function updateLoadMoreButton() {
       const btn = document.getElementById('load-more-btn');
-      if (!btn) return;
-      btn.classList.toggle('hidden', !nextPageToken);
+      if (btn) btn.classList.toggle('hidden', !nextPageToken);
     }
 
     function renderFYP() {
       const container = document.getElementById('fyp-list');
       container.innerHTML = fypCatalog.map((item, idx) => `
-        <div onclick="currentIndex=${idx}; loadTrack(fypCatalog[${idx}])" class="surface-card rounded-2xl p-3 flex items-center gap-3 cursor-pointer hover:scale-[1.01] transition">
+        <div onclick="currentIndex=${idx}; loadTrack(fypCatalog[${idx}])" class="liquid-card rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer hover:scale-[1.01] active:scale-[0.99]">
           <img src="https://i.ytimg.com/vi/${item.id}/mqdefault.jpg" alt="${escapeHtml(item.title)}" class="w-16 h-12 rounded-xl object-cover shrink-0" />
           <div class="min-w-0">
             <h3 class="text-xs font-semibold line-clamp-2">${escapeHtml(decodeEntities(item.title))}</h3>
-            <p class="text-[11px] opacity-60 truncate mt-0.5">${escapeHtml(decodeEntities(item.channel))}</p>
+            <p class="text-[11px] opacity-55 truncate mt-0.5">${escapeHtml(decodeEntities(item.channel))}</p>
           </div>
         </div>
       `).join('');
@@ -883,17 +772,17 @@
         const titleClean = decodeEntities(item.title);
         const channelClean = decodeEntities(item.channel);
         return `
-          <div onclick="playSearchResult(${idx})" class="surface-card rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer hover:scale-[1.01] transition">
+          <div onclick="playSearchResult(${idx})" class="liquid-card rounded-2xl p-2.5 flex items-center justify-between gap-3 cursor-pointer hover:scale-[1.01]">
             <div class="flex items-center gap-3 min-w-0">
               <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}"
-                   alt="${escapeHtml(titleClean)}"
-                   class="${isChannel ? 'w-12 h-12 rounded-full' : 'w-14 h-10 rounded-xl'} object-cover shrink-0 border border-white/15" />
+                alt="${escapeHtml(titleClean)}"
+                class="${isChannel ? 'w-11 h-11 rounded-full' : 'w-14 h-10 rounded-xl'} object-cover shrink-0 border border-white/10" />
               <div class="min-w-0">
                 <p class="text-xs font-semibold truncate">${escapeHtml(titleClean)}</p>
-                <p class="text-[11px] opacity-60 truncate">${isChannel ? 'Channel YouTube • Lihat video' : escapeHtml(channelClean)}</p>
+                <p class="text-[11px] opacity-55 truncate">${isChannel ? 'Channel' : escapeHtml(channelClean)}</p>
               </div>
             </div>
-            <span class="surface-pill px-2.5 py-1 rounded-full text-[11px] shrink-0">${isChannel ? 'Buka' : 'Putar'}</span>
+            <span class="liquid-pill px-2.5 py-1 rounded-full text-[11px] shrink-0">${isChannel ? 'Buka' : 'Putar'}</span>
           </div>
         `;
       }).join('');
@@ -902,7 +791,7 @@
     }
 
     async function loadChannelVideos(channelId, channelName, token = '', append = false) {
-      const cleanName = decodeEntities(channelName || 'Channel YouTube');
+      const cleanName = decodeEntities(channelName || 'Channel');
       lastQueryState = { mode: 'channel', q: '', channelId, channelName: cleanName };
       switchTab('search');
 
@@ -913,9 +802,7 @@
       banner.classList.remove('hidden');
       bannerTitle.innerText = cleanName;
       statusEl.classList.remove('hidden');
-      statusEl.innerText = append
-        ? `Memuat video lanjutan dari ${cleanName}...`
-        : `Memuat video dari channel ${cleanName}...`;
+      statusEl.innerText = `Memuat ${cleanName}...`;
 
       if (!append) {
         nextPageToken = '';
@@ -943,13 +830,13 @@
         nextPageToken = data.nextPageToken || '';
 
         if (!searchResultsData.length && !items.length) {
-          statusEl.innerText = `Belum ada video publik di channel ${cleanName}.`;
+          statusEl.innerText = `Tidak ada video di ${cleanName}.`;
           updateLoadMoreButton();
           return;
         }
 
         renderSearchResults(items, append);
-        statusEl.innerText = `Menampilkan ${searchResultsData.length} video dari ${cleanName}`;
+        statusEl.innerText = `${searchResultsData.length} video`;
       } catch (err) {
         statusEl.innerText = `Gagal memuat channel (${err.message})`;
       }
@@ -969,14 +856,10 @@
         await loadChannelVideos(currentTrack.channelId, currentTrack.channel);
         return;
       }
-
-      if (currentTrack.channel && currentTrack.channel !== 'YouTube Stream' && currentTrack.channel !== 'Direct Link') {
+      if (currentTrack.channel && currentTrack.channel !== 'YouTube NoCookie' && currentTrack.channel !== 'Direct Link') {
         switchTab('search');
-        const inputEl = document.getElementById('search-input');
-        inputEl.value = currentTrack.channel;
+        document.getElementById('search-input').value = currentTrack.channel;
         await runYoutubeSearch(currentTrack.channel, '', false);
-      } else {
-        showToast('Info channel belum tersedia untuk media ini');
       }
     }
 
@@ -990,9 +873,7 @@
       if (moreBtn) moreBtn.disabled = true;
 
       statusEl.classList.remove('hidden');
-      statusEl.innerText = append
-        ? `Memuat hasil lanjutan untuk "${q}"...`
-        : 'Mencari video & channel di YouTube...';
+      statusEl.innerText = 'Mencari...';
 
       if (!append) {
         nextPageToken = '';
@@ -1005,10 +886,7 @@
 
         const res = await fetch('/api/youtube?' + params.toString());
         const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.error || `HTTP ${res.status}`);
-        }
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
         const items = (data.items || []).map(v => ({
           kind: v.kind || 'video',
@@ -1022,24 +900,27 @@
         nextPageToken = data.nextPageToken || '';
 
         if (!append && !items.length) {
-          statusEl.innerText = 'Tidak ada hasil yang cocok.';
+          statusEl.innerText = 'Tidak ada hasil.';
           document.getElementById('search-results').innerHTML = '';
           updateLoadMoreButton();
           return;
         }
 
         renderSearchResults(items, append);
-        statusEl.innerText = `Menampilkan ${searchResultsData.length} hasil`;
+        statusEl.innerText = `${searchResultsData.length} hasil`;
       } catch (err) {
         if (!append) {
-          statusEl.innerText = `API /api/youtube belum aktif (${err.message}). Menampilkan hasil lokal:`;
-          const filtered = fypCatalog.filter(v => v.title.toLowerCase().includes(q.toLowerCase()) || v.channel.toLowerCase().includes(q.toLowerCase()));
+          statusEl.innerText = 'Menampilkan katalog lokal:';
+          const filtered = fypCatalog.filter(v =>
+            v.title.toLowerCase().includes(q.toLowerCase()) ||
+            v.channel.toLowerCase().includes(q.toLowerCase())
+          );
           renderSearchResults(filtered.length ? filtered : [
-            { kind: 'video', id: 'jfKfPfyJRdk', title: `${q} — Chill Mix`, channel: 'Airrfyx FYP', channelId: '' },
-            { kind: 'video', id: '4xDzrJKXOOY', title: `${q} — Synth Radio`, channel: 'Airrfyx FYP', channelId: '' }
+            { kind: 'video', id: 'jfKfPfyJRdk', title: `${q} - Chill Mix`, channel: 'Airrfyx', channelId: '' },
+            { kind: 'video', id: '4xDzrJKXOOY', title: `${q} - Synth Radio`, channel: 'Airrfyx', channelId: '' }
           ], false);
         } else {
-          statusEl.innerText = `Gagal memuat halaman berikutnya (${err.message})`;
+          statusEl.innerText = `Gagal memuat lanjutan (${err.message})`;
         }
       } finally {
         btnEl.disabled = false;
@@ -1065,14 +946,12 @@
 
       document.getElementById('channel-banner').classList.add('hidden');
 
-      const ytMatch = q.match(/(?:youtu\.be\/|(?:music\.)?youtube\.com\/(?:watch\?v=|shorts\/))([a-zA-Z0-9_-]{11})/);
+      const ytMatch = q.match(/(?:youtu\.be\/|(?:music\.)?youtube(?:-nocookie)?\.com\/(?:watch\?v=|shorts\/|embed\/))([a-zA-Z0-9_-]{11})/);
       if (ytMatch) {
         statusEl.classList.add('hidden');
         nextPageToken = '';
         updateLoadMoreButton();
-        const customTrack = { id: ytMatch[1], title: `YouTube Video (${ytMatch[1]})`, channel: 'Direct Link', channelId: '' };
-        loadTrack(customTrack);
-        showToast('Memutar link YouTube langsung di player');
+        loadTrack({ id: ytMatch[1], title: `Stream (${ytMatch[1]})`, channel: 'Direct Link', channelId: '' });
         return;
       }
 
@@ -1090,13 +969,13 @@
     }
 
     function addToHistory(track) {
-      playHistory = [track, ...playHistory.filter(t => t.id !== track.id)].slice(0, 5);
+      playHistory = [track, ...playHistory.filter(t => t.id !== track.id)].slice(0, 6);
       document.getElementById('history-list').innerHTML = playHistory.map((item, idx) => `
-        <div onclick="playHistoryItem(${idx})" class="surface-pill rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer">
+        <div onclick="playHistoryItem(${idx})" class="liquid-pill rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer">
           <img src="https://i.ytimg.com/vi/${item.id}/default.jpg" class="w-10 h-10 rounded-xl object-cover" />
           <div class="min-w-0">
             <p class="text-xs font-medium truncate">${escapeHtml(decodeEntities(item.title))}</p>
-            <p class="text-[10px] opacity-60">${escapeHtml(decodeEntities(item.channel))}</p>
+            <p class="text-[10px] opacity-55">${escapeHtml(decodeEntities(item.channel))}</p>
           </div>
         </div>
       `).join('');
@@ -1122,12 +1001,12 @@
       el.innerText = msg;
       el.classList.remove('opacity-0');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 3000);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2600);
     }
 
     renderFYP();
-    window.addEventListener('load', () => moveLiquidPill(document.getElementById('nav-home'), false));
-    window.addEventListener('resize', () => moveLiquidPill(document.getElementById(`nav-${activeTab}`), false));
+    window.addEventListener('load', () => moveLiquidPill(document.getElementById('nav-home')));
+    window.addEventListener('resize', () => moveLiquidPill(document.getElementById(`nav-${activeTab}`)));
   </script>
 </body>
 </html>
