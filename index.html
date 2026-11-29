@@ -75,7 +75,6 @@
       filter: blur(90px) saturate(160%) brightness(1.05);
     }
 
-    /* Frame stream tersembunyi agar tetap audio-only di UI */
     .stream-engine {
       position: fixed;
       width: 2px;
@@ -134,7 +133,6 @@
 
   <div id="ambient-bg" class="fixed inset-0 z-0 pointer-events-none opacity-85"></div>
 
-  <!-- Stream NoCookie tersembunyi -->
   <iframe
     id="yt-stream-frame"
     class="stream-engine"
@@ -148,12 +146,17 @@
 
     <header class="flex items-center justify-between">
       <span class="font-semibold text-lg tracking-tight">Airrfyx</span>
-      <button onclick="toggleTheme()" class="liquid-pill px-3 py-1.5 rounded-full text-xs font-medium opacity-85 hover:opacity-100">
-        <span id="theme-label">Dark</span>
-      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="installApp()" id="install-btn" class="liquid-pill px-3 py-1.5 rounded-full text-xs font-medium">
+          Install
+        </button>
+        <button onclick="toggleTheme()" class="liquid-pill px-3 py-1.5 rounded-full text-xs font-medium opacity-85 hover:opacity-100">
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
     </header>
 
-    <!-- AUDIO PLAYER CARD -->
+    <!-- NOW PLAYING -->
     <section id="now-playing-card" class="hidden liquid-card rounded-[32px] p-4 space-y-4">
       <div class="flex items-center justify-between">
         <span class="text-[11px] uppercase tracking-wider opacity-55 font-semibold">Now Playing</span>
@@ -281,6 +284,8 @@
     </button>
   </nav>
 
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 liquid-card px-4 py-2 rounded-full text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
   <script>
     const fypCatalog = [
       { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study to', channel: 'Lofi Girl', channelId: 'UCSJ4gkVC6NrvII8umztf0Ow' },
@@ -299,7 +304,32 @@
     let lastQueryState = { mode: 'search', q: '', channelId: '', channelName: '' };
     let activeTab = 'home';
     const tabOrder = ['home', 'search', 'account'];
+    let deferredInstallPrompt = null;
     let wakeLockSentinel = null;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function installApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          showToast('Airrfyx dipasang');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        showToast('Buka menu browser lalu pilih Tambahkan ke Layar Utama');
+      }
+    }
 
     function decodeEntities(str) {
       const txt = document.createElement('textarea');
@@ -674,6 +704,15 @@
           </div>
         </div>
       `).join('');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.innerText = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2500);
     }
 
     renderFYP();
