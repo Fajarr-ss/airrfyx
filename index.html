@@ -2,7 +2,13 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Airrfyx" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/727/727245.png" />
   <title>Airrfyx • Liquid Glass Player</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
@@ -71,7 +77,7 @@
       position: absolute !important;
       width: 1px !important;
       height: 1px !important;
-      opacity: 0 !important;
+      opacity: 0.01 !important;
       pointer-events: none !important;
     }
 
@@ -171,15 +177,18 @@
   <div class="relative z-10 max-w-xl mx-auto px-4 pt-5 space-y-5">
 
     <!-- Header -->
-    <header class="flex items-center justify-between">
+    <header class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
         <span class="font-dynamic-heading font-bold text-xl tracking-tight">Airrfyx</span>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5">
+        <button onclick="installPWA()" id="install-app-btn" class="hidden surface-pill px-3 py-1.5 rounded-full text-xs font-semibold text-cyan-300 border-cyan-400/40">
+          📲 Install App
+        </button>
         <button onclick="closeNowPlaying()" id="hide-player-btn" class="hidden surface-pill px-3 py-1.5 rounded-full text-xs font-medium opacity-80 hover:opacity-100">
-          Tutup Player
+          Tutup
         </button>
         <button onclick="toggleTheme()" id="theme-btn" class="surface-pill px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5">
           <span>✨</span> <span id="theme-label">Liquid Glass</span>
@@ -190,7 +199,12 @@
     <!-- MAIN PLAYER CARD (Muncul otomatis saat lagu/video dipencet) -->
     <section id="now-playing-card" class="hidden surface-card rounded-3xl p-4 sm:p-5 space-y-4">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] uppercase tracking-widest opacity-60 font-semibold">Now Playing</span>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] uppercase tracking-widest opacity-60 font-semibold">Now Playing</span>
+          <span id="bg-audio-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+            BG Audio Aktif
+          </span>
+        </div>
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="switchEmbedHost()" id="embed-host-btn" class="surface-pill px-2.5 py-1 rounded-full text-[10px] opacity-75 hover:opacity-100" title="Ganti server embed jika video error">
             Server: YT
@@ -377,8 +391,21 @@
           <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-cyan-400 to-fuchsia-500 flex items-center justify-center font-bold text-white text-lg">A</div>
           <div>
             <h3 class="font-dynamic-heading font-semibold text-base">Pendengar Airrfyx</h3>
-            <p class="text-xs opacity-65">Airrfyx Liquid Edition • MediaSession Active</p>
+            <p class="text-xs opacity-65">Airrfyx Liquid Edition • Background Audio & PWA</p>
           </div>
+        </div>
+
+        <!-- Info Install APK / PWA -->
+        <div class="surface-card rounded-2xl p-3.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold">📲 Pasang Sebagai Aplikasi / APK</span>
+            <button type="button" onclick="installPWA()" class="surface-pill px-3 py-1 rounded-full text-[11px] font-semibold">
+              Install Sekarang
+            </button>
+          </div>
+          <p class="opacity-70 leading-relaxed">
+            Buka menu browser (⋮) lalu pilih <b>Tambahkan ke Layar Utama / Install App</b> agar jalan seperti aplikasi penuh dan lagu tetap aktif saat keluar layar.
+          </p>
         </div>
 
         <div class="space-y-2">
@@ -416,7 +443,9 @@
       { id: 'DWcJFNfaw9c', title: 'Deep Focus & Rain Sounds • Acoustic Session', channel: 'Chillhop Music', channelId: 'UCOxqgCwgOqC2lMqC5yewxVQ' }
     ];
 
-    let isPlaying = true;
+    let isPlaying = false;
+    let hasActivePlayer = false;
+    let isAudioOnlyMode = false;
     let useNoCookie = false;
     let currentIndex = 0;
     let currentTrack = fypCatalog[0];
@@ -427,6 +456,9 @@
     let lastQueryState = { mode: 'search', q: '', channelId: '', channelName: '' };
     let activeTab = 'home';
     const tabOrder = ['home', 'search', 'account'];
+    let deferredInstallPrompt = null;
+    let wakeLock = null;
+    let silentAudioCtx = null;
 
     let fxState = {
       speed: 1,
@@ -435,6 +467,83 @@
       mid: 0,
       treble: 0
     };
+
+    // Registrasi Service Worker agar bisa jadi PWA / APK
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('install-app-btn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          document.getElementById('install-app-btn').classList.add('hidden');
+          showToast('Airrfyx sedang dipasang ke layar utama');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        showToast('Buka menu browser (⋮) → Install App / Tambahkan ke Layar Utama');
+      }
+    }
+
+    // Keep-Alive Audio Session agar browser HP tidak mematikan proses saat keluar layar
+    function startKeepAliveAudio() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!silentAudioCtx) {
+          silentAudioCtx = new AC();
+          const buffer = silentAudioCtx.createBuffer(1, silentAudioCtx.sampleRate, silentAudioCtx.sampleRate);
+          const source = silentAudioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+          const gain = silentAudioCtx.createGain();
+          gain.gain.value = 0.0001;
+          source.connect(gain);
+          gain.connect(silentAudioCtx.destination);
+          source.start(0);
+        }
+        if (silentAudioCtx.state === 'suspended') {
+          silentAudioCtx.resume();
+        }
+      } catch (_) {}
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        }
+      } catch (_) {}
+    }
+
+    // Saat user keluar tab/aplikasi atau mengunci layar, paksa mode audio & resume play
+    document.addEventListener('visibilitychange', () => {
+      if (!hasActivePlayer || !isPlaying) return;
+      if (document.hidden) {
+        startKeepAliveAudio();
+        if (!isAudioOnlyMode) {
+          setMediaMode(true, true);
+        }
+        setTimeout(() => sendYtCommand('playVideo'), 180);
+        setTimeout(() => sendYtCommand('playVideo'), 650);
+        const badge = document.getElementById('bg-audio-badge');
+        if (badge) badge.classList.remove('hidden');
+      } else {
+        requestWakeLock();
+      }
+    });
 
     function decodeEntities(str) {
       const txt = document.createElement('textarea');
@@ -536,6 +645,7 @@
     }
 
     function revealNowPlayingCard() {
+      hasActivePlayer = true;
       const card = document.getElementById('now-playing-card');
       const hideBtn = document.getElementById('hide-player-btn');
       card.classList.remove('hidden');
@@ -546,10 +656,12 @@
     }
 
     function closeNowPlaying() {
+      hasActivePlayer = false;
+      isPlaying = false;
       document.getElementById('now-playing-card').classList.add('hidden');
       document.getElementById('hide-player-btn').classList.add('hidden');
       document.getElementById('yt-iframe').src = 'about:blank';
-      isPlaying = false;
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
     }
 
     function syncMediaSession(track) {
@@ -559,8 +671,29 @@
         title: track.title,
         artist: track.channel,
         album: 'Airrfyx',
-        artwork: [{ src: thumbUrl, sizes: '480x360', type: 'image/jpeg' }]
+        artwork: [
+          { src: thumbUrl, sizes: '480x360', type: 'image/jpeg' },
+          { src: `https://i.ytimg.com/vi/${track.id}/maxresdefault.jpg`, sizes: '1280x720', type: 'image/jpeg' }
+        ]
       });
+      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+
+      navigator.mediaSession.setActionHandler('play', () => {
+        sendYtCommand('playVideo');
+        isPlaying = true;
+        document.getElementById('play-btn').innerText = '⏸';
+        document.getElementById('audio-stage').classList.remove('paused');
+        navigator.mediaSession.playbackState = 'playing';
+      });
+      navigator.mediaSession.setActionHandler('pause', () => {
+        sendYtCommand('pauseVideo');
+        isPlaying = false;
+        document.getElementById('play-btn').innerText = '▶';
+        document.getElementById('audio-stage').classList.add('paused');
+        navigator.mediaSession.playbackState = 'paused';
+      });
+      navigator.mediaSession.setActionHandler('previoustrack', playPrev);
+      navigator.mediaSession.setActionHandler('nexttrack', playNext);
     }
 
     function loadTrack(track) {
@@ -568,6 +701,8 @@
       const cleanChannel = decodeEntities(track.channel || 'YouTube Stream');
       currentTrack = { ...track, title: cleanTitle, channel: cleanChannel };
 
+      startKeepAliveAudio();
+      requestWakeLock();
       revealNowPlayingCard();
 
       const thumbUrl = `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
@@ -593,16 +728,19 @@
     }
 
     function togglePlay() {
+      startKeepAliveAudio();
       if (isPlaying) {
         sendYtCommand('pauseVideo');
         isPlaying = false;
         document.getElementById('play-btn').innerText = '▶';
         document.getElementById('audio-stage').classList.add('paused');
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
       } else {
         sendYtCommand('playVideo');
         isPlaying = true;
         document.getElementById('play-btn').innerText = '⏸';
         document.getElementById('audio-stage').classList.remove('paused');
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
       }
     }
 
@@ -632,7 +770,8 @@
       loadTrack(fypCatalog[currentIndex]);
     }
 
-    function setMediaMode(audioOnly) {
+    function setMediaMode(audioOnly, silent = false) {
+      isAudioOnlyMode = audioOnly;
       const wrapper = document.getElementById('player-wrapper');
       const stage = document.getElementById('audio-stage');
       const btnVid = document.getElementById('btn-video');
@@ -644,6 +783,9 @@
 
       btnAud.className = audioOnly ? 'px-3 py-1 rounded-full bg-white/20 shadow-sm transition' : 'px-3 py-1 rounded-full opacity-65 hover:opacity-100 transition';
       btnVid.className = !audioOnly ? 'px-3 py-1 rounded-full bg-white/20 shadow-sm transition' : 'px-3 py-1 rounded-full opacity-65 hover:opacity-100 transition';
+      if (!silent && audioOnly) {
+        startKeepAliveAudio();
+      }
     }
 
     function toggleTheme() {
