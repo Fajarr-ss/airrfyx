@@ -19,16 +19,16 @@
       --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.09) 100%);
       --glass-border: rgba(255, 255, 255, 0.22);
       --glass-shadow: 0 22px 44px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0.5px rgba(255, 255, 255, 0.5);
-      --dock-bg: linear-gradient(180deg, rgba(36, 39, 48, 0.72) 0%, rgba(22, 24, 30, 0.64) 100%);
-      --dock-border: rgba(255, 255, 255, 0.22);
-      --dock-shadow: 0 20px 44px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0.5px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
-      --lens-bg: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0.22) 100%);
+      --dock-bg: linear-gradient(180deg, rgba(36, 39, 48, 0.74) 0%, rgba(20, 22, 28, 0.66) 100%);
+      --dock-border: rgba(255, 255, 255, 0.24);
+      --dock-shadow: 0 22px 48px -8px rgba(0, 0, 0, 0.68), inset 0 1px 0.5px rgba(255, 255, 255, 0.48), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+      --lens-bg: radial-gradient(125% 110% at 50% 0%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(255, 255, 255, 0.25) 100%);
       --lens-shadow:
-        0 8px 22px rgba(0, 0, 0, 0.38),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
-        inset 0 -1.5px 2px rgba(255, 255, 255, 0.25),
-        inset 1.5px 0 2px rgba(120, 200, 255, 0.28),
-        inset -1.5px 0 2px rgba(255, 170, 220, 0.24);
+        0 10px 26px rgba(0, 0, 0, 0.42),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.28),
+        inset 1.5px 0 2px rgba(120, 200, 255, 0.32),
+        inset -1.5px 0 2px rgba(255, 170, 220, 0.26);
       --ios-spring: cubic-bezier(0.22, 1.32, 0.36, 1);
       --ios-ease: cubic-bezier(0.25, 1, 0.5, 1);
     }
@@ -40,16 +40,16 @@
       --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.56) 100%);
       --glass-border: rgba(255, 255, 255, 0.9);
       --glass-shadow: 0 18px 36px -12px rgba(17, 18, 22, 0.12), inset 0 1px 0.5px rgba(255, 255, 255, 1);
-      --dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(242, 243, 248, 0.68) 100%);
-      --dock-border: rgba(255, 255, 255, 0.92);
-      --dock-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.14), inset 0 1.5px 1px rgba(255, 255, 255, 1), inset 0 -1px 1px rgba(0, 0, 0, 0.05);
-      --lens-bg: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.96) 0%, rgba(235, 238, 246, 0.62) 60%, rgba(255, 255, 255, 0.88) 100%);
+      --dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(242, 243, 248, 0.7) 100%);
+      --dock-border: rgba(255, 255, 255, 0.94);
+      --dock-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.15), inset 0 1.5px 1px rgba(255, 255, 255, 1), inset 0 -1px 1px rgba(0, 0, 0, 0.05);
+      --lens-bg: radial-gradient(125% 110% at 50% 0%, rgba(255, 255, 255, 0.98) 0%, rgba(235, 238, 246, 0.66) 60%, rgba(255, 255, 255, 0.9) 100%);
       --lens-shadow:
-        0 8px 20px rgba(0, 0, 0, 0.1),
+        0 10px 24px rgba(0, 0, 0, 0.12),
         inset 0 1.5px 1px rgba(255, 255, 255, 1),
         inset 0 -1.5px 2px rgba(0, 0, 0, 0.06),
-        inset 1.5px 0 2px rgba(0, 122, 255, 0.16),
-        inset -1.5px 0 2px rgba(255, 90, 160, 0.12);
+        inset 1.5px 0 2px rgba(0, 122, 255, 0.18),
+        inset -1.5px 0 2px rgba(255, 90, 160, 0.14);
     }
 
     * { -webkit-tap-highlight-color: transparent; }
@@ -116,7 +116,7 @@
     .paused .wave-bar { animation-play-state: paused; height: 4px !important; }
     @keyframes wave { 0% { height: 5px; } 100% { height: 22px; } }
 
-    /* === TRUE LIQUID GLASS DOCK (VIDEO-ACCURATE) === */
+    /* === LIQUID GLASS DOCK === */
     .liquid-dock-shell {
       background: var(--dock-bg);
       backdrop-filter: blur(42px) saturate(230%);
@@ -124,6 +124,7 @@
       border: 1px solid var(--dock-border);
       box-shadow: var(--dock-shadow);
       touch-action: none;
+      min-height: 64px;
     }
 
     .liquid-search-orb {
@@ -138,54 +139,68 @@
       transform: scale(0.9);
     }
 
-    /* Lensa tetesan kaca cair yang bergerak & membiaskan */
+    /* Lensa kaca cair: ukuran besar, membesar & blur saat ditekan/di-slide, kembali normal saat dilepas */
     #liquid-glass-lens {
       position: absolute;
-      top: 4px;
-      bottom: 4px;
+      top: 3px;
+      bottom: 3px;
       left: 0;
       border-radius: 9999px;
       background: var(--lens-bg);
       box-shadow: var(--lens-shadow);
-      backdrop-filter: url(#liquid-refraction) blur(4px) saturate(160%);
-      -webkit-backdrop-filter: blur(6px) saturate(160%);
+      backdrop-filter: blur(0px) saturate(140%);
+      -webkit-backdrop-filter: blur(0px) saturate(140%);
       pointer-events: none;
       transform-origin: center center;
+      transform: translate3d(var(--lens-x, 0px), 0, 0) scale(1, 1);
       transition:
-        transform 0.48s var(--ios-spring),
-        width 0.48s var(--ios-spring),
-        scale 0.28s var(--ios-spring);
-      will-change: transform, width;
+        transform 0.44s var(--ios-spring),
+        width 0.44s var(--ios-spring),
+        backdrop-filter 0.24s var(--ios-ease),
+        -webkit-backdrop-filter 0.24s var(--ios-ease),
+        box-shadow 0.24s var(--ios-ease);
+      will-change: transform, width, backdrop-filter;
       z-index: 1;
       overflow: hidden;
     }
 
-    /* Kilau lengkung atas & bawah di dalam lensa kaca */
     #liquid-glass-lens::before {
       content: "";
       position: absolute;
-      inset: 1px 6px auto 6px;
-      height: 44%;
+      inset: 1px 8px auto 8px;
+      height: 46%;
       border-radius: 9999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 100%);
-      opacity: 0.75;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 100%);
+      opacity: 0.78;
       pointer-events: none;
     }
 
     #liquid-glass-lens::after {
       content: "";
       position: absolute;
-      inset: auto 10px 1.5px 10px;
-      height: 22%;
+      inset: auto 12px 1.5px 12px;
+      height: 24%;
       border-radius: 9999px;
-      background: linear-gradient(0deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(0deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 100%);
       pointer-events: none;
     }
 
-    /* Saat jari sedang menggeser (scrubbing): respons instan tanpa delay + efek lensa membesar */
-    #liquid-glass-lens.is-scrubbing {
-      transition: scale 0.22s var(--ios-spring);
-      transform: translate3d(var(--lens-x, 0px), 0, 0) scale(1.09, 1.14);
+    /* Saat dipencet atau sedang di-slide: lensa membesar & blur aktif */
+    #liquid-glass-lens.is-pressed {
+      backdrop-filter: url(#liquid-refraction) blur(10px) saturate(190%);
+      -webkit-backdrop-filter: blur(10px) saturate(190%);
+      transform: translate3d(var(--lens-x, 0px), 0, 0) scale(1.16, 1.2);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.48),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.35),
+        inset 2px 0 3px rgba(120, 200, 255, 0.4),
+        inset -2px 0 3px rgba(255, 170, 220, 0.35);
+    }
+
+    /* Saat di-slide (pointermove): gerak instan mengikuti jari tanpa lag */
+    #liquid-glass-lens.is-sliding {
+      transition: backdrop-filter 0.16s var(--ios-ease), -webkit-backdrop-filter 0.16s var(--ios-ease);
     }
 
     .dock-item {
@@ -193,7 +208,7 @@
       z-index: 2;
       color: var(--text-main);
       opacity: 0.72;
-      transition: color 0.22s ease, opacity 0.22s ease, transform 0.26s var(--ios-spring);
+      transition: color 0.2s ease, opacity 0.2s ease, transform 0.26s var(--ios-spring);
     }
     .dock-item.is-active {
       color: var(--accent-blue);
@@ -213,13 +228,12 @@
 </head>
 <body class="light-glass min-h-screen pb-32 relative overflow-x-hidden selection:bg-blue-500/20">
 
-  <!-- SVG Optical Refraction Filter untuk distorsi lensa kaca cair -->
   <svg width="0" height="0" class="fixed pointer-events-none" aria-hidden="true">
     <defs>
       <filter id="liquid-refraction" x="-15%" y="-15%" width="130%" height="130%">
         <feTurbulence type="fractalNoise" baseFrequency="0.018 0.035" numOctaves="1" seed="3" result="noise" />
         <feGaussianBlur in="noise" stdDeviation="3" result="smoothNoise" />
-        <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="7" xChannelSelector="R" yChannelSelector="G" />
+        <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="8" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </defs>
   </svg>
@@ -351,14 +365,13 @@
     </main>
   </div>
 
-  <!-- FLOATING LIQUID GLASS NAVIGATION BAR (SCRUBBABLE LENS + DETACHED SEARCH ORB) -->
+  <!-- FLOATING LIQUID GLASS SLIDE DOCK -->
   <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 select-none">
     <nav id="liquid-dock" class="liquid-dock-shell relative rounded-full p-1 flex items-center">
-      <!-- Lensa tetesan kaca cair -->
       <div id="liquid-glass-lens"></div>
 
       <button type="button" onclick="switchTab('home')" id="nav-home" data-tab="home"
-        class="dock-item is-active w-[86px] py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5">
+        class="dock-item is-active w-[100px] py-2 rounded-full flex flex-col items-center justify-center gap-0.5">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
           <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z" />
           <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" />
@@ -367,7 +380,7 @@
       </button>
 
       <button type="button" onclick="switchTab('search')" id="nav-search" data-tab="search"
-        class="dock-item w-[86px] py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5">
+        class="dock-item w-[100px] py-2 rounded-full flex flex-col items-center justify-center gap-0.5">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 3a3 3 0 0 0-3 3v8.25a3.75 3.75 0 1 1-1.5-3V6a4.5 4.5 0 0 1 4.5-4.5h6a1.5 1.5 0 0 1 1.5 1.5v10.25a3.75 3.75 0 1 1-1.5-3V4.5H12Z"/>
         </svg>
@@ -375,7 +388,7 @@
       </button>
 
       <button type="button" onclick="switchTab('account')" id="nav-account" data-tab="account"
-        class="dock-item w-[86px] py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5">
+        class="dock-item w-[100px] py-2 rounded-full flex flex-col items-center justify-center gap-0.5">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
           <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM12.75 6a.75.75 0 0 0-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 0 0 0-1.5h-3.75V6Z" clip-rule="evenodd" />
         </svg>
@@ -383,9 +396,8 @@
       </button>
     </nav>
 
-    <!-- Tombol Lingkaran Kaca Terpisah di Kanan (Persis di Video) -->
     <button type="button" onclick="focusSearchTab()" aria-label="Pencarian Cepat"
-      class="liquid-search-orb w-[52px] h-[52px] rounded-full flex items-center justify-center shrink-0">
+      class="liquid-search-orb w-[56px] h-[56px] rounded-full flex items-center justify-center shrink-0">
       <svg class="w-5 h-5 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/>
         <path d="M19.5 19.5l-3.8-3.8"/>
@@ -578,19 +590,23 @@
       document.getElementById('theme-label').innerText = isLightGlass ? 'Light' : 'Dark';
     }
 
-    /* === INTERACTIVE LIQUID GLASS LENS (TOUCH DRAG + SPRING SNAP) === */
+    /* === LIQUID GLASS PRESS, SLIDE & RELEASE === */
     const dockEl = document.getElementById('liquid-dock');
     const lensEl = document.getElementById('liquid-glass-lens');
     const dockButtons = Array.from(document.querySelectorAll('.dock-item'));
-    let isScrubbing = false;
-    let didDrag = false;
-    let dragStartX = 0;
+    let isPressed = false;
+    let isSliding = false;
+    let startX = 0;
+    let currentLensX = 4;
 
     function positionLensToButton(btn) {
       if (!lensEl || !btn) return;
+      currentLensX = btn.offsetLeft;
       lensEl.style.width = `${btn.offsetWidth}px`;
-      lensEl.style.setProperty('--lens-x', `${btn.offsetLeft}px`);
-      lensEl.style.transform = `translate3d(${btn.offsetLeft}px, 0, 0)`;
+      lensEl.style.setProperty('--lens-x', `${currentLensX}px`);
+      lensEl.style.transform = isPressed
+        ? `translate3d(${currentLensX}px, 0, 0) scale(1.16, 1.2)`
+        : `translate3d(${currentLensX}px, 0, 0) scale(1, 1)`;
     }
 
     function highlightItemUnderLens(centerX) {
@@ -600,8 +616,9 @@
       dockButtons.forEach(btn => {
         const btnCenter = btn.offsetLeft + btn.offsetWidth / 2;
         const dist = Math.abs(centerX - btnCenter);
-        btn.classList.toggle('is-under-lens', dist < btn.offsetWidth * 0.45);
-        btn.classList.toggle('is-active', dist < btn.offsetWidth * 0.45);
+        const near = dist < btn.offsetWidth * 0.45;
+        btn.classList.toggle('is-under-lens', near);
+        btn.classList.toggle('is-active', near);
         if (dist < minDist) {
           minDist = dist;
           closestBtn = btn;
@@ -612,47 +629,58 @@
     }
 
     dockEl.addEventListener('pointerdown', (e) => {
-      isScrubbing = true;
-      didDrag = false;
-      dragStartX = e.clientX;
+      isPressed = true;
+      isSliding = false;
+      startX = e.clientX;
       dockEl.setPointerCapture(e.pointerId);
-      lensEl.classList.add('is-scrubbing');
+
+      lensEl.classList.remove('is-sliding');
+      lensEl.classList.add('is-pressed');
+      lensEl.style.transform = `translate3d(${currentLensX}px, 0, 0) scale(1.16, 1.2)`;
     });
 
     dockEl.addEventListener('pointermove', (e) => {
-      if (!isScrubbing) return;
-      if (Math.abs(e.clientX - dragStartX) > 5) didDrag = true;
+      if (!isPressed) return;
+      if (Math.abs(e.clientX - startX) > 3) {
+        isSliding = true;
+        lensEl.classList.add('is-sliding');
+      }
 
       const dockRect = dockEl.getBoundingClientRect();
-      const lensWidth = lensEl.offsetWidth || 86;
+      const lensWidth = lensEl.offsetWidth || 100;
       const minX = 4;
       const maxX = dockRect.width - lensWidth - 4;
       const rawX = e.clientX - dockRect.left - lensWidth / 2;
-      const clampedX = Math.max(minX, Math.min(maxX, rawX));
+      currentLensX = Math.max(minX, Math.min(maxX, rawX));
 
-      lensEl.style.setProperty('--lens-x', `${clampedX}px`);
-      lensEl.style.transform = `translate3d(${clampedX}px, 0, 0) scale(1.09, 1.14)`;
-      highlightItemUnderLens(clampedX + lensWidth / 2);
+      lensEl.style.setProperty('--lens-x', `${currentLensX}px`);
+      lensEl.style.transform = `translate3d(${currentLensX}px, 0, 0) scale(1.16, 1.2)`;
+      highlightItemUnderLens(currentLensX + lensWidth / 2);
     });
 
-    function finishScrub(e) {
-      if (!isScrubbing) return;
-      isScrubbing = false;
-      lensEl.classList.remove('is-scrubbing');
+    function releaseLiquidLens(e) {
+      if (!isPressed) return;
+      isPressed = false;
+      isSliding = false;
 
       const dockRect = dockEl.getBoundingClientRect();
-      const relX = e.clientX - dockRect.left;
+      const relX = typeof e.clientX === 'number' ? (e.clientX - dockRect.left) : (currentLensX + (lensEl.offsetWidth / 2));
       const targetBtn = highlightItemUnderLens(relX);
 
+      // Kembalikan ukuran lensa seperti semula & hilangkan blur saat dilepas
+      lensEl.classList.remove('is-pressed');
+      lensEl.classList.remove('is-sliding');
       dockButtons.forEach(btn => btn.classList.remove('is-under-lens'));
+
       if (targetBtn) {
-        const tab = targetBtn.dataset.tab;
-        switchTab(tab, true);
+        switchTab(targetBtn.dataset.tab, true);
+      } else {
+        positionLensToButton(document.getElementById(`nav-${activeTab}`));
       }
     }
 
-    dockEl.addEventListener('pointerup', finishScrub);
-    dockEl.addEventListener('pointercancel', finishScrub);
+    dockEl.addEventListener('pointerup', releaseLiquidLens);
+    dockEl.addEventListener('pointercancel', releaseLiquidLens);
 
     function switchTab(tab, forceSnap = false) {
       const targetBtn = document.getElementById(`nav-${tab}`);
