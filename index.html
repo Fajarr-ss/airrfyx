@@ -191,20 +191,32 @@
     <section id="now-playing-card" class="hidden surface-card rounded-3xl p-4 sm:p-5 space-y-4">
       <div class="flex items-center justify-between gap-2">
         <span class="text-[11px] uppercase tracking-widest opacity-60 font-semibold">Now Playing</span>
-        <div class="surface-pill p-0.5 rounded-full flex text-xs font-medium">
-          <button id="btn-video" onclick="setMediaMode(false)" class="px-3 py-1 rounded-full bg-white/20 shadow-sm transition">🎬 Video</button>
-          <button id="btn-audio" onclick="setMediaMode(true)" class="px-3 py-1 rounded-full opacity-65 hover:opacity-100 transition">🎧 Audio</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="switchEmbedHost()" id="embed-host-btn" class="surface-pill px-2.5 py-1 rounded-full text-[10px] opacity-75 hover:opacity-100" title="Ganti server embed jika video error">
+            Server: YT
+          </button>
+          <div class="surface-pill p-0.5 rounded-full flex text-xs font-medium">
+            <button id="btn-video" onclick="setMediaMode(false)" class="px-3 py-1 rounded-full bg-white/20 shadow-sm transition">🎬 Video</button>
+            <button id="btn-audio" onclick="setMediaMode(true)" class="px-3 py-1 rounded-full opacity-65 hover:opacity-100 transition">🎧 Audio</button>
+          </div>
         </div>
       </div>
 
       <!-- Stage Media -->
-      <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black/50 border border-white/10 flex items-center justify-center">
+      <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-white/10 flex items-center justify-center">
         <div id="player-wrapper" class="w-full h-full relative">
-          <div id="yt-player-host" class="w-full h-full"></div>
-          <div id="video-shield" onclick="togglePlay()" class="hidden absolute inset-0 z-10 cursor-pointer" title="Tap untuk Play / Pause"></div>
+          <iframe
+            id="yt-iframe"
+            class="w-full h-full border-0"
+            src="about:blank"
+            title="YouTube video player"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen>
+          </iframe>
         </div>
 
-        <div id="audio-stage" class="paused hidden flex-col items-center justify-center p-4 w-full h-full text-center">
+        <div id="audio-stage" class="hidden flex-col items-center justify-center p-4 w-full h-full text-center bg-black/60">
           <div class="relative mb-3">
             <img id="audio-cover" src="" alt="Cover" class="spin-slow w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-2 border-white/30 shadow-[0_0_30px_rgba(34,211,238,0.35)]" />
             <div class="absolute inset-0 m-auto w-6 h-6 rounded-full bg-black/70 border border-white/30"></div>
@@ -215,15 +227,6 @@
             <span class="wave-bar w-1 bg-indigo-400 rounded-full"></span>
             <span class="wave-bar w-1 bg-cyan-300 rounded-full"></span>
           </div>
-        </div>
-      </div>
-
-      <!-- Status / Fallback jika video diblokir embed -->
-      <div id="player-fallback" class="hidden surface-pill rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
-        <span id="player-fallback-msg" class="opacity-80">Video tidak bisa diputar di embed.</span>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <a id="open-yt-external" href="#" target="_blank" rel="noopener" class="surface-pill px-2.5 py-1 rounded-full font-medium">Buka YT</a>
-          <button type="button" onclick="playNext()" class="surface-pill px-2.5 py-1 rounded-full font-medium">Lanjut</button>
         </div>
       </div>
 
@@ -245,18 +248,16 @@
           </button>
         </div>
 
-        <div class="space-y-1">
-          <input id="seek-bar" type="range" min="0" max="100" value="0" oninput="seekTo(this.value)" class="w-full" />
-          <div class="flex justify-between text-[11px] opacity-60 font-mono">
-            <span id="time-cur">00:00</span>
-            <span id="time-dur">00:00</span>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-2">
+            <button onclick="playPrev()" class="surface-pill w-10 h-10 rounded-full flex items-center justify-center text-sm" title="Sebelumnya">⏮</button>
+            <button id="play-btn" onclick="togglePlay()" class="surface-pill w-11 h-11 rounded-full flex items-center justify-center text-base font-bold shadow-md" title="Play / Pause">⏸</button>
+            <button onclick="playNext()" class="surface-pill w-10 h-10 rounded-full flex items-center justify-center text-sm" title="Berikutnya">⏭</button>
           </div>
-        </div>
-
-        <div class="flex items-center justify-center gap-5 pt-1">
-          <button onclick="playPrev()" class="surface-pill w-10 h-10 rounded-full flex items-center justify-center text-sm">⏮</button>
-          <button id="play-btn" onclick="togglePlay()" class="surface-pill w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold shadow-md">▶</button>
-          <button onclick="playNext()" class="surface-pill w-10 h-10 rounded-full flex items-center justify-center text-sm">⏭</button>
+          <a id="open-yt-external" href="https://www.youtube.com" target="_blank" rel="noopener"
+            class="surface-pill px-3.5 py-2 rounded-full text-xs font-medium opacity-85 hover:opacity-100">
+            Buka di YouTube ↗
+          </a>
         </div>
       </div>
 
@@ -327,10 +328,6 @@
             </div>
           </div>
         </div>
-
-        <p id="fx-note" class="text-[11px] opacity-60 leading-relaxed">
-          Kecepatan aktif di YouTube Player. Untuk EQ & Pitch real-time Web Audio, sambungkan ke sumber audio langsung (&lt;audio&gt;) karena stream iframe YouTube diblokir dari pemrosesan Web Audio.
-        </p>
       </div>
     </section>
 
@@ -411,7 +408,6 @@
   <!-- Toast -->
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 surface-card px-4 py-2.5 rounded-full text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-300 shadow-lg"></div>
 
-  <script src="https://www.youtube.com/iframe_api"></script>
   <script>
     const fypCatalog = [
       { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio 📚 beats to relax/study to', channel: 'Lofi Girl', channelId: 'UCSJ4gkVC6NrvII8umztf0Ow' },
@@ -420,11 +416,8 @@
       { id: 'DWcJFNfaw9c', title: 'Deep Focus & Rain Sounds • Acoustic Session', channel: 'Chillhop Music', channelId: 'UCOxqgCwgOqC2lMqC5yewxVQ' }
     ];
 
-    let player, timer;
-    let ytApiLoaded = false;
-    let isPlayerReady = false;
-    let pendingTrack = null;
-    let hasSelectedTrack = false;
+    let isPlaying = true;
+    let useNoCookie = false;
     let currentIndex = 0;
     let currentTrack = fypCatalog[0];
     let isEditorial = false;
@@ -443,50 +436,44 @@
       treble: 0
     };
 
-    let audioCtx = null;
-    let eqNodes = null;
-
     function decodeEntities(str) {
       const txt = document.createElement('textarea');
       txt.innerHTML = String(str || '');
       return txt.value;
     }
 
-    function initWebAudioForElement(audioEl) {
-      if (!audioEl || audioCtx) return;
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-
-      audioCtx = new AudioContextClass();
-      const source = audioCtx.createMediaElementSource(audioEl);
-
-      const bassNode = audioCtx.createBiquadFilter();
-      bassNode.type = 'lowshelf';
-      bassNode.frequency.value = 160;
-
-      const midNode = audioCtx.createBiquadFilter();
-      midNode.type = 'peaking';
-      midNode.frequency.value = 1000;
-      midNode.Q.value = 1.0;
-
-      const trebleNode = audioCtx.createBiquadFilter();
-      trebleNode.type = 'highshelf';
-      trebleNode.frequency.value = 3500;
-
-      source.connect(bassNode);
-      bassNode.connect(midNode);
-      midNode.connect(trebleNode);
-      trebleNode.connect(audioCtx.destination);
-
-      eqNodes = { bassNode, midNode, trebleNode };
-      syncEqToWebAudio();
+    function sendYtCommand(func, args = []) {
+      const iframe = document.getElementById('yt-iframe');
+      if (!iframe || !iframe.contentWindow) return;
+      try {
+        iframe.contentWindow.postMessage(JSON.stringify({
+          event: 'command',
+          func,
+          args
+        }), '*');
+      } catch (_) {}
     }
 
-    function syncEqToWebAudio() {
-      if (!eqNodes) return;
-      eqNodes.bassNode.gain.value = fxState.bass;
-      eqNodes.midNode.gain.value = fxState.mid;
-      eqNodes.trebleNode.gain.value = fxState.treble;
+    function buildEmbedUrl(videoId) {
+      const host = useNoCookie ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
+      const params = new URLSearchParams({
+        autoplay: '1',
+        playsinline: '1',
+        rel: '0',
+        modestbranding: '1',
+        enablejsapi: '1'
+      });
+      return `${host}/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+    }
+
+    function switchEmbedHost() {
+      useNoCookie = !useNoCookie;
+      document.getElementById('embed-host-btn').innerText = useNoCookie ? 'Server: NoCookie' : 'Server: YT';
+      if (currentTrack && currentTrack.id) {
+        const iframe = document.getElementById('yt-iframe');
+        iframe.src = buildEmbedUrl(currentTrack.id);
+        showToast(`Beralih ke ${useNoCookie ? 'youtube-nocookie.com' : 'youtube.com'}`);
+      }
     }
 
     function setSpeed(rate) {
@@ -502,18 +489,11 @@
         btn.classList.toggle('font-semibold', active);
       });
 
-      if (player && isPlayerReady && typeof player.setPlaybackRate === 'function') {
-        const available = typeof player.getAvailablePlaybackRates === 'function'
-          ? player.getAvailablePlaybackRates()
-          : [0.5, 0.75, 1, 1.25, 1.5, 2];
-        const nearest = available.reduce((prev, curr) =>
-          Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev
-        , 1);
-        player.setPlaybackRate(nearest);
-        if (Math.abs(nearest - clamped) >= 0.05) {
-          showToast(`YouTube memakai rate terdekat: ${nearest}x`);
-        }
-      }
+      const rates = [0.5, 0.75, 1, 1.25, 1.5, 2];
+      const nearest = rates.reduce((prev, curr) =>
+        Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev
+      , 1);
+      sendYtCommand('setPlaybackRate', [nearest]);
     }
 
     function setPitch(semitones) {
@@ -521,9 +501,6 @@
       fxState.pitchSemitones = st;
       document.getElementById('pitch-val').innerText = `${st > 0 ? `+${st}` : st} st`;
       document.getElementById('pitch-slider').value = st;
-      if (st !== 0) {
-        showToast(`Pitch disetel ke ${st > 0 ? `+${st}` : st} semitone (UI/DSP siap)`);
-      }
     }
 
     function updateEqFromSliders() {
@@ -534,8 +511,6 @@
       document.getElementById('eq-bass-val').innerText = `${fxState.bass > 0 ? `+${fxState.bass}` : fxState.bass}dB`;
       document.getElementById('eq-mid-val').innerText = `${fxState.mid > 0 ? `+${fxState.mid}` : fxState.mid}dB`;
       document.getElementById('eq-treble-val').innerText = `${fxState.treble > 0 ? `+${fxState.treble}` : fxState.treble}dB`;
-
-      syncEqToWebAudio();
     }
 
     function applyEqPreset(preset) {
@@ -550,7 +525,6 @@
       document.getElementById('eq-mid').value = p.mid;
       document.getElementById('eq-treble').value = p.treble;
       updateEqFromSliders();
-      showToast(`Preset EQ: ${document.getElementById('eq-preset').selectedOptions[0].text}`);
     }
 
     function resetAudioFx() {
@@ -562,7 +536,6 @@
     }
 
     function revealNowPlayingCard() {
-      hasSelectedTrack = true;
       const card = document.getElementById('now-playing-card');
       const hideBtn = document.getElementById('hide-player-btn');
       card.classList.remove('hidden');
@@ -573,12 +546,10 @@
     }
 
     function closeNowPlaying() {
-      hasSelectedTrack = false;
       document.getElementById('now-playing-card').classList.add('hidden');
       document.getElementById('hide-player-btn').classList.add('hidden');
-      if (player && isPlayerReady && typeof player.pauseVideo === 'function') {
-        try { player.pauseVideo(); } catch (_) {}
-      }
+      document.getElementById('yt-iframe').src = 'about:blank';
+      isPlaying = false;
     }
 
     function syncMediaSession(track) {
@@ -588,106 +559,15 @@
         title: track.title,
         artist: track.channel,
         album: 'Airrfyx',
-        artwork: [
-          { src: thumbUrl, sizes: '480x360', type: 'image/jpeg' }
-        ]
-      });
-
-      navigator.mediaSession.setActionHandler('play', () => {
-        if (player && isPlayerReady && typeof player.playVideo === 'function') player.playVideo();
-      });
-      navigator.mediaSession.setActionHandler('pause', () => {
-        if (player && isPlayerReady && typeof player.pauseVideo === 'function') player.pauseVideo();
-      });
-      navigator.mediaSession.setActionHandler('previoustrack', playPrev);
-      navigator.mediaSession.setActionHandler('nexttrack', playNext);
-    }
-
-    function ensurePlayerCreated(initialVideoId = 'jfKfPfyJRdk') {
-      if (!ytApiLoaded || !window.YT || typeof window.YT.Player !== 'function') return;
-      if (player && typeof player.loadVideoById === 'function') return;
-
-      const host = document.getElementById('yt-player-host');
-      if (!host) return;
-      host.innerHTML = '<div id="yt-player"></div>';
-
-      const vars = {
-        rel: 0,
-        modestbranding: 1,
-        playsinline: 1,
-        controls: 1,
-        fs: 0,
-        iv_load_policy: 3
-      };
-      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-        vars.origin = window.location.origin;
-      }
-
-      isPlayerReady = false;
-      player = new YT.Player('yt-player', {
-        width: '100%',
-        height: '100%',
-        videoId: initialVideoId,
-        playerVars: vars,
-        events: {
-          onReady: (ev) => {
-            isPlayerReady = true;
-            const target = pendingTrack || currentTrack;
-            pendingTrack = null;
-            if (target && target.id) {
-              try {
-                ev.target.loadVideoById(target.id);
-              } catch (_) {}
-              if (fxState.speed !== 1) {
-                setTimeout(() => setSpeed(fxState.speed), 500);
-              }
-            }
-          },
-          onStateChange: onPlayerStateChange,
-          onError: onPlayerError
-        }
+        artwork: [{ src: thumbUrl, sizes: '480x360', type: 'image/jpeg' }]
       });
     }
 
-    function onYouTubeIframeAPIReady() {
-      ytApiLoaded = true;
-      if (pendingTrack && hasSelectedTrack) {
-        ensurePlayerCreated(pendingTrack.id);
-      }
-    }
-
-    function hideFallbackBanner() {
-      const fb = document.getElementById('player-fallback');
-      if (fb) fb.classList.add('hidden');
-    }
-
-    function showFallbackBanner(msg, videoId) {
-      const fb = document.getElementById('player-fallback');
-      const msgEl = document.getElementById('player-fallback-msg');
-      const linkEl = document.getElementById('open-yt-external');
-      if (msgEl) msgEl.innerText = msg;
-      if (linkEl && videoId) linkEl.href = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
-      if (fb) fb.classList.remove('hidden');
-    }
-
-    function onPlayerError(event) {
-      const vid = currentTrack?.id || '';
-      const code = event?.data;
-      if (code === 101 || code === 150 || code === 153) {
-        showFallbackBanner('Video ini memblokir pemutaran di player luar YouTube.', vid);
-        showToast('Video diblokir untuk embed, buka di YouTube atau pilih lagu lain');
-      } else {
-        showFallbackBanner('Gagal memuat stream video YouTube.', vid);
-        showToast('Gagal memuat media YouTube');
-      }
-    }
-
-    function loadTrack(track, autoPlay = true) {
+    function loadTrack(track) {
       const cleanTitle = decodeEntities(track.title || 'YouTube Video');
       const cleanChannel = decodeEntities(track.channel || 'YouTube Stream');
       currentTrack = { ...track, title: cleanTitle, channel: cleanChannel };
 
-      hideFallbackBanner();
       revealNowPlayingCard();
 
       const thumbUrl = `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
@@ -695,67 +575,61 @@
       document.getElementById('now-channel').innerText = currentTrack.channel;
       document.getElementById('audio-cover').src = thumbUrl;
       document.getElementById('ambient-bg').style.backgroundImage = `url('${thumbUrl}')`;
-      document.getElementById('seek-bar').value = 0;
-      document.getElementById('time-cur').innerText = '00:00';
-      document.getElementById('time-dur').innerText = '00:00';
+      document.getElementById('open-yt-external').href = `https://www.youtube.com/watch?v=${encodeURIComponent(currentTrack.id)}`;
+
+      const iframe = document.getElementById('yt-iframe');
+      iframe.src = buildEmbedUrl(currentTrack.id);
+
+      isPlaying = true;
+      document.getElementById('play-btn').innerText = '⏸';
+      document.getElementById('audio-stage').classList.remove('paused');
 
       syncMediaSession(currentTrack);
-
-      if (!player || !isPlayerReady || typeof player.loadVideoById !== 'function') {
-        pendingTrack = currentTrack;
-        ensurePlayerCreated(currentTrack.id);
-      } else if (autoPlay) {
-        try {
-          player.loadVideoById(currentTrack.id);
-        } catch (_) {
-          player = null;
-          pendingTrack = currentTrack;
-          ensurePlayerCreated(currentTrack.id);
-        }
-      }
+      addToHistory(currentTrack);
 
       if (fxState.speed !== 1) {
-        setTimeout(() => setSpeed(fxState.speed), 600);
+        setTimeout(() => setSpeed(fxState.speed), 1200);
       }
-
-      setTimeout(() => {
-        if (!player || !isPlayerReady || typeof player.getVideoData !== 'function') return;
-        const info = player.getVideoData();
-        if (info) {
-          if (currentTrack.channel === 'Direct Link' && info.title) {
-            currentTrack.title = decodeEntities(info.title);
-            document.getElementById('now-title').innerText = currentTrack.title;
-          }
-          if (info.author && (currentTrack.channel === 'YouTube Stream' || currentTrack.channel === 'Direct Link')) {
-            currentTrack.channel = decodeEntities(info.author);
-            document.getElementById('now-channel').innerText = currentTrack.channel;
-          }
-          syncMediaSession(currentTrack);
-        }
-      }, 1200);
-
-      addToHistory(currentTrack);
     }
 
-    function onPlayerStateChange(e) {
-      const playBtn = document.getElementById('play-btn');
-      const audioStage = document.getElementById('audio-stage');
-      if (e.data === YT.PlayerState.PLAYING) {
-        hideFallbackBanner();
-        playBtn.innerText = '⏸';
-        audioStage.classList.remove('paused');
-        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
-        if (fxState.speed !== 1 && player && typeof player.setPlaybackRate === 'function') {
-          player.setPlaybackRate(fxState.speed);
-        }
-        clearInterval(timer);
-        timer = setInterval(updateProgress, 500);
+    function togglePlay() {
+      if (isPlaying) {
+        sendYtCommand('pauseVideo');
+        isPlaying = false;
+        document.getElementById('play-btn').innerText = '▶';
+        document.getElementById('audio-stage').classList.add('paused');
       } else {
-        playBtn.innerText = '▶';
-        audioStage.classList.add('paused');
-        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-        clearInterval(timer);
+        sendYtCommand('playVideo');
+        isPlaying = true;
+        document.getElementById('play-btn').innerText = '⏸';
+        document.getElementById('audio-stage').classList.remove('paused');
       }
+    }
+
+    function playNext() {
+      const list = searchResultsData.filter(x => x.kind !== 'channel');
+      if (list.length > 1) {
+        const idx = list.findIndex(x => x.id === currentTrack.id);
+        if (idx !== -1) {
+          loadTrack(list[(idx + 1) % list.length]);
+          return;
+        }
+      }
+      currentIndex = (currentIndex + 1) % fypCatalog.length;
+      loadTrack(fypCatalog[currentIndex]);
+    }
+
+    function playPrev() {
+      const list = searchResultsData.filter(x => x.kind !== 'channel');
+      if (list.length > 1) {
+        const idx = list.findIndex(x => x.id === currentTrack.id);
+        if (idx !== -1) {
+          loadTrack(list[(idx - 1 + list.length) % list.length]);
+          return;
+        }
+      }
+      currentIndex = (currentIndex - 1 + fypCatalog.length) % fypCatalog.length;
+      loadTrack(fypCatalog[currentIndex]);
     }
 
     function setMediaMode(audioOnly) {
@@ -778,40 +652,6 @@
       document.getElementById('theme-label').innerText = isEditorial ? 'Editorial' : 'Liquid Glass';
       showToast(`Tema diubah ke ${isEditorial ? 'Editorial' : 'Liquid Glass'}`);
     }
-
-    function togglePlay() {
-      if (!player || !isPlayerReady || typeof player.getPlayerState !== 'function') return;
-      player.getPlayerState() === YT.PlayerState.PLAYING ? player.pauseVideo() : player.playVideo();
-    }
-
-    function playNext() {
-      currentIndex = (currentIndex + 1) % fypCatalog.length;
-      loadTrack(fypCatalog[currentIndex]);
-    }
-
-    function playPrev() {
-      currentIndex = (currentIndex - 1 + fypCatalog.length) % fypCatalog.length;
-      loadTrack(fypCatalog[currentIndex]);
-    }
-
-    function seekTo(val) {
-      if (player && isPlayerReady && typeof player.getDuration === 'function') {
-        player.seekTo((val / 100) * player.getDuration(), true);
-      }
-    }
-
-    function updateProgress() {
-      if (!player || !isPlayerReady || typeof player.getCurrentTime !== 'function') return;
-      const cur = player.getCurrentTime() || 0;
-      const dur = player.getDuration() || 0;
-      if (dur > 0) {
-        document.getElementById('seek-bar').value = (cur / dur) * 100;
-        document.getElementById('time-cur').innerText = fmtTime(cur);
-        document.getElementById('time-dur').innerText = fmtTime(dur);
-      }
-    }
-
-    const fmtTime = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
     function moveLiquidPill(targetBtn, animateStretch = true) {
       const pill = document.getElementById('nav-liquid-pill');
@@ -1134,12 +974,7 @@
     }
 
     renderFYP();
-    window.addEventListener('load', () => {
-      moveLiquidPill(document.getElementById('nav-home'), false);
-      if (window.YT && typeof window.YT.Player === 'function') {
-        ytApiLoaded = true;
-      }
-    });
+    window.addEventListener('load', () => moveLiquidPill(document.getElementById('nav-home'), false));
     window.addEventListener('resize', () => moveLiquidPill(document.getElementById(`nav-${activeTab}`), false));
   </script>
 </body>
