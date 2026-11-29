@@ -172,6 +172,9 @@
 </head>
 <body class="min-h-screen pb-28 relative overflow-x-hidden selection:bg-cyan-400/30">
 
+  <!-- Elemen audio latar belakang untuk menjaga sesi media aktif di HP -->
+  <audio id="bg-audio-engine" loop playsinline preload="auto" class="hidden"></audio>
+
   <div id="ambient-bg" class="fixed inset-0 z-0 pointer-events-none opacity-85"></div>
 
   <div class="relative z-10 max-w-xl mx-auto px-4 pt-5 space-y-5">
@@ -196,7 +199,7 @@
       </div>
     </header>
 
-    <!-- MAIN PLAYER CARD (Muncul otomatis saat lagu/video dipencet) -->
+    <!-- MAIN PLAYER CARD -->
     <section id="now-playing-card" class="hidden surface-card rounded-3xl p-4 sm:p-5 space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -404,7 +407,7 @@
             </button>
           </div>
           <p class="opacity-70 leading-relaxed">
-            Buka menu browser (⋮) lalu pilih <b>Tambahkan ke Layar Utama / Install App</b> agar jalan seperti aplikasi penuh dan lagu tetap aktif saat keluar layar.
+            Buka menu browser (⋮) lalu pilih <b>Tambahkan ke Layar Utama / Install App</b> agar jalan seperti aplikasi penuh. Untuk menjaga tetap menyala saat layar mati di Android, setel izin baterai aplikasi/browser menjadi <b>Tidak dibatasi (Unrestricted)</b>.
           </p>
         </div>
 
@@ -457,8 +460,7 @@
     let activeTab = 'home';
     const tabOrder = ['home', 'search', 'account'];
     let deferredInstallPrompt = null;
-    let wakeLock = null;
-    let silentAudioCtx = null;
+    let bgKeepAliveInterval = null;
 
     let fxState = {
       speed: 1,
@@ -468,7 +470,10 @@
       treble: 0
     };
 
-    // Registrasi Service Worker agar bisa jadi PWA / APK
+    // WAV 1-detik senyap valid sebagai sumber HTML5 <audio> untuk menjaga media session aktif
+    const SILENT_WAV_DATA_URI =
+      'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -496,52 +501,52 @@
       }
     }
 
-    // Keep-Alive Audio Session agar browser HP tidak mematikan proses saat keluar layar
-    function startKeepAliveAudio() {
+    function activateBgAudioSession() {
+      const audioEl = document.getElementById('bg-audio-engine');
+      if (!audioEl) return;
       try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        if (!silentAudioCtx) {
-          silentAudioCtx = new AC();
-          const buffer = silentAudioCtx.createBuffer(1, silentAudioCtx.sampleRate, silentAudioCtx.sampleRate);
-          const source = silentAudioCtx.createBufferSource();
-          source.buffer = buffer;
-          source.loop = true;
-          const gain = silentAudioCtx.createGain();
-          gain.gain.value = 0.0001;
-          source.connect(gain);
-          gain.connect(silentAudioCtx.destination);
-          source.start(0);
+        if (!audioEl.src || !audioEl.src.startsWith('data:audio/wav')) {
+          audioEl.src = SILENT_WAV_DATA_URI;
         }
-        if (silentAudioCtx.state === 'suspended') {
-          silentAudioCtx.resume();
-        }
+        audioEl.volume = 0.01;
+        const p = audioEl.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
       } catch (_) {}
     }
 
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator && !wakeLock) {
-          wakeLock = await navigator.wakeLock.request('screen');
-          wakeLock.addEventListener('release', () => { wakeLock = null; });
-        }
-      } catch (_) {}
+    function stopBgAudioSession() {
+      const audioEl = document.getElementById('bg-audio-engine');
+      if (!audioEl) return;
+      try { audioEl.pause(); } catch (_) {}
     }
 
-    // Saat user keluar tab/aplikasi atau mengunci layar, paksa mode audio & resume play
+    function startBackgroundHeartbeat() {
+      clearInterval(bgKeepAliveInterval);
+      bgKeepAliveInterval = setInterval(() => {
+        if (!hasActivePlayer || !isPlaying) return;
+        activateBgAudioSession();
+        if (document.hidden) {
+          sendYtCommand('playVideo');
+        }
+      }, 2500);
+    }
+
     document.addEventListener('visibilitychange', () => {
-      if (!hasActivePlayer || !isPlaying) return;
+      const badge = document.getElementById('bg-audio-badge');
+      if (!hasActivePlayer || !isPlaying) {
+        if (badge) badge.classList.add('hidden');
+        return;
+      }
       if (document.hidden) {
-        startKeepAliveAudio();
+        activateBgAudioSession();
         if (!isAudioOnlyMode) {
           setMediaMode(true, true);
         }
-        setTimeout(() => sendYtCommand('playVideo'), 180);
-        setTimeout(() => sendYtCommand('playVideo'), 650);
-        const badge = document.getElementById('bg-audio-badge');
         if (badge) badge.classList.remove('hidden');
+        setTimeout(() => sendYtCommand('playVideo'), 150);
+        setTimeout(() => sendYtCommand('playVideo'), 700);
       } else {
-        requestWakeLock();
+        if (badge) badge.classList.add('hidden');
       }
     });
 
@@ -658,6 +663,8 @@
     function closeNowPlaying() {
       hasActivePlayer = false;
       isPlaying = false;
+      clearInterval(bgKeepAliveInterval);
+      stopBgAudioSession();
       document.getElementById('now-playing-card').classList.add('hidden');
       document.getElementById('hide-player-btn').classList.add('hidden');
       document.getElementById('yt-iframe').src = 'about:blank';
@@ -679,6 +686,7 @@
       navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
 
       navigator.mediaSession.setActionHandler('play', () => {
+        activateBgAudioSession();
         sendYtCommand('playVideo');
         isPlaying = true;
         document.getElementById('play-btn').innerText = '⏸';
@@ -686,6 +694,7 @@
         navigator.mediaSession.playbackState = 'playing';
       });
       navigator.mediaSession.setActionHandler('pause', () => {
+        stopBgAudioSession();
         sendYtCommand('pauseVideo');
         isPlaying = false;
         document.getElementById('play-btn').innerText = '▶';
@@ -701,8 +710,8 @@
       const cleanChannel = decodeEntities(track.channel || 'YouTube Stream');
       currentTrack = { ...track, title: cleanTitle, channel: cleanChannel };
 
-      startKeepAliveAudio();
-      requestWakeLock();
+      activateBgAudioSession();
+      startBackgroundHeartbeat();
       revealNowPlayingCard();
 
       const thumbUrl = `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
@@ -728,14 +737,15 @@
     }
 
     function togglePlay() {
-      startKeepAliveAudio();
       if (isPlaying) {
+        stopBgAudioSession();
         sendYtCommand('pauseVideo');
         isPlaying = false;
         document.getElementById('play-btn').innerText = '▶';
         document.getElementById('audio-stage').classList.add('paused');
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
       } else {
+        activateBgAudioSession();
         sendYtCommand('playVideo');
         isPlaying = true;
         document.getElementById('play-btn').innerText = '⏸';
@@ -784,7 +794,7 @@
       btnAud.className = audioOnly ? 'px-3 py-1 rounded-full bg-white/20 shadow-sm transition' : 'px-3 py-1 rounded-full opacity-65 hover:opacity-100 transition';
       btnVid.className = !audioOnly ? 'px-3 py-1 rounded-full bg-white/20 shadow-sm transition' : 'px-3 py-1 rounded-full opacity-65 hover:opacity-100 transition';
       if (!silent && audioOnly) {
-        startKeepAliveAudio();
+        activateBgAudioSession();
       }
     }
 
