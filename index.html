@@ -39,9 +39,7 @@
       --pill-hover: rgba(15, 17, 21, 0.1);
     }
 
-    * {
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
@@ -51,7 +49,6 @@
       letter-spacing: -0.015em;
     }
 
-    /* Liquid Glass Surface - iOS 27 Aesthetic */
     .liquid-card {
       background: var(--glass-bg);
       backdrop-filter: blur(36px) saturate(210%);
@@ -69,12 +66,8 @@
       box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
       transition: all 0.25s var(--ios-ease);
     }
-    .liquid-pill:hover {
-      background: var(--pill-hover);
-    }
-    .liquid-pill:active {
-      transform: scale(0.95);
-    }
+    .liquid-pill:hover { background: var(--pill-hover); }
+    .liquid-pill:active { transform: scale(0.95); }
 
     #ambient-bg {
       background-size: cover;
@@ -107,7 +100,6 @@
     .paused .wave-bar { animation-play-state: paused; height: 4px !important; }
     @keyframes wave { 0% { height: 5px; } 100% { height: 22px; } }
 
-    /* iOS 27 Floating Capsule Dock */
     .ios27-dock {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.06) 100%);
       backdrop-filter: blur(40px) saturate(220%);
@@ -155,17 +147,12 @@
 </head>
 <body class="min-h-screen pb-28 relative overflow-x-hidden selection:bg-white/20">
 
-  <!-- Audio latar belakang untuk mengunci sesi media sistem -->
-  <audio id="bg-audio-engine" loop playsinline preload="auto" class="hidden"></audio>
-
   <div id="ambient-bg" class="fixed inset-0 z-0 pointer-events-none opacity-85"></div>
 
   <div class="relative z-10 max-w-lg mx-auto px-4 pt-5 space-y-5">
 
-    <!-- Minimal Header -->
     <header class="flex items-center justify-between">
       <span class="font-semibold text-lg tracking-tight">Airrfyx</span>
-
       <div class="flex items-center gap-2">
         <button onclick="installPWA()" id="install-app-btn" class="hidden liquid-pill px-3 py-1.5 rounded-full text-xs font-medium">
           Pasang
@@ -176,9 +163,7 @@
       </div>
     </header>
 
-    <!-- MAIN PLAYER CARD -->
     <section id="now-playing-card" class="hidden liquid-card rounded-[32px] p-4 space-y-4">
-      <!-- Top Bar Player -->
       <div class="flex items-center justify-between gap-2">
         <div class="liquid-pill p-0.5 rounded-full flex text-[11px] font-medium">
           <button id="btn-video" onclick="setMediaMode(false)" class="px-3 py-1 rounded-full bg-white/20 transition">Video</button>
@@ -192,7 +177,6 @@
         </button>
       </div>
 
-      <!-- Stage Media (youtube-nocookie.com) -->
       <div class="relative w-full aspect-video rounded-[22px] overflow-hidden bg-black/90 border border-white/10 flex items-center justify-center">
         <div id="player-wrapper" class="w-full h-full relative">
           <iframe
@@ -220,7 +204,6 @@
         </div>
       </div>
 
-      <!-- Metadata & Essential Controls -->
       <div class="flex items-center justify-between gap-3 pt-0.5">
         <div class="min-w-0 flex-1">
           <h1 id="now-title" class="font-semibold text-sm sm:text-base truncate">Memuat media...</h1>
@@ -251,7 +234,6 @@
         </div>
       </div>
 
-      <!-- Compact Speed Selector -->
       <div class="flex items-center justify-between pt-2 border-t border-white/10 text-[11px]">
         <span class="opacity-55">Kecepatan</span>
         <div class="flex items-center gap-1">
@@ -263,10 +245,7 @@
       </div>
     </section>
 
-    <!-- DYNAMIC PAGES -->
     <main id="app-views" class="relative">
-
-      <!-- 1. BERANDA -->
       <section id="view-home" class="tab-view view-active space-y-3">
         <div class="flex items-center justify-between px-1">
           <h2 class="font-semibold text-base">Pilihan Utama</h2>
@@ -275,7 +254,6 @@
         <div id="fyp-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </section>
 
-      <!-- 2. SEARCH / CHANNEL / LINK -->
       <section id="view-search" class="tab-view view-hidden space-y-3.5">
         <form onsubmit="handleSearch(event)" class="flex gap-2">
           <input id="search-input" type="text" placeholder="Cari lagu, channel, atau tempel tautan..."
@@ -304,12 +282,11 @@
         </button>
       </section>
 
-      <!-- 3. PUSTAKA / AKUN -->
       <section id="view-account" class="tab-view view-hidden space-y-4">
         <div class="liquid-card rounded-[28px] p-4 flex items-center justify-between gap-3">
           <div>
-            <h3 class="font-semibold text-sm">Airrfyx Background Engine</h3>
-            <p class="text-xs opacity-60 mt-0.5">Stream langsung via youtube-nocookie.com</p>
+            <h3 class="font-semibold text-sm">Airrfyx NoCookie Stream</h3>
+            <p class="text-xs opacity-60 mt-0.5">Embed langsung via youtube-nocookie.com</p>
           </div>
           <button type="button" onclick="installPWA()" class="liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">
             Install App
@@ -317,7 +294,7 @@
         </div>
 
         <div class="liquid-card rounded-2xl p-3.5 text-xs opacity-75 leading-relaxed">
-          Agar audio tetap menyala saat keluar aplikasi atau layar mati di Android, atur izin baterai browser ke <b>Tidak dibatasi (Unrestricted)</b>.
+          Pemutaran stream YouTube embed dibatasi sistem saat keluar ke home screen. Jika dibungkus menjadi APK, aktifkan <b>Foreground Service (mediaPlayback)</b> pada sisi native aplikasi agar proses audio tidak dihentikan OS.
         </div>
 
         <div class="space-y-2">
@@ -325,11 +302,9 @@
           <div id="history-list" class="space-y-2"></div>
         </div>
       </section>
-
     </main>
   </div>
 
-  <!-- FLOATING LIQUID GLASS NAVIGATION DOCK (iOS 27) -->
   <nav id="ios-nav" class="ios27-dock fixed bottom-5 left-1/2 -translate-x-1/2 z-40 rounded-full p-1.5 flex items-center gap-1 select-none">
     <div id="nav-liquid-pill" class="absolute top-1.5 bottom-1.5 left-0 rounded-full pointer-events-none"></div>
 
@@ -355,7 +330,6 @@
     </button>
   </nav>
 
-  <!-- Minimal Toast -->
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 liquid-card px-4 py-2 rounded-full text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
   <script>
@@ -379,13 +353,8 @@
     let activeTab = 'home';
     const tabOrder = ['home', 'search', 'account'];
     let deferredInstallPrompt = null;
-    let bgKeepAliveInterval = null;
     let wakeLockSentinel = null;
     let currentSpeed = 1;
-
-    // WAV senyap valid 1-detik untuk menjaga sesi audio latar belakang OS tetap aktif
-    const SILENT_WAV_DATA_URI =
-      'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -433,73 +402,11 @@
       }
     }
 
-    function activateBgAudioSession() {
-      const audioEl = document.getElementById('bg-audio-engine');
-      if (!audioEl) return;
-      try {
-        if (!audioEl.src || !audioEl.src.startsWith('data:audio/wav')) {
-          audioEl.src = SILENT_WAV_DATA_URI;
-        }
-        audioEl.volume = 0.005;
-        const p = audioEl.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      } catch (_) {}
-      requestWakeLock();
-    }
-
-    function stopBgAudioSession() {
-      const audioEl = document.getElementById('bg-audio-engine');
-      if (audioEl) {
-        try { audioEl.pause(); } catch (_) {}
-      }
-      releaseWakeLock();
-    }
-
-    function startBackgroundHeartbeat() {
-      clearInterval(bgKeepAliveInterval);
-      bgKeepAliveInterval = setInterval(() => {
-        if (!hasActivePlayer || !isPlaying) return;
-        activateBgAudioSession();
-        if ('mediaSession' in navigator) {
-          navigator.mediaSession.playbackState = 'playing';
-        }
-        // Pastikan iframe tetap berputar saat aplikasi di background
-        sendYtCommand('playVideo');
-      }, 1800);
-    }
-
-    // Mencegah jeda otomatis ketika pengguna keluar dari aplikasi / pindah tab
     document.addEventListener('visibilitychange', () => {
-      if (!hasActivePlayer || !isPlaying) return;
-      if (document.hidden) {
-        activateBgAudioSession();
-        if (!isAudioOnlyMode) {
-          setMediaMode(true, true);
-        }
-        [100, 350, 800, 1500].forEach(delay => {
-          setTimeout(() => {
-            if (isPlaying) {
-              activateBgAudioSession();
-              sendYtCommand('playVideo');
-            }
-          }, delay);
-        });
-      } else {
+      if (!hasActivePlayer) return;
+      if (!document.hidden && isPlaying) {
         requestWakeLock();
-      }
-    });
-
-    window.addEventListener('pagehide', () => {
-      if (hasActivePlayer && isPlaying) {
-        activateBgAudioSession();
-        sendYtCommand('playVideo');
-      }
-    });
-
-    window.addEventListener('blur', () => {
-      if (hasActivePlayer && isPlaying) {
-        activateBgAudioSession();
-        setTimeout(() => sendYtCommand('playVideo'), 150);
+        setTimeout(() => sendYtCommand('playVideo'), 250);
       }
     });
 
@@ -521,7 +428,6 @@
       } catch (_) {}
     }
 
-    // Langsung menggunakan youtube-nocookie.com
     function buildEmbedUrl(videoId) {
       const params = new URLSearchParams({
         autoplay: '1',
@@ -562,45 +468,9 @@
     function closeNowPlaying() {
       hasActivePlayer = false;
       isPlaying = false;
-      clearInterval(bgKeepAliveInterval);
-      stopBgAudioSession();
+      releaseWakeLock();
       document.getElementById('now-playing-card').classList.add('hidden');
       document.getElementById('yt-iframe').src = 'about:blank';
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
-    }
-
-    function syncMediaSession(track) {
-      if (!('mediaSession' in navigator) || !track) return;
-      const thumbUrl = `https://i.ytimg.com/vi/${track.id}/hqdefault.jpg`;
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title,
-        artist: track.channel,
-        album: 'Airrfyx',
-        artwork: [
-          { src: thumbUrl, sizes: '480x360', type: 'image/jpeg' },
-          { src: `https://i.ytimg.com/vi/${track.id}/maxresdefault.jpg`, sizes: '1280x720', type: 'image/jpeg' }
-        ]
-      });
-      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
-
-      navigator.mediaSession.setActionHandler('play', () => {
-        activateBgAudioSession();
-        sendYtCommand('playVideo');
-        isPlaying = true;
-        updatePlayPauseIcon(true);
-        document.getElementById('audio-stage').classList.remove('paused');
-        navigator.mediaSession.playbackState = 'playing';
-      });
-      navigator.mediaSession.setActionHandler('pause', () => {
-        stopBgAudioSession();
-        sendYtCommand('pauseVideo');
-        isPlaying = false;
-        updatePlayPauseIcon(false);
-        document.getElementById('audio-stage').classList.add('paused');
-        navigator.mediaSession.playbackState = 'paused';
-      });
-      navigator.mediaSession.setActionHandler('previoustrack', playPrev);
-      navigator.mediaSession.setActionHandler('nexttrack', playNext);
     }
 
     function loadTrack(track) {
@@ -608,8 +478,7 @@
       const cleanChannel = decodeEntities(track.channel || 'YouTube NoCookie');
       currentTrack = { ...track, title: cleanTitle, channel: cleanChannel };
 
-      activateBgAudioSession();
-      startBackgroundHeartbeat();
+      requestWakeLock();
       revealNowPlayingCard();
 
       const thumbUrl = `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
@@ -625,7 +494,6 @@
       updatePlayPauseIcon(true);
       document.getElementById('audio-stage').classList.remove('paused');
 
-      syncMediaSession(currentTrack);
       addToHistory(currentTrack);
 
       if (currentSpeed !== 1) {
@@ -635,19 +503,17 @@
 
     function togglePlay() {
       if (isPlaying) {
-        stopBgAudioSession();
         sendYtCommand('pauseVideo');
         isPlaying = false;
+        releaseWakeLock();
         updatePlayPauseIcon(false);
         document.getElementById('audio-stage').classList.add('paused');
-        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
       } else {
-        activateBgAudioSession();
+        requestWakeLock();
         sendYtCommand('playVideo');
         isPlaying = true;
         updatePlayPauseIcon(true);
         document.getElementById('audio-stage').classList.remove('paused');
-        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
       }
     }
 
@@ -677,7 +543,7 @@
       loadTrack(fypCatalog[currentIndex]);
     }
 
-    function setMediaMode(audioOnly, silent = false) {
+    function setMediaMode(audioOnly) {
       isAudioOnlyMode = audioOnly;
       const wrapper = document.getElementById('player-wrapper');
       const stage = document.getElementById('audio-stage');
@@ -690,9 +556,6 @@
 
       btnAud.className = audioOnly ? 'px-3 py-1 rounded-full bg-white/20 transition' : 'px-3 py-1 rounded-full opacity-60 hover:opacity-100 transition';
       btnVid.className = !audioOnly ? 'px-3 py-1 rounded-full bg-white/20 transition' : 'px-3 py-1 rounded-full opacity-60 hover:opacity-100 transition';
-      if (!silent && audioOnly) {
-        activateBgAudioSession();
-      }
     }
 
     function toggleTheme() {
