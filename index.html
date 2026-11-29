@@ -139,7 +139,6 @@
       transform: scale(0.9);
     }
 
-    /* Lensa kaca cair: ukuran besar, membesar & blur saat ditekan/di-slide, kembali normal saat dilepas */
     #liquid-glass-lens {
       position: absolute;
       top: 3px;
@@ -185,7 +184,6 @@
       pointer-events: none;
     }
 
-    /* Saat dipencet atau sedang di-slide: lensa membesar & blur aktif */
     #liquid-glass-lens.is-pressed {
       backdrop-filter: url(#liquid-refraction) blur(10px) saturate(190%);
       -webkit-backdrop-filter: blur(10px) saturate(190%);
@@ -198,7 +196,6 @@
         inset -2px 0 3px rgba(255, 170, 220, 0.35);
     }
 
-    /* Saat di-slide (pointermove): gerak instan mengikuti jari tanpa lag */
     #liquid-glass-lens.is-sliding {
       transition: backdrop-filter 0.16s var(--ios-ease), -webkit-backdrop-filter 0.16s var(--ios-ease);
     }
@@ -320,14 +317,19 @@
 
     <!-- PAGES -->
     <main>
+      <!-- BERANDA FYP -->
       <section id="view-home" class="tab-view view-active space-y-3">
         <div class="flex items-center justify-between px-1">
-          <h2 class="font-semibold text-base">Untuk Kamu</h2>
-          <span class="text-[11px] opacity-50">Ketuk untuk memutar</span>
+          <h2 class="font-semibold text-base">FYP</h2>
+          <button type="button" onclick="loadFYP(true)" class="liquid-pill px-3 py-1 rounded-full text-[11px] font-medium">
+            Segarkan
+          </button>
         </div>
+        <p id="fyp-status" class="text-xs opacity-60 px-1">Memuat FYP...</p>
         <div id="fyp-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </section>
 
+      <!-- CARI LAGU, CHANNEL & LINK -->
       <section id="view-search" class="tab-view view-hidden space-y-3.5">
         <form onsubmit="handleSearch(event)" class="flex gap-2">
           <input id="search-input" type="text" placeholder="Cari lagu, channel, atau tempel link..."
@@ -356,6 +358,7 @@
         </button>
       </section>
 
+      <!-- RIWAYAT -->
       <section id="view-account" class="tab-view view-hidden space-y-3">
         <h2 class="font-semibold text-base px-1">Riwayat Putar</h2>
         <div id="history-list" class="space-y-2">
@@ -376,7 +379,7 @@
           <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z" />
           <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" />
         </svg>
-        <span class="text-[10px] font-semibold leading-tight">Beranda</span>
+        <span class="text-[10px] font-semibold leading-tight">FYP</span>
       </button>
 
       <button type="button" onclick="switchTab('search')" id="nav-search" data-tab="search"
@@ -408,16 +411,18 @@
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 liquid-card px-4 py-2 rounded-full text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
   <script>
-    const fypCatalog = [
-      { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study to', channel: 'Lofi Girl', channelId: 'UCSJ4gkVC6NrvII8umztf0Ow' },
-      { id: '4xDzrJKXOOY', title: 'synthwave radio - beats to chill/game to', channel: 'Lofi Girl', channelId: 'UCSJ4gkVC6NrvII8umztf0Ow' },
-      { id: '5qap5aO4i9A', title: 'Midnight City Chill - Ambient Mix', channel: 'Airrfyx', channelId: '' },
-      { id: 'DWcJFNfaw9c', title: 'Deep Focus & Rain Sounds - Acoustic Session', channel: 'Chillhop Music', channelId: 'UCOxqgCwgOqC2lMqC5yewxVQ' }
+    const fypQueries = [
+      'lagu hits indonesia terbaru',
+      'pop hits playlist',
+      'indie chill music',
+      'r&b soul mix'
     ];
+    let fypQueryIdx = 0;
+    let fypItems = [];
 
     let isPlaying = false;
     let currentIndex = 0;
-    let currentTrack = fypCatalog[0];
+    let currentTrack = null;
     let isLightGlass = true;
     let playHistory = [];
     let searchResultsData = [];
@@ -516,6 +521,7 @@
     }
 
     function loadTrack(track) {
+      if (!track || !track.id) return;
       currentTrack = {
         ...track,
         title: decodeEntities(track.title || 'Audio Stream'),
@@ -525,7 +531,7 @@
       requestWakeLock();
       document.getElementById('now-playing-card').classList.remove('hidden');
 
-      const thumbUrl = `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
+      const thumbUrl = track.thumbnail || `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
       document.getElementById('now-title').innerText = currentTrack.title;
       document.getElementById('now-channel').innerText = currentTrack.channel;
       document.getElementById('audio-cover').src = thumbUrl;
@@ -560,28 +566,32 @@
 
     function playNext() {
       const list = searchResultsData.filter(x => x.kind !== 'channel');
-      if (list.length > 1) {
-        const idx = list.findIndex(x => x.id === currentTrack.id);
+      if (activeTab === 'search' && list.length > 1) {
+        const idx = list.findIndex(x => x.id === currentTrack?.id);
         if (idx !== -1) {
           loadTrack(list[(idx + 1) % list.length]);
           return;
         }
       }
-      currentIndex = (currentIndex + 1) % fypCatalog.length;
-      loadTrack(fypCatalog[currentIndex]);
+      if (fypItems.length > 0) {
+        currentIndex = (currentIndex + 1) % fypItems.length;
+        loadTrack(fypItems[currentIndex]);
+      }
     }
 
     function playPrev() {
       const list = searchResultsData.filter(x => x.kind !== 'channel');
-      if (list.length > 1) {
-        const idx = list.findIndex(x => x.id === currentTrack.id);
+      if (activeTab === 'search' && list.length > 1) {
+        const idx = list.findIndex(x => x.id === currentTrack?.id);
         if (idx !== -1) {
           loadTrack(list[(idx - 1 + list.length) % list.length]);
           return;
         }
       }
-      currentIndex = (currentIndex - 1 + fypCatalog.length) % fypCatalog.length;
-      loadTrack(fypCatalog[currentIndex]);
+      if (fypItems.length > 0) {
+        currentIndex = (currentIndex - 1 + fypItems.length) % fypItems.length;
+        loadTrack(fypItems[currentIndex]);
+      }
     }
 
     function toggleTheme() {
@@ -667,7 +677,6 @@
       const relX = typeof e.clientX === 'number' ? (e.clientX - dockRect.left) : (currentLensX + (lensEl.offsetWidth / 2));
       const targetBtn = highlightItemUnderLens(relX);
 
-      // Kembalikan ukuran lensa seperti semula & hilangkan blur saat dilepas
       lensEl.classList.remove('is-pressed');
       lensEl.classList.remove('is-sliding');
       dockButtons.forEach(btn => btn.classList.remove('is-under-lens'));
@@ -715,16 +724,52 @@
       if (btn) btn.classList.toggle('hidden', !nextPageToken);
     }
 
-    function renderFYP() {
-      document.getElementById('fyp-list').innerHTML = fypCatalog.map((item, idx) => `
-        <div onclick="currentIndex=${idx}; loadTrack(fypCatalog[${idx}])" class="liquid-card rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer hover:scale-[1.01]">
-          <img src="https://i.ytimg.com/vi/${item.id}/mqdefault.jpg" alt="" class="w-14 h-14 rounded-full object-cover shrink-0 border border-white/20" />
+    function renderFYPList(items) {
+      fypItems = items;
+      const container = document.getElementById('fyp-list');
+      container.innerHTML = items.map((item, idx) => `
+        <div onclick="currentIndex=${idx}; loadTrack(fypItems[${idx}])" class="liquid-card rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer hover:scale-[1.01]">
+          <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}" alt="" class="w-14 h-14 rounded-full object-cover shrink-0 border border-white/20" />
           <div class="min-w-0">
             <h3 class="text-xs font-semibold line-clamp-2">${escapeHtml(decodeEntities(item.title))}</h3>
             <p class="text-[11px] opacity-55 truncate mt-0.5">${escapeHtml(decodeEntities(item.channel))}</p>
           </div>
         </div>
       `).join('');
+    }
+
+    async function loadFYP(rotateQuery = false) {
+      const statusEl = document.getElementById('fyp-status');
+      if (rotateQuery) {
+        fypQueryIdx = (fypQueryIdx + 1) % fypQueries.length;
+      }
+      const query = fypQueries[fypQueryIdx];
+      statusEl.innerText = `Memuat FYP (${query})...`;
+
+      try {
+        const res = await fetch('/api/youtube?' + new URLSearchParams({ q: query }).toString());
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        const videos = (data.items || [])
+          .filter(v => (v.kind || 'video') === 'video' && (v.id || v.videoId))
+          .slice(0, 8)
+          .map(v => ({
+            kind: 'video',
+            id: v.id || v.videoId,
+            title: decodeEntities(v.title),
+            channel: decodeEntities(v.channel || 'YouTube'),
+            channelId: v.channelId || '',
+            thumbnail: v.thumbnail
+          }));
+
+        if (!videos.length) throw new Error('Kosong');
+        renderFYPList(videos);
+        statusEl.innerText = `${videos.length} pilihan FYP`;
+      } catch (err) {
+        statusEl.innerText = `API FYP belum aktif (${err.message}). Buka tab Jelajah untuk mencari atau tempel link.`;
+        renderFYPList([]);
+      }
     }
 
     function renderSearchResults(items, append = false) {
@@ -851,16 +896,8 @@
         renderSearchResults(items, append);
         statusEl.innerText = searchResultsData.length ? `${searchResultsData.length} hasil` : 'Tidak ada hasil.';
       } catch (err) {
-        if (!append) {
-          statusEl.innerText = 'Menampilkan katalog lokal:';
-          const filtered = fypCatalog.filter(v =>
-            v.title.toLowerCase().includes(q.toLowerCase()) ||
-            v.channel.toLowerCase().includes(q.toLowerCase())
-          );
-          renderSearchResults(filtered, false);
-        } else {
-          statusEl.innerText = `Gagal memuat lanjutan (${err.message})`;
-        }
+        statusEl.innerText = `Gagal mencari (${err.message})`;
+        if (!append) renderSearchResults([], false);
       } finally {
         btnEl.disabled = false;
         if (moreBtn) moreBtn.disabled = false;
@@ -909,7 +946,7 @@
       playHistory = [track, ...playHistory.filter(t => t.id !== track.id)].slice(0, 6);
       document.getElementById('history-list').innerHTML = playHistory.map((item, idx) => `
         <div onclick="loadTrack(playHistory[${idx}])" class="liquid-pill rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer">
-          <img src="https://i.ytimg.com/vi/${item.id}/default.jpg" class="w-10 h-10 rounded-full object-cover" />
+          <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/default.jpg`)}" class="w-10 h-10 rounded-full object-cover" />
           <div class="min-w-0">
             <p class="text-xs font-medium truncate">${escapeHtml(decodeEntities(item.title))}</p>
             <p class="text-[10px] opacity-55">${escapeHtml(decodeEntities(item.channel))}</p>
@@ -927,7 +964,7 @@
       toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2500);
     }
 
-    renderFYP();
+    loadFYP(false);
     window.addEventListener('load', () => positionLensToButton(document.getElementById('nav-home')));
     window.addEventListener('resize', () => positionLensToButton(document.getElementById(`nav-${activeTab}`)));
   </script>
