@@ -296,7 +296,7 @@
         </div>
 
         <p id="fx-note" class="text-[11px] opacity-60 leading-relaxed">
-          Kecepatan aktif di YouTube Player. Untuk EQ & Pitch real-time Web Audio, sambungkan ke sumber audio langsung (`&lt;audio&gt;`) karena stream iframe YouTube diblokir dari pemrosesan Web Audio.
+          Kecepatan aktif di YouTube Player. Untuk EQ & Pitch real-time Web Audio, sambungkan ke sumber audio langsung (&lt;audio&gt;) karena stream iframe YouTube diblokir dari pemrosesan Web Audio.
         </p>
       </div>
     </section>
@@ -316,10 +316,11 @@
       <!-- 2. SEARCH / TEMPEL LINK -->
       <section id="view-search" class="tab-view view-hidden space-y-4">
         <form onsubmit="handleSearch(event)" class="flex gap-2">
-          <input id="search-input" type="text" placeholder="Tempel link YouTube atau cari judul di FYP..."
+          <input id="search-input" type="text" placeholder="Tempel link YouTube atau cari judul di YouTube..."
             class="surface-card w-full px-4 py-3 rounded-2xl text-sm focus:outline-none" />
-          <button type="submit" class="surface-card px-4 py-3 rounded-2xl text-sm font-medium shrink-0">Putar / Cari</button>
+          <button type="submit" id="search-submit-btn" class="surface-card px-4 py-3 rounded-2xl text-sm font-medium shrink-0">Putar / Cari</button>
         </form>
+        <p id="search-status" class="text-xs opacity-65 px-1 hidden"></p>
         <div id="search-results" class="space-y-2.5"></div>
       </section>
 
@@ -378,7 +379,6 @@
     let activeTab = 'home';
     const tabOrder = ['home', 'search', 'account'];
 
-    // State Kecepatan, Pitch & Equalizer
     let fxState = {
       speed: 1,
       pitchSemitones: 0,
@@ -387,7 +387,6 @@
       treble: 0
     };
 
-    // Web Audio EQ Node siap pakai jika sumber audio HTML5 (<audio>) dihubungkan
     let audioCtx = null;
     let eqNodes = null;
 
@@ -722,39 +721,77 @@
       `).join('');
     }
 
-    function handleSearch(e) {
+    function renderSearchResults(items) {
+      const resultsEl = document.getElementById('search-results');
+      searchResultsData = items;
+      resultsEl.innerHTML = searchResultsData.map((item, idx) => `
+        <div onclick="playSearchResult(${idx})" class="surface-card rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer hover:scale-[1.01] transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}" alt="${escapeHtml(item.title)}" class="w-14 h-10 rounded-xl object-cover shrink-0" />
+            <div class="min-w-0">
+              <p class="text-xs font-semibold truncate">${escapeHtml(item.title)}</p>
+              <p class="text-[11px] opacity-60 truncate">${escapeHtml(item.channel)}</p>
+            </div>
+          </div>
+          <span class="surface-pill px-2.5 py-1 rounded-full text-[11px] shrink-0">Putar</span>
+        </div>
+      `).join('');
+    }
+
+    async function handleSearch(e) {
       e.preventDefault();
-      const q = document.getElementById('search-input').value.trim();
+      const inputEl = document.getElementById('search-input');
+      const statusEl = document.getElementById('search-status');
+      const btnEl = document.getElementById('search-submit-btn');
+      const q = inputEl.value.trim();
       if (!q) return;
 
       const ytMatch = q.match(/(?:youtu\.be\/|(?:music\.)?youtube\.com\/(?:watch\?v=|shorts\/))([a-zA-Z0-9_-]{11})/);
-      const resultsEl = document.getElementById('search-results');
-
       if (ytMatch) {
+        statusEl.classList.add('hidden');
         const customTrack = { id: ytMatch[1], title: `YouTube Video (${ytMatch[1]})`, channel: 'Direct Link' };
         loadTrack(customTrack);
         showToast('Memutar link YouTube langsung di player');
         return;
       }
 
-      const filtered = fypCatalog.filter(v => v.title.toLowerCase().includes(q.toLowerCase()) || v.channel.toLowerCase().includes(q.toLowerCase()));
-      searchResultsData = filtered.length ? filtered : [
-        { id: 'jfKfPfyJRdk', title: `${q} — Chill Mix`, channel: 'Airrfyx FYP' },
-        { id: '4xDzrJKXOOY', title: `${q} — Synth Radio`, channel: 'Airrfyx FYP' }
-      ];
+      btnEl.disabled = true;
+      statusEl.classList.remove('hidden');
+      statusEl.innerText = 'Mencari video YouTube via /api/youtube...';
 
-      resultsEl.innerHTML = searchResultsData.map((item, idx) => `
-        <div onclick="playSearchResult(${idx})" class="surface-card rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="https://i.ytimg.com/vi/${item.id}/mqdefault.jpg" class="w-14 h-10 rounded-xl object-cover shrink-0" />
-            <div class="min-w-0">
-              <p class="text-xs font-semibold truncate">${escapeHtml(item.title)}</p>
-              <p class="text-[11px] opacity-60">${escapeHtml(item.channel)}</p>
-            </div>
-          </div>
-          <span class="surface-pill px-2.5 py-1 rounded-full text-[11px]">Putar</span>
-        </div>
-      `).join('');
+      try {
+        const res = await fetch('/api/youtube?q=' + encodeURIComponent(q));
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        const items = (data.items || []).map(v => ({
+          id: v.videoId || v.id,
+          title: v.title,
+          channel: v.channel || 'YouTube',
+          thumbnail: v.thumbnail
+        })).filter(v => v.id);
+
+        if (!items.length) {
+          statusEl.innerText = 'Tidak ada hasil video yang cocok.';
+          document.getElementById('search-results').innerHTML = '';
+          return;
+        }
+
+        statusEl.innerText = `Menampilkan ${items.length} hasil dari YouTube API`;
+        renderSearchResults(items);
+      } catch (err) {
+        statusEl.innerText = `API /api/youtube belum aktif (${err.message}). Menampilkan hasil lokal:`;
+        const filtered = fypCatalog.filter(v => v.title.toLowerCase().includes(q.toLowerCase()) || v.channel.toLowerCase().includes(q.toLowerCase()));
+        renderSearchResults(filtered.length ? filtered : [
+          { id: 'jfKfPfyJRdk', title: `${q} — Chill Mix`, channel: 'Airrfyx FYP' },
+          { id: '4xDzrJKXOOY', title: `${q} — Synth Radio`, channel: 'Airrfyx FYP' }
+        ]);
+      } finally {
+        btnEl.disabled = false;
+      }
     }
 
     function playSearchResult(idx) {
