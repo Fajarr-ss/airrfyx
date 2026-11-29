@@ -1,3 +1,4 @@
+Berikut kode index.html lengkap yang sudah disatukan dengan dukungan nextPageToken, tombol Muat Lebih Banyak, banner channel, pembukaan daftar video channel, serta panel Now Playing yang muncul otomatis saat lagu atau video diklik.
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -358,6 +359,11 @@
 
         <p id="search-status" class="text-xs opacity-65 px-1 hidden"></p>
         <div id="search-results" class="space-y-2.5"></div>
+
+        <button type="button" id="load-more-btn" onclick="loadMoreSearch()"
+          class="hidden w-full surface-card py-2.5 rounded-2xl text-xs font-semibold opacity-85 hover:opacity-100 transition">
+          Muat Lebih Banyak
+        </button>
       </section>
 
       <!-- 3. AKUN -->
@@ -414,6 +420,8 @@
     let isEditorial = false;
     let playHistory = [];
     let searchResultsData = [];
+    let nextPageToken = '';
+    let lastQueryState = { mode: 'search', q: '', channelId: '', channelName: '' };
     let activeTab = 'home';
     const tabOrder = ['home', 'search', 'account'];
 
@@ -784,6 +792,12 @@
       activeTab = tab;
     }
 
+    function updateLoadMoreButton() {
+      const btn = document.getElementById('load-more-btn');
+      if (!btn) return;
+      btn.classList.toggle('hidden', !nextPageToken);
+    }
+
     function renderFYP() {
       const container = document.getElementById('fyp-list');
       container.innerHTML = fypCatalog.map((item, idx) => `
@@ -797,9 +811,10 @@
       `).join('');
     }
 
-    function renderSearchResults(items) {
+    function renderSearchResults(items, append = false) {
       const resultsEl = document.getElementById('search-results');
-      searchResultsData = items;
+      searchResultsData = append ? [...searchResultsData, ...items] : items;
+
       resultsEl.innerHTML = searchResultsData.map((item, idx) => {
         const isChannel = item.kind === 'channel';
         const titleClean = decodeEntities(item.title);
@@ -819,10 +834,13 @@
           </div>
         `;
       }).join('');
+
+      updateLoadMoreButton();
     }
 
-    async function loadChannelVideos(channelId, channelName) {
+    async function loadChannelVideos(channelId, channelName, token = '', append = false) {
       const cleanName = decodeEntities(channelName || 'Channel YouTube');
+      lastQueryState = { mode: 'channel', q: '', channelId, channelName: cleanName };
       switchTab('search');
 
       const banner = document.getElementById('channel-banner');
@@ -832,11 +850,21 @@
       banner.classList.remove('hidden');
       bannerTitle.innerText = cleanName;
       statusEl.classList.remove('hidden');
-      statusEl.innerText = `Memuat video dari channel ${cleanName}...`;
-      document.getElementById('search-results').innerHTML = '';
+      statusEl.innerText = append
+        ? `Memuat video lanjutan dari ${cleanName}...`
+        : `Memuat video dari channel ${cleanName}...`;
+
+      if (!append) {
+        nextPageToken = '';
+        updateLoadMoreButton();
+        document.getElementById('search-results').innerHTML = '';
+      }
 
       try {
-        const res = await fetch('/api/youtube?channelId=' + encodeURIComponent(channelId));
+        const params = new URLSearchParams({ channelId });
+        if (token) params.set('pageToken', token);
+
+        const res = await fetch('/api/youtube?' + params.toString());
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
@@ -849,13 +877,16 @@
           thumbnail: v.thumbnail
         })).filter(v => v.id);
 
-        if (!items.length) {
+        nextPageToken = data.nextPageToken || '';
+
+        if (!searchResultsData.length && !items.length) {
           statusEl.innerText = `Belum ada video publik di channel ${cleanName}.`;
+          updateLoadMoreButton();
           return;
         }
 
-        statusEl.innerText = `Menampilkan ${items.length} video dari ${cleanName}`;
-        renderSearchResults(items);
+        renderSearchResults(items, append);
+        statusEl.innerText = `Menampilkan ${searchResultsData.length} video dari ${cleanName}`;
       } catch (err) {
         statusEl.innerText = `Gagal memuat channel (${err.message})`;
       }
@@ -865,6 +896,8 @@
       document.getElementById('channel-banner').classList.add('hidden');
       document.getElementById('search-status').classList.add('hidden');
       document.getElementById('search-results').innerHTML = '';
+      nextPageToken = '';
+      updateLoadMoreButton();
     }
 
     async function openCurrentChannel() {
@@ -878,37 +911,36 @@
         switchTab('search');
         const inputEl = document.getElementById('search-input');
         inputEl.value = currentTrack.channel;
-        await handleSearch(new Event('submit'));
+        await runYoutubeSearch(currentTrack.channel, '', false);
       } else {
         showToast('Info channel belum tersedia untuk media ini');
       }
     }
 
-    async function handleSearch(e) {
-      if (e && typeof e.preventDefault === 'function') e.preventDefault();
-      const inputEl = document.getElementById('search-input');
+    async function runYoutubeSearch(q, token = '', append = false) {
       const statusEl = document.getElementById('search-status');
       const btnEl = document.getElementById('search-submit-btn');
-      const q = inputEl.value.trim();
-      if (!q) return;
+      const moreBtn = document.getElementById('load-more-btn');
 
-      document.getElementById('channel-banner').classList.add('hidden');
+      lastQueryState = { mode: 'search', q, channelId: '', channelName: '' };
+      btnEl.disabled = true;
+      if (moreBtn) moreBtn.disabled = true;
 
-      const ytMatch = q.match(/(?:youtu\.be\/|(?:music\.)?youtube\.com\/(?:watch\?v=|shorts\/))([a-zA-Z0-9_-]{11})/);
-      if (ytMatch) {
-        statusEl.classList.add('hidden');
-        const customTrack = { id: ytMatch[1], title: `YouTube Video (${ytMatch[1]})`, channel: 'Direct Link', channelId: '' };
-        loadTrack(customTrack);
-        showToast('Memutar link YouTube langsung di player');
-        return;
+      statusEl.classList.remove('hidden');
+      statusEl.innerText = append
+        ? `Memuat hasil lanjutan untuk "${q}"...`
+        : 'Mencari video & channel di YouTube...';
+
+      if (!append) {
+        nextPageToken = '';
+        updateLoadMoreButton();
       }
 
-      btnEl.disabled = true;
-      statusEl.classList.remove('hidden');
-      statusEl.innerText = 'Mencari video & channel di YouTube...';
-
       try {
-        const res = await fetch('/api/youtube?q=' + encodeURIComponent(q));
+        const params = new URLSearchParams({ q });
+        if (token) params.set('pageToken', token);
+
+        const res = await fetch('/api/youtube?' + params.toString());
         const data = await res.json();
 
         if (!res.ok) {
@@ -924,24 +956,64 @@
           thumbnail: v.thumbnail
         })).filter(v => v.id);
 
-        if (!items.length) {
+        nextPageToken = data.nextPageToken || '';
+
+        if (!append && !items.length) {
           statusEl.innerText = 'Tidak ada hasil yang cocok.';
           document.getElementById('search-results').innerHTML = '';
+          updateLoadMoreButton();
           return;
         }
 
-        statusEl.innerText = `Menampilkan ${items.length} hasil`;
-        renderSearchResults(items);
+        renderSearchResults(items, append);
+        statusEl.innerText = `Menampilkan ${searchResultsData.length} hasil`;
       } catch (err) {
-        statusEl.innerText = `API /api/youtube belum aktif (${err.message}). Menampilkan hasil lokal:`;
-        const filtered = fypCatalog.filter(v => v.title.toLowerCase().includes(q.toLowerCase()) || v.channel.toLowerCase().includes(q.toLowerCase()));
-        renderSearchResults(filtered.length ? filtered : [
-          { kind: 'video', id: 'jfKfPfyJRdk', title: `${q} — Chill Mix`, channel: 'Airrfyx FYP', channelId: '' },
-          { kind: 'video', id: '4xDzrJKXOOY', title: `${q} — Synth Radio`, channel: 'Airrfyx FYP', channelId: '' }
-        ]);
+        if (!append) {
+          statusEl.innerText = `API /api/youtube belum aktif (${err.message}). Menampilkan hasil lokal:`;
+          const filtered = fypCatalog.filter(v => v.title.toLowerCase().includes(q.toLowerCase()) || v.channel.toLowerCase().includes(q.toLowerCase()));
+          renderSearchResults(filtered.length ? filtered : [
+            { kind: 'video', id: 'jfKfPfyJRdk', title: `${q} — Chill Mix`, channel: 'Airrfyx FYP', channelId: '' },
+            { kind: 'video', id: '4xDzrJKXOOY', title: `${q} — Synth Radio`, channel: 'Airrfyx FYP', channelId: '' }
+          ], false);
+        } else {
+          statusEl.innerText = `Gagal memuat halaman berikutnya (${err.message})`;
+        }
       } finally {
         btnEl.disabled = false;
+        if (moreBtn) moreBtn.disabled = false;
       }
+    }
+
+    async function loadMoreSearch() {
+      if (!nextPageToken) return;
+      if (lastQueryState.mode === 'channel' && lastQueryState.channelId) {
+        await loadChannelVideos(lastQueryState.channelId, lastQueryState.channelName, nextPageToken, true);
+      } else if (lastQueryState.mode === 'search' && lastQueryState.q) {
+        await runYoutubeSearch(lastQueryState.q, nextPageToken, true);
+      }
+    }
+
+    async function handleSearch(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      const inputEl = document.getElementById('search-input');
+      const statusEl = document.getElementById('search-status');
+      const q = inputEl.value.trim();
+      if (!q) return;
+
+      document.getElementById('channel-banner').classList.add('hidden');
+
+      const ytMatch = q.match(/(?:youtu\.be\/|(?:music\.)?youtube\.com\/(?:watch\?v=|shorts\/))([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        statusEl.classList.add('hidden');
+        nextPageToken = '';
+        updateLoadMoreButton();
+        const customTrack = { id: ytMatch[1], title: `YouTube Video (${ytMatch[1]})`, channel: 'Direct Link', channelId: '' };
+        loadTrack(customTrack);
+        showToast('Memutar link YouTube langsung di player');
+        return;
+      }
+
+      await runYoutubeSearch(q, '', false);
     }
 
     function playSearchResult(idx) {
@@ -996,3 +1068,4 @@
   </script>
 </body>
 </html>
+
