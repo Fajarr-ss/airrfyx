@@ -1,22 +1,30 @@
 export default async function handler(req, res) {
   const q = (req.query.q || '').trim();
+  const channelId = (req.query.channelId || '').trim();
   const apiKey = process.env.YOUTUBE_API_KEY;
 
   if (!apiKey) {
     return res.status(500).json({ error: 'YOUTUBE_API_KEY belum diatur di environment server.' });
   }
 
-  if (!q) {
-    return res.status(400).json({ error: 'Parameter pencarian q wajib diisi.' });
+  if (!q && !channelId) {
+    return res.status(400).json({ error: 'Parameter q atau channelId wajib diisi.' });
   }
 
   try {
     const url = new URL('https://www.googleapis.com/youtube/v3/search');
     url.searchParams.set('part', 'snippet');
-    url.searchParams.set('type', 'video');
-    url.searchParams.set('maxResults', '6');
-    url.searchParams.set('q', q);
+    url.searchParams.set('maxResults', '10');
     url.searchParams.set('key', apiKey);
+
+    if (channelId) {
+      url.searchParams.set('channelId', channelId);
+      url.searchParams.set('type', 'video');
+      url.searchParams.set('order', 'date');
+    } else {
+      url.searchParams.set('q', q);
+      url.searchParams.set('type', 'video,channel');
+    }
 
     const response = await fetch(url.toString());
     const data = await response.json();
@@ -27,12 +35,17 @@ export default async function handler(req, res) {
       });
     }
 
-    const items = (data.items || []).map((item) => ({
-      videoId: item.id?.videoId || '',
-      title: item.snippet?.title || '',
-      channel: item.snippet?.channelTitle || '',
-      thumbnail: item.snippet?.thumbnails?.medium?.url || item.snippet?.thumbnails?.default?.url || ''
-    })).filter((item) => item.videoId);
+    const items = (data.items || []).map((item) => {
+      const isChannel = item.id?.kind === 'youtube#channel';
+      return {
+        kind: isChannel ? 'channel' : 'video',
+        id: isChannel ? (item.id?.channelId || '') : (item.id?.videoId || ''),
+        title: item.snippet?.title || '',
+        channel: item.snippet?.channelTitle || '',
+        channelId: item.snippet?.channelId || '',
+        thumbnail: item.snippet?.thumbnails?.medium?.url || item.snippet?.thumbnails?.default?.url || ''
+      };
+    }).filter((item) => item.id);
 
     return res.status(200).json({ items });
   } catch (err) {
