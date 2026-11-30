@@ -243,14 +243,8 @@
 
   <div id="ambient-bg" class="fixed inset-0 z-0 pointer-events-none opacity-85"></div>
 
-  <iframe
-    id="yt-stream-frame"
-    class="stream-engine"
-    src="about:blank"
-    title="Airrfyx Audio Engine"
-    allow="autoplay; encrypted-media"
-    referrerpolicy="strict-origin-when-cross-origin">
-  </iframe>
+  <div class="stream-engine"><div id="yt-stream-frame"></div></div>
+  <audio id="keepalive-audio" playsinline></audio>
 
   <div class="relative z-10 max-w-lg mx-auto px-4 pt-5 space-y-5">
 
@@ -436,7 +430,6 @@
     let lastQueryState = { mode: 'search', q: '', channelId: '', channelName: '' };
     let activeTab = 'home';
     let deferredInstallPrompt = null;
-    let wakeLockSentinel = null;
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -475,50 +468,241 @@
         .replace(/'/g, '&#39;');
     }
 
-    function buildNoCookieStreamUrl(videoId) {
-      const params = new URLSearchParams({
-        autoplay: '1',
-        playsinline: '1',
-        rel: '0',
-        modestbranding: '1',
-        enablejsapi: '1',
-        origin: window.location.origin
+    // ===== ENGINE YOUTUBE (IFrame API) + TRIK BACKGROUND (EKSPERIMEN) =====
+    let ytPlayer = null;
+    let ytReady = false;
+    let pendingVideoId = null;
+    let userWantsPlay = false;   // niat pengguna: ingin lagu terus jalan
+    let resumeFailed = false;
+    let resumeTimers = [];
+    let errorSkipStreak = 0;
+
+    const keepAliveEl = document.getElementById('keepalive-audio');
+
+    // --- Trik 1: audio senyap yang di-loop agar browser menganggap halaman ini pemutar musik ---
+    function makeSilentWavUrl(seconds = 2, rate = 8000) {
+      const n = seconds * rate;
+      const buf = new ArrayBuffer(44 + n);
+      const v = new DataView(buf);
+      const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, rate, true); v.setUint32(28, rate, true);
+      v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+      w(36, 'data'); v.setUint32(40, n, true);
+      new Uint8Array(buf, 44).fill(128); // 128 = hening untuk PCM 8-bit
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    }
+    keepAliveEl.src = makeSilentWavUrl();
+    keepAliveEl.loop = true;
+
+    function startKeepAlive() {
+      const p = keepAliveEl.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+    function stopKeepAlive() {
+      keepAliveEl.pause();
+    }
+    keepAliveEl.addEventListener('pause', () => {
+      // kalau sistem menjeda audio senyap saat kita masih ingin musik jalan, coba nyalakan lagi
+      if (userWantsPlay) setTimeout(() => { if (userWantsPlay) startKeepAlive(); }, 300);
+    });
+
+    // --- Pemuat YouTube IFrame API ---
+    function initYouTubePlayer() {
+      if (ytPlayer || !(window.YT && YT.Player)) return;
+      const playerVars = { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 0 };
+      if (window.location.protocol.startsWith('http')) playerVars.origin = window.location.origin;
+      ytPlayer = new YT.Player('yt-stream-frame', {
+        width: '2',
+        height: '2',
+        host: 'https://www.youtube-nocookie.com',
+        playerVars,
+        events: { onReady: onYtReady, onStateChange: onYtStateChange, onError: onYtError }
       });
-      return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+    }
+    window.onYouTubeIframeAPIReady = initYouTubePlayer;
+    (function loadYouTubeApi() {
+      if (window.YT && YT.Player) { initYouTubePlayer(); return; }
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      s.async = true;
+      document.head.appendChild(s);
+    })();
+
+    function onYtReady() {
+      ytReady = true;
+      if (pendingVideoId) {
+        ytPlayer.loadVideoById(pendingVideoId);
+        pendingVideoId = null;
+      }
     }
 
-    function sendStreamCommand(func, args = []) {
-      const frame = document.getElementById('yt-stream-frame');
-      if (!frame || !frame.contentWindow) return;
-      try {
-        frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
-      } catch (_) {}
+    function playVideoId(id) {
+      if (ytReady) ytPlayer.loadVideoById(id);
+      else pendingVideoId = id;
     }
 
-    async function requestWakeLock() {
-      if (!('wakeLock' in navigator)) return;
+    // --- Trik 2: auto-resume kalau pemutar dijeda sistem padahal pengguna tidak menjeda ---
+    function clearResumeTimers() {
+      resumeTimers.forEach(clearTimeout);
+      resumeTimers = [];
+    }
+
+    function scheduleResume() {
+      if (resumeTimers.length || resumeFailed) return;
+      [0, 400, 1200, 3000, 6000].forEach((ms) => {
+        resumeTimers.push(setTimeout(() => {
+          if (!userWantsPlay || !ytReady) return;
+          const st = ytPlayer.getPlayerState();
+          if (st === 1 || st === 3) { clearResumeTimers(); return; }
+          try { ytPlayer.playVideo(); } catch (_) {}
+        }, ms));
+      });
+      resumeTimers.push(setTimeout(() => {
+        clearResumeTimers();
+        if (userWantsPlay && ytReady && ytPlayer.getPlayerState() !== 1) {
+          resumeFailed = true;
+          isPlaying = false;
+          updatePlayIcon(false);
+          setSessionState('paused');
+          showToast('Diputus oleh sistem. Ketuk Putar untuk lanjut.');
+        }
+      }, 7000));
+    }
+
+    function onYtStateChange(e) {
+      const s = e.data; // 0 selesai, 1 main, 2 jeda, 3 buffering, 5 cued
+      if (s === 1) {
+        clearResumeTimers();
+        resumeFailed = false;
+        errorSkipStreak = 0;
+        isPlaying = true;
+        updatePlayIcon(true);
+        setSessionState('playing');
+        startKeepAlive();
+        updatePositionState();
+      } else if (s === 2) {
+        if (userWantsPlay) {
+          scheduleResume();
+        } else {
+          isPlaying = false;
+          updatePlayIcon(false);
+          setSessionState('paused');
+        }
+      } else if (s === 0) {
+        playNext();
+      }
+    }
+
+    function onYtError() {
+      errorSkipStreak++;
+      if (errorSkipStreak <= 3) {
+        showToast('Video tidak bisa diputar, lanjut ke berikutnya');
+        playNext();
+      } else {
+        errorSkipStreak = 0;
+        userWantsPlay = false;
+        isPlaying = false;
+        updatePlayIcon(false);
+        setSessionState('paused');
+        showToast('Gagal memutar. Coba lagu lain.');
+      }
+    }
+
+    // Penjaga: cek berkala kalau pemutar berhenti sendiri
+    setInterval(() => {
+      if (!userWantsPlay || !ytReady || !currentTrack) return;
+      const st = ytPlayer.getPlayerState();
+      if ((st === 2 || st === -1 || st === 5) && !resumeTimers.length && !resumeFailed) scheduleResume();
+      updatePositionState();
+    }, 3000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (userWantsPlay) startKeepAlive();
+        return;
+      }
+      resumeFailed = false;
+      if (userWantsPlay && ytReady && ytPlayer.getPlayerState() !== 1) {
+        try { ytPlayer.playVideo(); } catch (_) {}
+      }
+      updatePositionState();
+    });
+
+    // ===== MEDIA SESSION =====
+    function setSessionState(state) {
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = state;
+    }
+
+    function updatePositionState() {
+      if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState || !ytReady) return;
       try {
-        if (!wakeLockSentinel) {
-          wakeLockSentinel = await navigator.wakeLock.request('screen');
-          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+        const d = ytPlayer.getDuration();
+        const p = ytPlayer.getCurrentTime();
+        if (d > 0 && isFinite(d)) {
+          navigator.mediaSession.setPositionState({ duration: d, playbackRate: 1, position: Math.min(p, d) });
         }
       } catch (_) {}
     }
 
-    function releaseWakeLock() {
-      if (wakeLockSentinel) {
-        wakeLockSentinel.release().catch(() => {});
-        wakeLockSentinel = null;
+    function updateMediaSession() {
+      if (!('mediaSession' in navigator)) return;
+      if (!currentTrack) {
+        navigator.mediaSession.metadata = null;
+        return;
       }
+      const cover = currentTrack.thumbnail || `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: currentTrack.title,
+          artist: currentTrack.channel,
+          album: 'Airrfyx',
+          artwork: [{ src: cover, sizes: '480x360' }]
+        });
+      } catch (_) {}
     }
 
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && isPlaying) {
-        requestWakeLock();
-        setTimeout(() => sendStreamCommand('playVideo'), 200);
-      }
-    });
+    function userPlay() {
+      userWantsPlay = true;
+      resumeFailed = false;
+      startKeepAlive();
+      if (ytReady) { try { ytPlayer.playVideo(); } catch (_) {} }
+      isPlaying = true;
+      updatePlayIcon(true);
+      setSessionState('playing');
+    }
 
+    function userPause() {
+      userWantsPlay = false;
+      clearResumeTimers();
+      if (ytReady) { try { ytPlayer.pauseVideo(); } catch (_) {} }
+      stopKeepAlive();
+      isPlaying = false;
+      updatePlayIcon(false);
+      setSessionState('paused');
+    }
+
+    (function bindMediaSessionActions() {
+      if (!('mediaSession' in navigator)) return;
+      const set = (action, handler) => {
+        try { navigator.mediaSession.setActionHandler(action, handler); } catch (_) {}
+      };
+      set('play', () => userPlay());
+      set('pause', () => userPause());
+      set('previoustrack', () => playPrev());
+      set('nexttrack', () => playNext());
+      set('seekbackward', (d) => { if (ytReady) ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() - ((d && d.seekOffset) || 10)), true); });
+      set('seekforward', (d) => { if (ytReady) ytPlayer.seekTo(ytPlayer.getCurrentTime() + ((d && d.seekOffset) || 10), true); });
+      set('seekto', (d) => {
+        if (ytReady && d && typeof d.seekTime === 'number') {
+          ytPlayer.seekTo(d.seekTime, true);
+          updatePositionState();
+        }
+      });
+    })();
+
+    // ===== KONTROL PEMUTAR =====
     function updatePlayIcon(playing) {
       document.getElementById('icon-pause').classList.toggle('hidden', !playing);
       document.getElementById('icon-play').classList.toggle('hidden', playing);
@@ -533,7 +717,6 @@
         channel: decodeEntities(track.channel || 'YouTube NoCookie')
       };
 
-      requestWakeLock();
       document.getElementById('now-playing-card').classList.remove('hidden');
 
       const thumbUrl = track.thumbnail || `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
@@ -541,32 +724,35 @@
       document.getElementById('now-channel').innerText = currentTrack.channel;
       document.getElementById('audio-cover').src = thumbUrl;
       document.getElementById('ambient-bg').style.backgroundImage = `url('${thumbUrl}')`;
-      document.getElementById('yt-stream-frame').src = buildNoCookieStreamUrl(currentTrack.id);
+
+      userWantsPlay = true;
+      resumeFailed = false;
+      clearResumeTimers();
+      startKeepAlive();
+      playVideoId(currentTrack.id);
 
       isPlaying = true;
       updatePlayIcon(true);
+      updateMediaSession();
       addToHistory(currentTrack);
     }
 
     function closeNowPlaying() {
+      userWantsPlay = false;
+      clearResumeTimers();
+      if (ytReady) { try { ytPlayer.stopVideo(); } catch (_) {} }
+      pendingVideoId = null;
+      stopKeepAlive();
       isPlaying = false;
-      releaseWakeLock();
+      currentTrack = null;
+      updateMediaSession();
+      setSessionState('none');
       document.getElementById('now-playing-card').classList.add('hidden');
-      document.getElementById('yt-stream-frame').src = 'about:blank';
     }
 
     function togglePlay() {
-      if (isPlaying) {
-        sendStreamCommand('pauseVideo');
-        isPlaying = false;
-        releaseWakeLock();
-        updatePlayIcon(false);
-      } else {
-        requestWakeLock();
-        sendStreamCommand('playVideo');
-        isPlaying = true;
-        updatePlayIcon(true);
-      }
+      if (isPlaying) userPause();
+      else userPlay();
     }
 
     function playNext() {
