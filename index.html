@@ -12,44 +12,105 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* =====================================================================
+       Airrfyx — tampilan Liquid Glass ala iOS 27
+       - kaca lebih terang di mode gelap, border lebih tegas
+       - tepi kaca digelapkan + sorot spekular lebih terang
+       - difusi latar lebih kuat (blur + saturasi)
+       - scroll-edge seragam di atas, tab bar melayang dengan lensa
+       ===================================================================== */
     :root {
       --bg-base: #07090e;
       --text-main: #ffffff;
       --accent-blue: #0a84ff;
-      --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.09) 100%);
-      --glass-border: rgba(255, 255, 255, 0.22);
-      --glass-shadow: 0 14px 28px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0.5px rgba(255, 255, 255, 0.45);
-      --dock-bg: linear-gradient(180deg, rgba(36, 39, 48, 0.84) 0%, rgba(20, 22, 28, 0.78) 100%);
-      --dock-border: rgba(255, 255, 255, 0.24);
-      --dock-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0.5px rgba(255, 255, 255, 0.42);
-      --lens-bg: radial-gradient(125% 110% at 50% 0%, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.13) 58%, rgba(255, 255, 255, 0.24) 100%);
+
+      --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.09) 52%, rgba(255, 255, 255, 0.16) 100%);
+      --glass-border: rgba(255, 255, 255, 0.30);
+      --glass-edge: rgba(0, 0, 0, 0.42);
+      --glass-shadow:
+        0 0 0 0.5px var(--glass-edge),
+        0 18px 36px -14px rgba(0, 0, 0, 0.6),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.62),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+      --glass-blur: blur(26px) saturate(185%);
+      --specular: rgba(255, 255, 255, 0.30);
+
+      --dock-bg: linear-gradient(180deg, rgba(160, 168, 190, 0.34) 0%, rgba(96, 104, 128, 0.28) 100%);
+      --dock-border: rgba(255, 255, 255, 0.34);
+      --dock-shadow:
+        0 0 0 0.5px rgba(0, 0, 0, 0.45),
+        0 18px 34px -10px rgba(0, 0, 0, 0.65),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.16);
+
+      --lens-bg: radial-gradient(125% 110% at 50% 0%, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.15) 58%, rgba(255, 255, 255, 0.26) 100%);
       --lens-shadow:
-        0 8px 20px rgba(0, 0, 0, 0.38),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.88),
-        inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.25),
-        inset 1.5px 0 2px rgba(120, 200, 255, 0.3),
-        inset -1.5px 0 2px rgba(255, 170, 220, 0.24);
+        0 0 0 0.5px rgba(0, 0, 0, 0.38),
+        0 8px 20px rgba(0, 0, 0, 0.36),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.30),
+        inset 1.5px 0 2px rgba(120, 200, 255, 0.32),
+        inset -1.5px 0 2px rgba(255, 170, 220, 0.26);
+      --lens-shadow-pressed:
+        0 0 0 0.5px rgba(0, 0, 0, 0.40),
+        0 14px 28px rgba(0, 0, 0, 0.45),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
+        inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.34),
+        inset 1.5px 0 2px rgba(120, 200, 255, 0.38),
+        inset -1.5px 0 2px rgba(255, 170, 220, 0.32);
+
+      --edge-fade: rgba(7, 9, 14, 0.72);
+      --mesh-1: rgba(10, 132, 255, 0.24);
+      --mesh-2: rgba(191, 90, 242, 0.18);
+      --mesh-3: rgba(255, 94, 145, 0.12);
+
       --ios-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
       --ios-ease: cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     body.light-glass {
       --bg-base: #f2f2f7;
-      --text-main: #111216;
+      --text-main: #0b0c10;
       --accent-blue: #007aff;
-      --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.64) 100%);
+
+      --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.50) 55%, rgba(255, 255, 255, 0.68) 100%);
       --glass-border: rgba(255, 255, 255, 0.92);
-      --glass-shadow: 0 12px 24px -10px rgba(17, 18, 22, 0.1), inset 0 1px 0.5px rgba(255, 255, 255, 1);
-      --dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(242, 243, 248, 0.8) 100%);
+      --glass-edge: rgba(20, 24, 40, 0.16);
+      --glass-shadow:
+        0 0 0 0.5px var(--glass-edge),
+        0 14px 30px -16px rgba(20, 24, 40, 0.28),
+        inset 0 1.5px 0 #ffffff,
+        inset 0 -1px 0 rgba(255, 255, 255, 0.6);
+      --specular: rgba(255, 255, 255, 0.75);
+
+      --dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(244, 246, 252, 0.66) 100%);
       --dock-border: rgba(255, 255, 255, 0.95);
-      --dock-shadow: 0 14px 28px -10px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(255, 255, 255, 1);
-      --lens-bg: radial-gradient(125% 110% at 50% 0%, rgba(255, 255, 255, 0.98) 0%, rgba(235, 238, 246, 0.7) 60%, rgba(255, 255, 255, 0.92) 100%);
+      --dock-shadow:
+        0 0 0 0.5px rgba(20, 24, 40, 0.18),
+        0 16px 30px -12px rgba(20, 24, 40, 0.28),
+        inset 0 1.5px 0 #ffffff,
+        inset 0 -1px 0 rgba(255, 255, 255, 0.6);
+
+      --lens-bg: radial-gradient(125% 110% at 50% 0%, rgba(255, 255, 255, 1) 0%, rgba(228, 232, 244, 0.72) 62%, rgba(255, 255, 255, 0.95) 100%);
       --lens-shadow:
-        0 8px 18px rgba(0, 0, 0, 0.11),
-        inset 0 1.5px 1px rgba(255, 255, 255, 1),
-        inset 0 -1.5px 1.5px rgba(0, 0, 0, 0.05),
+        0 0 0 0.5px rgba(20, 24, 40, 0.18),
+        0 8px 18px rgba(20, 24, 40, 0.14),
+        inset 0 1.5px 1px #ffffff,
+        inset 0 -1.5px 1.5px rgba(20, 24, 40, 0.06),
         inset 1.5px 0 2px rgba(0, 122, 255, 0.16),
         inset -1.5px 0 2px rgba(255, 90, 160, 0.12);
+      --lens-shadow-pressed:
+        0 0 0 0.5px rgba(20, 24, 40, 0.2),
+        0 14px 26px rgba(20, 24, 40, 0.2),
+        inset 0 1.5px 1.5px #ffffff,
+        inset 0 -1.5px 1.5px rgba(20, 24, 40, 0.08),
+        inset 1.5px 0 2px rgba(0, 122, 255, 0.2),
+        inset -1.5px 0 2px rgba(255, 90, 160, 0.16);
+
+      --edge-fade: rgba(242, 242, 247, 0.78);
+      --mesh-1: rgba(0, 122, 255, 0.15);
+      --mesh-2: rgba(175, 82, 222, 0.10);
+      --mesh-3: rgba(255, 45, 85, 0.07);
     }
 
     * { -webkit-tap-highlight-color: transparent; }
@@ -57,33 +118,79 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', sans-serif;
       background-color: var(--bg-base);
+      background-image:
+        radial-gradient(60% 40% at 12% 0%, var(--mesh-1), transparent 70%),
+        radial-gradient(50% 35% at 100% 20%, var(--mesh-2), transparent 70%),
+        radial-gradient(60% 40% at 50% 100%, var(--mesh-3), transparent 70%);
+      background-attachment: fixed;
       color: var(--text-main);
       transition: background-color 0.3s var(--ios-ease), color 0.3s var(--ios-ease);
       letter-spacing: -0.015em;
+      -webkit-font-smoothing: antialiased;
     }
 
+    /* ---------- Material kaca ---------- */
     .liquid-card {
       background: var(--glass-bg);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
       contain: layout style;
-      transition: transform 0.25s var(--ios-spring), background 0.25s ease;
+      transition: transform 0.25s var(--ios-spring), background 0.25s ease, box-shadow 0.25s ease;
+    }
+    /* sorot spekular di bagian atas */
+    .liquid-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: -1;
+      background: linear-gradient(180deg, var(--specular) 0%, rgba(255, 255, 255, 0) 36%);
+      opacity: 0.55;
+    }
+    .liquid-card:active { transform: scale(0.985); }
+    #search-input:focus {
+      box-shadow:
+        0 0 0 0.5px var(--glass-edge),
+        0 0 0 3.5px rgba(10, 132, 255, 0.38),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
     }
 
     .liquid-pill {
-      background: rgba(255, 255, 255, 0.09);
-      backdrop-filter: blur(14px) saturate(150%);
-      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px) saturate(175%);
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
       border: 1px solid var(--glass-border);
+      box-shadow:
+        0 0 0 0.5px var(--glass-edge),
+        0 6px 14px -8px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
       transition: transform 0.18s var(--ios-ease), background 0.18s var(--ios-ease);
     }
     body.light-glass .liquid-pill {
-      background: rgba(255, 255, 255, 0.76);
+      background: rgba(255, 255, 255, 0.74);
+      box-shadow:
+        0 0 0 0.5px var(--glass-edge),
+        0 6px 14px -8px rgba(20, 24, 40, 0.3),
+        inset 0 1px 0 #ffffff;
     }
-    .liquid-pill:active { transform: scale(0.94); }
+    .liquid-pill:active { transform: scale(0.92); }
 
+    /* tombol utama (Putar/Jeda) — peran "prominent" ala iOS 27 */
+    .liquid-prominent {
+      background: linear-gradient(180deg, #46a0ff 0%, var(--accent-blue) 100%) !important;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow:
+        0 0 0 0.5px rgba(0, 40, 110, 0.5),
+        0 10px 22px -8px rgba(10, 132, 255, 0.65),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    /* ---------- Latar ---------- */
     #ambient-bg {
       background-size: cover;
       background-position: center;
@@ -108,6 +215,56 @@
       pointer-events: none;
     }
 
+    /* ---------- Header + scroll-edge seragam ---------- */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 0 10px;
+    }
+    header::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      bottom: -22px;
+      left: 50%;
+      width: 100vw;
+      transform: translateX(-50%);
+      pointer-events: none;
+      background: linear-gradient(180deg, var(--edge-fade) 0%, transparent 100%);
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 100%);
+      mask-image: linear-gradient(180deg, #000 52%, transparent 100%);
+    }
+    header > span {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    /* ---------- Now Playing ---------- */
+    .cover-art {
+      border-radius: 28px;
+      box-shadow:
+        0 0 0 0.5px rgba(0, 0, 0, 0.25),
+        0 28px 48px -18px rgba(0, 0, 0, 0.6);
+      transform: scale(1);
+      transition: transform 0.55s var(--ios-spring), box-shadow 0.55s var(--ios-ease);
+    }
+    .paused .cover-art {
+      transform: scale(0.84);
+      box-shadow:
+        0 0 0 0.5px rgba(0, 0, 0, 0.2),
+        0 12px 24px -12px rgba(0, 0, 0, 0.45);
+    }
+    #now-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
     .spin-slow {
       animation: spin 20s linear infinite;
       will-change: transform;
@@ -125,11 +282,26 @@
     .paused .wave-bar { animation-play-state: paused; height: 4px !important; }
     @keyframes wave { 0% { height: 5px; } 100% { height: 22px; } }
 
-    /* === OPTIMIZED LIQUID GLASS DOCK === */
+    /* ---------- Daftar lagu ---------- */
+    #fyp-list img,
+    #search-results img,
+    #history-list img {
+      border-radius: 12px !important;
+      border-color: rgba(255, 255, 255, 0.28) !important;
+    }
+    #fyp-list h3 { font-size: 14.5px; font-weight: 600; line-height: 1.25; }
+    #fyp-list p { font-size: 12.5px; }
+    #search-results .min-w-0 > p:first-child,
+    #history-list .min-w-0 > p:first-child { font-size: 14.5px; font-weight: 600; }
+    #search-results .min-w-0 > p:last-child,
+    #history-list .min-w-0 > p:last-child { font-size: 12.5px; }
+    #load-more-btn { border-radius: 9999px; }
+
+    /* ---------- Tab bar melayang ---------- */
     .liquid-dock-shell {
       background: var(--dock-bg);
-      backdrop-filter: blur(22px) saturate(170%);
-      -webkit-backdrop-filter: blur(22px) saturate(170%);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
       border: 1px solid var(--dock-border);
       box-shadow: var(--dock-shadow);
       touch-action: none;
@@ -140,8 +312,8 @@
 
     .liquid-search-orb {
       background: var(--dock-bg);
-      backdrop-filter: blur(22px) saturate(170%);
-      -webkit-backdrop-filter: blur(22px) saturate(170%);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
       border: 1px solid var(--dock-border);
       box-shadow: var(--dock-shadow);
       transform: translate3d(0, 0, 0);
@@ -181,8 +353,8 @@
       inset: 1px 8px auto 8px;
       height: 46%;
       border-radius: 9999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 100%);
-      opacity: 0.75;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 100%);
+      opacity: 0.8;
       pointer-events: none;
     }
 
@@ -192,20 +364,15 @@
       inset: auto 12px 1.5px 12px;
       height: 24%;
       border-radius: 9999px;
-      background: linear-gradient(0deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(0deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 100%);
       pointer-events: none;
     }
 
     #liquid-glass-lens.is-pressed {
-      backdrop-filter: blur(6px) saturate(150%);
-      -webkit-backdrop-filter: blur(6px) saturate(150%);
+      backdrop-filter: blur(6px) saturate(160%);
+      -webkit-backdrop-filter: blur(6px) saturate(160%);
       transform: translate3d(var(--lens-x, 4px), 0, 0) scale(1.15, 1.18);
-      box-shadow:
-        0 12px 26px rgba(0, 0, 0, 0.42),
-        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.92),
-        inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.3),
-        inset 1.5px 0 2px rgba(120, 200, 255, 0.35),
-        inset -1.5px 0 2px rgba(255, 170, 220, 0.3);
+      box-shadow: var(--lens-shadow-pressed);
     }
 
     #liquid-glass-lens.is-sliding {
@@ -215,6 +382,7 @@
     .dock-item {
       position: relative;
       z-index: 2;
+      width: clamp(78px, 25vw, 100px) !important;
       color: var(--text-main);
       opacity: 0.72;
       will-change: transform, color;
@@ -237,16 +405,42 @@
       from { opacity: 0; transform: translate3d(0, 6px, 0); }
       to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
+
+    /* ---------- Aksesibilitas (setara slider "Tinted" iOS 27) ---------- */
+    @media (prefers-reduced-transparency: reduce) {
+      :root {
+        --glass-bg: linear-gradient(160deg, rgba(58, 62, 76, 0.97), rgba(40, 43, 54, 0.97));
+        --dock-bg: linear-gradient(180deg, rgba(62, 66, 82, 0.98), rgba(44, 47, 60, 0.98));
+      }
+      body.light-glass {
+        --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.98), rgba(246, 247, 251, 0.98));
+        --dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(244, 246, 252, 0.98));
+      }
+      .liquid-card, .liquid-pill, .liquid-dock-shell, .liquid-search-orb, header::before {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .spin-slow, .wave-bar { animation: none; }
+      .cover-art, #liquid-glass-lens, .tab-view.view-active { transition: none; animation: none; }
+    }
   </style>
 </head>
 <body class="light-glass min-h-screen pb-32 relative overflow-x-hidden selection:bg-blue-500/20">
 
   <div id="ambient-bg" class="fixed inset-0 z-0 pointer-events-none opacity-85"></div>
 
-  <div class="stream-engine"><div id="yt-stream-frame"></div></div>
-  <audio id="keepalive-audio" playsinline></audio>
+  <iframe
+    id="yt-stream-frame"
+    class="stream-engine"
+    src="about:blank"
+    title="Airrfyx Audio Engine"
+    allow="autoplay; encrypted-media"
+    referrerpolicy="strict-origin-when-cross-origin">
+  </iframe>
 
-  <div class="relative z-10 max-w-lg mx-auto px-4 pt-5 space-y-5">
+  <div class="relative z-10 max-w-lg mx-auto px-4 pt-0 space-y-4">
 
     <header class="flex items-center justify-between">
       <span class="font-semibold text-lg tracking-tight">Airrfyx</span>
@@ -271,10 +465,9 @@
         </button>
       </div>
 
-      <div id="audio-stage" class="rounded-[24px] py-6 px-4 bg-black/10 border border-white/20 flex flex-col items-center justify-center text-center">
-        <div class="relative mb-3">
-          <img id="audio-cover" src="" alt="" class="spin-slow w-24 h-24 rounded-full object-cover border border-white/40 shadow-xl" />
-          <div class="absolute inset-0 m-auto w-5 h-5 rounded-full bg-black/75 border border-white/30"></div>
+      <div id="audio-stage" class="py-2 flex flex-col items-center justify-center text-center">
+        <div class="relative mb-4">
+          <img id="audio-cover" src="" alt="" class="cover-art w-44 h-44 object-cover" />
         </div>
         <div class="flex items-end justify-center gap-1 h-6">
           <span class="wave-bar w-0.5 bg-[#007aff] rounded-full"></span>
@@ -293,20 +486,20 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="playPrev()" aria-label="Sebelumnya" class="liquid-pill w-9 h-9 rounded-full flex items-center justify-center">
+          <button onclick="playPrev()" aria-label="Sebelumnya" class="liquid-pill w-10 h-10 rounded-full flex items-center justify-center">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
               <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
             </svg>
           </button>
-          <button onclick="togglePlay()" aria-label="Putar atau Jeda" class="liquid-pill w-11 h-11 rounded-full flex items-center justify-center">
-            <svg id="icon-pause" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <button onclick="togglePlay()" aria-label="Putar atau Jeda" class="liquid-pill liquid-prominent w-[52px] h-[52px] rounded-full flex items-center justify-center">
+            <svg id="icon-pause" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
               <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
             </svg>
-            <svg id="icon-play" class="w-4 h-4 hidden ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+            <svg id="icon-play" class="w-5 h-5 hidden ml-0.5" viewBox="0 0 24 24" fill="currentColor">
               <path d="M8 5v14l11-7z"/>
             </svg>
           </button>
-          <button onclick="playNext()" aria-label="Berikutnya" class="liquid-pill w-9 h-9 rounded-full flex items-center justify-center">
+          <button onclick="playNext()" aria-label="Berikutnya" class="liquid-pill w-10 h-10 rounded-full flex items-center justify-center">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
               <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
             </svg>
@@ -320,7 +513,7 @@
       <!-- BERANDA FYP -->
       <section id="view-home" class="tab-view view-active space-y-3">
         <div class="flex items-center justify-between px-1">
-          <h2 class="font-semibold text-base">FYP</h2>
+          <h2 class="text-[28px] font-bold tracking-tight">FYP</h2>
           <button type="button" onclick="loadFYP(true)" class="liquid-pill px-3 py-1 rounded-full text-[11px] font-medium">
             Segarkan
           </button>
@@ -333,8 +526,8 @@
       <section id="view-search" class="tab-view view-hidden space-y-3.5">
         <form onsubmit="handleSearch(event)" class="flex gap-2">
           <input id="search-input" type="text" placeholder="Cari lagu, channel, atau tempel link..."
-            class="liquid-card w-full px-4 py-3 rounded-2xl text-sm focus:outline-none placeholder:opacity-45" />
-          <button type="submit" id="search-submit-btn" class="liquid-card px-4 py-3 rounded-2xl text-xs font-semibold shrink-0">
+            class="liquid-card w-full px-5 py-3 rounded-full text-sm focus:outline-none placeholder:opacity-45" />
+          <button type="submit" id="search-submit-btn" class="liquid-card px-5 py-3 rounded-full text-xs font-semibold shrink-0">
             Cari
           </button>
         </form>
@@ -360,7 +553,7 @@
 
       <!-- RIWAYAT -->
       <section id="view-account" class="tab-view view-hidden space-y-3">
-        <h2 class="font-semibold text-base px-1">Riwayat Putar</h2>
+        <h2 class="text-[28px] font-bold tracking-tight px-1">Riwayat Putar</h2>
         <div id="history-list" class="space-y-2">
           <p class="text-xs opacity-50 px-1">Belum ada lagu yang diputar.</p>
         </div>
@@ -369,7 +562,7 @@
   </div>
 
   <!-- FLOATING LIQUID GLASS SLIDE DOCK -->
-  <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 select-none">
+  <div class="fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 select-none" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);">
     <nav id="liquid-dock" class="liquid-dock-shell relative rounded-full p-1 flex items-center">
       <div id="liquid-glass-lens"></div>
 
@@ -430,6 +623,7 @@
     let lastQueryState = { mode: 'search', q: '', channelId: '', channelName: '' };
     let activeTab = 'home';
     let deferredInstallPrompt = null;
+    let wakeLockSentinel = null;
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -468,241 +662,50 @@
         .replace(/'/g, '&#39;');
     }
 
-    // ===== ENGINE YOUTUBE (IFrame API) + TRIK BACKGROUND (EKSPERIMEN) =====
-    let ytPlayer = null;
-    let ytReady = false;
-    let pendingVideoId = null;
-    let userWantsPlay = false;   // niat pengguna: ingin lagu terus jalan
-    let resumeFailed = false;
-    let resumeTimers = [];
-    let errorSkipStreak = 0;
-
-    const keepAliveEl = document.getElementById('keepalive-audio');
-
-    // --- Trik 1: audio senyap yang di-loop agar browser menganggap halaman ini pemutar musik ---
-    function makeSilentWavUrl(seconds = 2, rate = 8000) {
-      const n = seconds * rate;
-      const buf = new ArrayBuffer(44 + n);
-      const v = new DataView(buf);
-      const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-      w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
-      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-      v.setUint32(24, rate, true); v.setUint32(28, rate, true);
-      v.setUint16(32, 1, true); v.setUint16(34, 8, true);
-      w(36, 'data'); v.setUint32(40, n, true);
-      new Uint8Array(buf, 44).fill(128); // 128 = hening untuk PCM 8-bit
-      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
-    }
-    keepAliveEl.src = makeSilentWavUrl();
-    keepAliveEl.loop = true;
-
-    function startKeepAlive() {
-      const p = keepAliveEl.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
-    }
-    function stopKeepAlive() {
-      keepAliveEl.pause();
-    }
-    keepAliveEl.addEventListener('pause', () => {
-      // kalau sistem menjeda audio senyap saat kita masih ingin musik jalan, coba nyalakan lagi
-      if (userWantsPlay) setTimeout(() => { if (userWantsPlay) startKeepAlive(); }, 300);
-    });
-
-    // --- Pemuat YouTube IFrame API ---
-    function initYouTubePlayer() {
-      if (ytPlayer || !(window.YT && YT.Player)) return;
-      const playerVars = { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 0 };
-      if (window.location.protocol.startsWith('http')) playerVars.origin = window.location.origin;
-      ytPlayer = new YT.Player('yt-stream-frame', {
-        width: '2',
-        height: '2',
-        host: 'https://www.youtube-nocookie.com',
-        playerVars,
-        events: { onReady: onYtReady, onStateChange: onYtStateChange, onError: onYtError }
+    function buildNoCookieStreamUrl(videoId) {
+      const params = new URLSearchParams({
+        autoplay: '1',
+        playsinline: '1',
+        rel: '0',
+        modestbranding: '1',
+        enablejsapi: '1',
+        origin: window.location.origin
       });
-    }
-    window.onYouTubeIframeAPIReady = initYouTubePlayer;
-    (function loadYouTubeApi() {
-      if (window.YT && YT.Player) { initYouTubePlayer(); return; }
-      const s = document.createElement('script');
-      s.src = 'https://www.youtube.com/iframe_api';
-      s.async = true;
-      document.head.appendChild(s);
-    })();
-
-    function onYtReady() {
-      ytReady = true;
-      if (pendingVideoId) {
-        ytPlayer.loadVideoById(pendingVideoId);
-        pendingVideoId = null;
-      }
+      return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
     }
 
-    function playVideoId(id) {
-      if (ytReady) ytPlayer.loadVideoById(id);
-      else pendingVideoId = id;
+    function sendStreamCommand(func, args = []) {
+      const frame = document.getElementById('yt-stream-frame');
+      if (!frame || !frame.contentWindow) return;
+      try {
+        frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+      } catch (_) {}
     }
 
-    // --- Trik 2: auto-resume kalau pemutar dijeda sistem padahal pengguna tidak menjeda ---
-    function clearResumeTimers() {
-      resumeTimers.forEach(clearTimeout);
-      resumeTimers = [];
-    }
-
-    function scheduleResume() {
-      if (resumeTimers.length || resumeFailed) return;
-      [0, 400, 1200, 3000, 6000].forEach((ms) => {
-        resumeTimers.push(setTimeout(() => {
-          if (!userWantsPlay || !ytReady) return;
-          const st = ytPlayer.getPlayerState();
-          if (st === 1 || st === 3) { clearResumeTimers(); return; }
-          try { ytPlayer.playVideo(); } catch (_) {}
-        }, ms));
-      });
-      resumeTimers.push(setTimeout(() => {
-        clearResumeTimers();
-        if (userWantsPlay && ytReady && ytPlayer.getPlayerState() !== 1) {
-          resumeFailed = true;
-          isPlaying = false;
-          updatePlayIcon(false);
-          setSessionState('paused');
-          showToast('Diputus oleh sistem. Ketuk Putar untuk lanjut.');
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (!wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
         }
-      }, 7000));
+      } catch (_) {}
     }
 
-    function onYtStateChange(e) {
-      const s = e.data; // 0 selesai, 1 main, 2 jeda, 3 buffering, 5 cued
-      if (s === 1) {
-        clearResumeTimers();
-        resumeFailed = false;
-        errorSkipStreak = 0;
-        isPlaying = true;
-        updatePlayIcon(true);
-        setSessionState('playing');
-        startKeepAlive();
-        updatePositionState();
-      } else if (s === 2) {
-        if (userWantsPlay) {
-          scheduleResume();
-        } else {
-          isPlaying = false;
-          updatePlayIcon(false);
-          setSessionState('paused');
-        }
-      } else if (s === 0) {
-        playNext();
+    function releaseWakeLock() {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
       }
     }
-
-    function onYtError() {
-      errorSkipStreak++;
-      if (errorSkipStreak <= 3) {
-        showToast('Video tidak bisa diputar, lanjut ke berikutnya');
-        playNext();
-      } else {
-        errorSkipStreak = 0;
-        userWantsPlay = false;
-        isPlaying = false;
-        updatePlayIcon(false);
-        setSessionState('paused');
-        showToast('Gagal memutar. Coba lagu lain.');
-      }
-    }
-
-    // Penjaga: cek berkala kalau pemutar berhenti sendiri
-    setInterval(() => {
-      if (!userWantsPlay || !ytReady || !currentTrack) return;
-      const st = ytPlayer.getPlayerState();
-      if ((st === 2 || st === -1 || st === 5) && !resumeTimers.length && !resumeFailed) scheduleResume();
-      updatePositionState();
-    }, 3000);
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        if (userWantsPlay) startKeepAlive();
-        return;
+      if (!document.hidden && isPlaying) {
+        requestWakeLock();
+        setTimeout(() => sendStreamCommand('playVideo'), 200);
       }
-      resumeFailed = false;
-      if (userWantsPlay && ytReady && ytPlayer.getPlayerState() !== 1) {
-        try { ytPlayer.playVideo(); } catch (_) {}
-      }
-      updatePositionState();
     });
 
-    // ===== MEDIA SESSION =====
-    function setSessionState(state) {
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = state;
-    }
-
-    function updatePositionState() {
-      if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState || !ytReady) return;
-      try {
-        const d = ytPlayer.getDuration();
-        const p = ytPlayer.getCurrentTime();
-        if (d > 0 && isFinite(d)) {
-          navigator.mediaSession.setPositionState({ duration: d, playbackRate: 1, position: Math.min(p, d) });
-        }
-      } catch (_) {}
-    }
-
-    function updateMediaSession() {
-      if (!('mediaSession' in navigator)) return;
-      if (!currentTrack) {
-        navigator.mediaSession.metadata = null;
-        return;
-      }
-      const cover = currentTrack.thumbnail || `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: currentTrack.title,
-          artist: currentTrack.channel,
-          album: 'Airrfyx',
-          artwork: [{ src: cover, sizes: '480x360' }]
-        });
-      } catch (_) {}
-    }
-
-    function userPlay() {
-      userWantsPlay = true;
-      resumeFailed = false;
-      startKeepAlive();
-      if (ytReady) { try { ytPlayer.playVideo(); } catch (_) {} }
-      isPlaying = true;
-      updatePlayIcon(true);
-      setSessionState('playing');
-    }
-
-    function userPause() {
-      userWantsPlay = false;
-      clearResumeTimers();
-      if (ytReady) { try { ytPlayer.pauseVideo(); } catch (_) {} }
-      stopKeepAlive();
-      isPlaying = false;
-      updatePlayIcon(false);
-      setSessionState('paused');
-    }
-
-    (function bindMediaSessionActions() {
-      if (!('mediaSession' in navigator)) return;
-      const set = (action, handler) => {
-        try { navigator.mediaSession.setActionHandler(action, handler); } catch (_) {}
-      };
-      set('play', () => userPlay());
-      set('pause', () => userPause());
-      set('previoustrack', () => playPrev());
-      set('nexttrack', () => playNext());
-      set('seekbackward', (d) => { if (ytReady) ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() - ((d && d.seekOffset) || 10)), true); });
-      set('seekforward', (d) => { if (ytReady) ytPlayer.seekTo(ytPlayer.getCurrentTime() + ((d && d.seekOffset) || 10), true); });
-      set('seekto', (d) => {
-        if (ytReady && d && typeof d.seekTime === 'number') {
-          ytPlayer.seekTo(d.seekTime, true);
-          updatePositionState();
-        }
-      });
-    })();
-
-    // ===== KONTROL PEMUTAR =====
     function updatePlayIcon(playing) {
       document.getElementById('icon-pause').classList.toggle('hidden', !playing);
       document.getElementById('icon-play').classList.toggle('hidden', playing);
@@ -717,6 +720,7 @@
         channel: decodeEntities(track.channel || 'YouTube NoCookie')
       };
 
+      requestWakeLock();
       document.getElementById('now-playing-card').classList.remove('hidden');
 
       const thumbUrl = track.thumbnail || `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
@@ -724,35 +728,32 @@
       document.getElementById('now-channel').innerText = currentTrack.channel;
       document.getElementById('audio-cover').src = thumbUrl;
       document.getElementById('ambient-bg').style.backgroundImage = `url('${thumbUrl}')`;
-
-      userWantsPlay = true;
-      resumeFailed = false;
-      clearResumeTimers();
-      startKeepAlive();
-      playVideoId(currentTrack.id);
+      document.getElementById('yt-stream-frame').src = buildNoCookieStreamUrl(currentTrack.id);
 
       isPlaying = true;
       updatePlayIcon(true);
-      updateMediaSession();
       addToHistory(currentTrack);
     }
 
     function closeNowPlaying() {
-      userWantsPlay = false;
-      clearResumeTimers();
-      if (ytReady) { try { ytPlayer.stopVideo(); } catch (_) {} }
-      pendingVideoId = null;
-      stopKeepAlive();
       isPlaying = false;
-      currentTrack = null;
-      updateMediaSession();
-      setSessionState('none');
+      releaseWakeLock();
       document.getElementById('now-playing-card').classList.add('hidden');
+      document.getElementById('yt-stream-frame').src = 'about:blank';
     }
 
     function togglePlay() {
-      if (isPlaying) userPause();
-      else userPlay();
+      if (isPlaying) {
+        sendStreamCommand('pauseVideo');
+        isPlaying = false;
+        releaseWakeLock();
+        updatePlayIcon(false);
+      } else {
+        requestWakeLock();
+        sendStreamCommand('playVideo');
+        isPlaying = true;
+        updatePlayIcon(true);
+      }
     }
 
     function playNext() {
