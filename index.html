@@ -3,127 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#05070c" />
+  <meta name="theme-color" content="#070a09" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Airrfyx" />
   <link rel="manifest" href="/manifest.json" />
-  <title>Airrfyx</title>
+  <title>Airrfyx — Liquid Glass Music</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* =====================================================================
-       Airrfyx — tampilan Liquid Glass ala iOS 27 + konsep kaca sisi kanan
-       - kilau specular atas/bawah + ketebalan tepi kaca bening
-       - bayangan lembut di bawah kapsul/kartu
-       - tetap ringan saat di-scroll dan di-slide
-       ===================================================================== */
     :root {
-      --bg-base: #07090e;
+      --bg-base: #07090a;
       --text-main: #ffffff;
-      --accent-blue: #0a84ff;
+      --text-sub: rgba(255, 255, 255, 0.62);
+      --accent: #1ed760;
+      --accent-soft: rgba(30, 215, 96, 0.18);
 
-      --glass-bg: linear-gradient(168deg, rgba(255, 255, 255, 0.24) 0%, rgba(190, 206, 232, 0.08) 48%, rgba(255, 255, 255, 0.16) 100%);
-      --glass-border: rgba(255, 255, 255, 0.34);
-      --glass-edge: rgba(0, 0, 0, 0.46);
+      --glass-bg: linear-gradient(168deg, rgba(255, 255, 255, 0.20) 0%, rgba(190, 215, 202, 0.07) 50%, rgba(255, 255, 255, 0.14) 100%);
+      --glass-border: rgba(255, 255, 255, 0.28);
+      --glass-edge: rgba(0, 0, 0, 0.52);
       --glass-shadow:
         0 0 0 0.75px var(--glass-edge),
-        0 20px 38px -12px rgba(0, 0, 0, 0.68),
-        inset 0 1.75px 1px rgba(255, 255, 255, 0.72),
-        inset 0 -1.5px 1.25px rgba(255, 255, 255, 0.24);
+        0 18px 36px -14px rgba(0, 0, 0, 0.72),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+        inset 0 -1.25px 1px rgba(255, 255, 255, 0.20);
       --glass-blur: blur(24px) saturate(180%);
       --specular: rgba(255, 255, 255, 0.42);
-      --specular-bottom: rgba(255, 255, 255, 0.22);
+      --specular-bottom: rgba(255, 255, 255, 0.18);
 
-      --dock-bg: linear-gradient(180deg, rgba(198, 210, 232, 0.28) 0%, rgba(118, 128, 152, 0.22) 52%, rgba(210, 222, 245, 0.26) 100%);
-      --dock-border: rgba(255, 255, 255, 0.38);
+      --dock-bg: linear-gradient(180deg, rgba(32, 38, 36, 0.78) 0%, rgba(16, 19, 18, 0.84) 100%);
+      --dock-border: rgba(255, 255, 255, 0.30);
       --dock-shadow:
-        0 0 0 0.75px rgba(0, 0, 0, 0.48),
-        0 20px 36px -10px rgba(0, 0, 0, 0.72),
-        inset 0 1.75px 1px rgba(255, 255, 255, 0.78),
-        inset 0 -1.5px 1.25px rgba(255, 255, 255, 0.26);
+        0 0 0 0.75px rgba(0, 0, 0, 0.55),
+        0 20px 38px -10px rgba(0, 0, 0, 0.78),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.70),
+        inset 0 -1.25px 1px rgba(255, 255, 255, 0.22);
 
-      --lens-bg: radial-gradient(130% 115% at 50% 0%, rgba(255, 255, 255, 0.48) 0%, rgba(215, 228, 248, 0.16) 56%, rgba(255, 255, 255, 0.32) 100%);
+      --lens-bg: radial-gradient(130% 115% at 50% 0%, rgba(255, 255, 255, 0.42) 0%, rgba(210, 235, 222, 0.14) 58%, rgba(255, 255, 255, 0.28) 100%);
       --lens-shadow:
-        0 0 0 0.75px rgba(0, 0, 0, 0.4),
-        0 10px 22px rgba(0, 0, 0, 0.42),
-        inset 0 1.75px 1.25px rgba(255, 255, 255, 0.98),
-        inset 0 -1.75px 1.5px rgba(255, 255, 255, 0.42),
-        inset 1.5px 0 2px rgba(135, 208, 255, 0.36),
-        inset -1.5px 0 2px rgba(255, 180, 225, 0.28);
-      --lens-shadow-pressed:
-        0 0 0 0.75px rgba(0, 0, 0, 0.44),
-        0 16px 30px rgba(0, 0, 0, 0.5),
-        inset 0 2px 1.5px rgba(255, 255, 255, 1),
-        inset 0 -2px 1.75px rgba(255, 255, 255, 0.48),
-        inset 2px 0 2.5px rgba(135, 208, 255, 0.42),
-        inset -2px 0 2.5px rgba(255, 180, 225, 0.36);
+        0 0 0 0.75px rgba(0, 0, 0, 0.42),
+        0 8px 18px rgba(0, 0, 0, 0.42),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -1.5px 1.25px rgba(255, 255, 255, 0.35);
 
-      --edge-fade: rgba(7, 9, 14, 0.72);
-      --mesh-1: rgba(120, 165, 225, 0.24);
-      --mesh-2: rgba(175, 190, 225, 0.16);
-      --mesh-3: rgba(130, 150, 195, 0.14);
+      --edge-fade: rgba(7, 9, 10, 0.80);
+      --mesh-1: rgba(30, 215, 96, 0.22);
+      --mesh-2: rgba(45, 130, 180, 0.16);
+      --mesh-3: rgba(160, 185, 175, 0.10);
 
       --ios-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
       --ios-ease: cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     body.light-glass {
-      --bg-base: #cfd6e2;
-      --text-main: #0c0e14;
-      --accent-blue: #007aff;
+      --bg-base: #d5dde6;
+      --text-main: #0b0e12;
+      --text-sub: rgba(11, 14, 18, 0.62);
+      --accent: #1db954;
+      --accent-soft: rgba(29, 185, 84, 0.16);
 
-      --glass-bg: linear-gradient(170deg, rgba(255, 255, 255, 0.78) 0%, rgba(226, 232, 242, 0.42) 52%, rgba(255, 255, 255, 0.66) 100%);
-      --glass-border: rgba(255, 255, 255, 0.94);
-      --glass-edge: rgba(35, 44, 66, 0.22);
+      --glass-bg: linear-gradient(170deg, rgba(255, 255, 255, 0.80) 0%, rgba(228, 236, 242, 0.45) 52%, rgba(255, 255, 255, 0.68) 100%);
+      --glass-border: rgba(255, 255, 255, 0.95);
+      --glass-edge: rgba(30, 42, 56, 0.20);
       --glass-shadow:
         0 0 0 0.75px var(--glass-edge),
-        0 16px 32px -12px rgba(24, 32, 52, 0.34),
-        inset 0 1.75px 1px rgba(255, 255, 255, 0.98),
-        inset 0 -1.5px 1.25px rgba(255, 255, 255, 0.78);
-      --specular: rgba(255, 255, 255, 0.92);
+        0 14px 28px -12px rgba(22, 32, 46, 0.28),
+        inset 0 1.5px 1px #ffffff,
+        inset 0 -1.25px 1px rgba(255, 255, 255, 0.75);
+      --specular: rgba(255, 255, 255, 0.94);
       --specular-bottom: rgba(255, 255, 255, 0.65);
 
-      --dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(214, 222, 236, 0.54) 52%, rgba(255, 255, 255, 0.72) 100%);
+      --dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(224, 232, 242, 0.66) 100%);
       --dock-border: rgba(255, 255, 255, 0.96);
       --dock-shadow:
-        0 0 0 0.75px rgba(35, 44, 66, 0.24),
-        0 18px 34px -10px rgba(24, 32, 52, 0.36),
-        inset 0 1.75px 1px rgba(255, 255, 255, 1),
-        inset 0 -1.5px 1.25px rgba(255, 255, 255, 0.82);
+        0 0 0 0.75px rgba(30, 42, 56, 0.22),
+        0 16px 32px -10px rgba(22, 32, 46, 0.30),
+        inset 0 1.5px 1px #ffffff,
+        inset 0 -1.25px 1px rgba(255, 255, 255, 0.80);
 
-      --lens-bg: radial-gradient(130% 115% at 50% 0%, rgba(255, 255, 255, 1) 0%, rgba(224, 231, 242, 0.64) 60%, rgba(255, 255, 255, 0.94) 100%);
+      --lens-bg: radial-gradient(130% 115% at 50% 0%, #ffffff 0%, rgba(226, 234, 244, 0.66) 60%, rgba(255, 255, 255, 0.95) 100%);
       --lens-shadow:
-        0 0 0 0.75px rgba(35, 44, 66, 0.22),
-        0 10px 20px rgba(24, 32, 52, 0.18),
-        inset 0 1.75px 1.25px #ffffff,
-        inset 0 -1.75px 1.5px rgba(255, 255, 255, 0.85),
-        inset 1.5px 0 2px rgba(255, 255, 255, 0.75),
-        inset -1.5px 0 2px rgba(255, 255, 255, 0.75);
-      --lens-shadow-pressed:
-        0 0 0 0.75px rgba(35, 44, 66, 0.26),
-        0 16px 28px rgba(24, 32, 52, 0.24),
-        inset 0 2px 1.5px #ffffff,
-        inset 0 -2px 1.75px rgba(255, 255, 255, 0.92),
-        inset 2px 0 2.5px rgba(255, 255, 255, 0.85),
-        inset -2px 0 2.5px rgba(255, 255, 255, 0.85);
+        0 0 0 0.75px rgba(30, 42, 56, 0.20),
+        0 8px 18px rgba(22, 32, 46, 0.16),
+        inset 0 1.5px 1px #ffffff,
+        inset 0 -1.5px 1.25px rgba(255, 255, 255, 0.85);
 
-      --edge-fade: rgba(207, 214, 226, 0.78);
-      --mesh-1: rgba(255, 255, 255, 0.52);
-      --mesh-2: rgba(168, 182, 208, 0.42);
-      --mesh-3: rgba(190, 202, 224, 0.36);
+      --edge-fade: rgba(213, 221, 230, 0.82);
+      --mesh-1: rgba(29, 185, 84, 0.18);
+      --mesh-2: rgba(255, 255, 255, 0.55);
+      --mesh-3: rgba(175, 192, 214, 0.38);
     }
 
     * { -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
       background-color: var(--bg-base);
       background-image:
-        linear-gradient(125deg, var(--mesh-1) 0%, transparent 48%),
-        radial-gradient(65% 45% at 15% 5%, var(--mesh-1), transparent 72%),
-        radial-gradient(60% 45% at 92% 24%, var(--mesh-2), transparent 72%),
-        radial-gradient(65% 45% at 55% 100%, var(--mesh-3), transparent 72%);
+        radial-gradient(75% 42% at 15% 0%, var(--mesh-1), transparent 72%),
+        radial-gradient(60% 45% at 92% 18%, var(--mesh-2), transparent 72%),
+        radial-gradient(65% 45% at 50% 100%, var(--mesh-3), transparent 72%);
       background-attachment: fixed;
       color: var(--text-main);
       transition: background-color 0.3s var(--ios-ease), color 0.3s var(--ios-ease);
@@ -131,7 +110,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ---------- Material kaca konsep sisi kanan ---------- */
+    /* ---------- Material Liquid Glass ---------- */
     .liquid-card {
       position: relative;
       background: var(--glass-bg);
@@ -140,9 +119,8 @@
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
       contain: layout style;
-      transition: transform 0.25s var(--ios-spring), background 0.25s ease, box-shadow 0.25s ease;
+      transition: transform 0.22s var(--ios-spring), background 0.25s ease;
     }
-    /* sorot cahaya specular atas & bawah ala elemen kaca pada gambar kanan */
     .liquid-card::before {
       content: "";
       position: absolute;
@@ -151,71 +129,65 @@
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(68% 18px at 50% 0%, var(--specular) 0%, rgba(255, 255, 255, 0) 100%),
-        radial-gradient(56% 14px at 56% 100%, var(--specular-bottom) 0%, rgba(255, 255, 255, 0) 100%);
+        radial-gradient(68% 16px at 50% 0%, var(--specular) 0%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(56% 12px at 54% 100%, var(--specular-bottom) 0%, rgba(255, 255, 255, 0) 100%);
       opacity: 0.85;
     }
-    .liquid-card > * {
-      position: relative;
-      z-index: 1;
-    }
-    .liquid-card:active { transform: scale(0.985); }
-
-    #search-input:focus {
-      box-shadow:
-        0 0 0 0.75px var(--glass-edge),
-        0 0 0 3.5px rgba(10, 132, 255, 0.38),
-        inset 0 1.75px 1px rgba(255, 255, 255, 0.85);
-    }
+    .liquid-card > * { position: relative; z-index: 1; }
+    .liquid-card:active { transform: scale(0.975); }
 
     .liquid-pill {
       position: relative;
-      background: linear-gradient(170deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.10) 100%);
+      background: linear-gradient(170deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.09) 100%);
       backdrop-filter: blur(18px) saturate(170%);
       -webkit-backdrop-filter: blur(18px) saturate(170%);
       border: 1px solid var(--glass-border);
       box-shadow:
         0 0 0 0.75px var(--glass-edge),
-        0 8px 16px -8px rgba(0, 0, 0, 0.48),
-        inset 0 1.25px 0.75px rgba(255, 255, 255, 0.72),
-        inset 0 -1px 0.75px rgba(255, 255, 255, 0.22);
-      transition: transform 0.18s var(--ios-ease), background 0.18s var(--ios-ease);
+        0 6px 14px -8px rgba(0, 0, 0, 0.45),
+        inset 0 1.25px 0.75px rgba(255, 255, 255, 0.70);
+      transition: transform 0.16s var(--ios-ease), background 0.18s ease, color 0.18s ease;
     }
     body.light-glass .liquid-pill {
-      background: linear-gradient(170deg, rgba(255, 255, 255, 0.86) 0%, rgba(226, 232, 242, 0.62) 100%);
+      background: linear-gradient(170deg, rgba(255, 255, 255, 0.88) 0%, rgba(228, 235, 244, 0.64) 100%);
       box-shadow:
         0 0 0 0.75px var(--glass-edge),
-        0 8px 16px -8px rgba(24, 32, 52, 0.32),
-        inset 0 1.25px 0.75px #ffffff,
-        inset 0 -1px 0.75px rgba(255, 255, 255, 0.75);
+        0 6px 14px -8px rgba(22, 32, 46, 0.28),
+        inset 0 1.25px 0.75px #ffffff;
     }
-    .liquid-pill:active { transform: scale(0.92); }
+    .liquid-pill:active { transform: scale(0.93); }
+    .liquid-pill.chip-active {
+      background: var(--accent) !important;
+      color: #05140a !important;
+      border-color: rgba(255, 255, 255, 0.55);
+      font-weight: 700;
+    }
 
-    /* tombol utama (Putar/Jeda) — peran "prominent" ala iOS 27 */
-    .liquid-prominent {
-      background: linear-gradient(180deg, #46a0ff 0%, var(--accent-blue) 100%) !important;
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.45);
+    .spotify-play-btn {
+      background: linear-gradient(180deg, #3be477 0%, var(--accent) 100%);
+      color: #041309;
+      border: 1px solid rgba(255, 255, 255, 0.45);
       box-shadow:
-        0 0 0 0.75px rgba(0, 40, 110, 0.52),
-        0 12px 24px -8px rgba(10, 132, 255, 0.68),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
-        inset 0 -1px 0.75px rgba(0, 0, 0, 0.14);
+        0 0 0 0.75px rgba(0, 40, 15, 0.45),
+        0 10px 22px -6px rgba(30, 215, 96, 0.65),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.78);
+      transition: transform 0.18s var(--ios-spring);
     }
+    .spotify-play-btn:active { transform: scale(0.91); }
 
-    /* ---------- Latar ---------- */
+    /* ---------- Ambient Backdrop ---------- */
     #ambient-bg {
       background-size: cover;
       background-position: center;
-      filter: blur(48px) saturate(150%) brightness(0.55);
-      transform: translate3d(0, 0, 0) scale(1.2);
+      filter: blur(52px) saturate(165%) brightness(0.48);
+      transform: translate3d(0, 0, 0) scale(1.22);
       will-change: background-image, opacity;
       contain: strict;
-      transition: background-image 0.6s ease-out, opacity 0.35s ease;
+      transition: background-image 0.7s ease-out, opacity 0.35s ease;
     }
     body.light-glass #ambient-bg {
-      opacity: 0.14;
-      filter: blur(48px) saturate(130%) brightness(1.06);
+      opacity: 0.18;
+      filter: blur(52px) saturate(140%) brightness(1.05);
     }
 
     .stream-engine {
@@ -228,7 +200,7 @@
       pointer-events: none;
     }
 
-    /* ---------- Header + scroll-edge seragam ---------- */
+    /* ---------- Sticky Header ---------- */
     header {
       position: sticky;
       top: 0;
@@ -240,7 +212,7 @@
       position: absolute;
       z-index: -1;
       top: 0;
-      bottom: -22px;
+      bottom: -18px;
       left: 50%;
       width: 100vw;
       transform: translateX(-50%);
@@ -248,69 +220,86 @@
       background: linear-gradient(180deg, var(--edge-fade) 0%, transparent 100%);
       backdrop-filter: blur(18px) saturate(170%);
       -webkit-backdrop-filter: blur(18px) saturate(170%);
-      -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 100%);
-      mask-image: linear-gradient(180deg, #000 52%, transparent 100%);
-    }
-    header > span {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
+      -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+      mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
     }
 
-    /* ---------- Now Playing ---------- */
-    .cover-art {
-      border-radius: 28px;
-      box-shadow:
-        0 0 0 0.75px rgba(255, 255, 255, 0.32),
-        0 28px 48px -18px rgba(0, 0, 0, 0.62);
-      transform: scale(1);
-      transition: transform 0.55s var(--ios-spring), box-shadow 0.55s var(--ios-ease);
-    }
-    .paused .cover-art {
-      transform: scale(0.84);
-      box-shadow:
-        0 0 0 0.75px rgba(255, 255, 255, 0.22),
-        0 12px 24px -12px rgba(0, 0, 0, 0.45);
-    }
-    #now-title {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
+    /* ---------- Horizontal Shelf Scroll ---------- */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    .spin-slow {
-      animation: spin 20s linear infinite;
-      will-change: transform;
-    }
-    .paused .spin-slow { animation-play-state: paused; }
-    @keyframes spin { 100% { transform: rotate(360deg); } }
-
+    /* ---------- Equalizer Bars ---------- */
     .wave-bar {
-      animation: wave 0.95s ease-in-out infinite alternate;
+      animation: wave 0.9s ease-in-out infinite alternate;
       will-change: height;
     }
     .wave-bar:nth-child(2) { animation-delay: 0.2s; }
     .wave-bar:nth-child(3) { animation-delay: 0.4s; }
-    .wave-bar:nth-child(4) { animation-delay: 0.15s; }
     .paused .wave-bar { animation-play-state: paused; height: 4px !important; }
-    @keyframes wave { 0% { height: 5px; } 100% { height: 22px; } }
+    @keyframes wave { 0% { height: 4px; } 100% { height: 14px; } }
 
-    /* ---------- Daftar lagu ---------- */
-    #fyp-list img,
-    #search-results img,
-    #history-list img {
-      border-radius: 12px !important;
-      border-color: rgba(255, 255, 255, 0.34) !important;
+    /* ---------- Spotify Floating Mini Player ---------- */
+    #mini-player {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+      width: calc(100% - 24px);
+      max-width: 488px;
+      z-index: 38;
+      border-radius: 20px;
+      overflow: hidden;
+      transition: transform 0.32s var(--ios-spring), opacity 0.25s ease;
     }
-    #fyp-list h3 { font-size: 14.5px; font-weight: 600; line-height: 1.25; }
-    #fyp-list p { font-size: 12.5px; }
-    #search-results .min-w-0 > p:first-child,
-    #history-list .min-w-0 > p:first-child { font-size: 14.5px; font-weight: 600; }
-    #search-results .min-w-0 > p:last-child,
-    #history-list .min-w-0 > p:last-child { font-size: 12.5px; }
-    #load-more-btn { border-radius: 9999px; }
+    #mini-player.mini-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 16px) scale(0.96);
+    }
+    .mini-progress-bar {
+      height: 2.5px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .mini-progress-fill {
+      height: 100%;
+      width: 38%;
+      background: var(--accent);
+      border-radius: 999px;
+      animation: pseudoProgress 45s linear infinite;
+    }
+    .paused .mini-progress-fill { animation-play-state: paused; }
+    @keyframes pseudoProgress { 0% { width: 6%; } 100% { width: 96%; } }
 
-    /* ---------- Tab bar melayang (kapsul & lingkaran kaca sisi kanan) ---------- */
+    /* ---------- Full-Screen Spotify Now Playing Sheet ---------- */
+    #full-player-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: linear-gradient(180deg, rgba(16, 22, 20, 0.88) 0%, rgba(7, 9, 10, 0.96) 100%);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      transform: translateY(100%);
+      transition: transform 0.38s var(--ios-spring);
+      overflow-y: auto;
+    }
+    body.light-glass #full-player-sheet {
+      background: linear-gradient(180deg, rgba(235, 242, 248, 0.92) 0%, rgba(213, 221, 230, 0.97) 100%);
+    }
+    #full-player-sheet.sheet-open { transform: translateY(0); }
+
+    .cover-art {
+      border-radius: 24px;
+      box-shadow:
+        0 0 0 0.75px rgba(255, 255, 255, 0.35),
+        0 28px 50px -16px rgba(0, 0, 0, 0.65);
+      transform: scale(1);
+      transition: transform 0.5s var(--ios-spring);
+    }
+    .paused .cover-art { transform: scale(0.88); }
+
+    /* ---------- Floating Liquid Glass Tab Dock ---------- */
     .liquid-dock-shell {
       position: relative;
       background: var(--dock-bg);
@@ -319,7 +308,7 @@
       border: 1px solid var(--dock-border);
       box-shadow: var(--dock-shadow);
       touch-action: none;
-      min-height: 64px;
+      min-height: 62px;
       contain: layout style;
       transform: translate3d(0, 0, 0);
     }
@@ -335,32 +324,6 @@
       opacity: 0.85;
     }
 
-    .liquid-search-orb {
-      position: relative;
-      background: var(--dock-bg);
-      backdrop-filter: blur(26px) saturate(185%);
-      -webkit-backdrop-filter: blur(26px) saturate(185%);
-      border: 1px solid var(--dock-border);
-      box-shadow: var(--dock-shadow);
-      transform: translate3d(0, 0, 0);
-      transition: transform 0.25s var(--ios-spring);
-      overflow: hidden;
-    }
-    .liquid-search-orb::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background:
-        radial-gradient(70% 14px at 50% 0%, var(--specular) 0%, rgba(255, 255, 255, 0) 100%),
-        radial-gradient(60% 12px at 50% 100%, var(--specular-bottom) 0%, rgba(255, 255, 255, 0) 100%);
-      opacity: 0.9;
-    }
-    .liquid-search-orb:active {
-      transform: translate3d(0, 0, 0) scale(0.9);
-    }
-
     #liquid-glass-lens {
       position: absolute;
       top: 3px;
@@ -369,22 +332,13 @@
       border-radius: 9999px;
       background: var(--lens-bg);
       box-shadow: var(--lens-shadow);
-      backdrop-filter: blur(0px);
-      -webkit-backdrop-filter: blur(0px);
       pointer-events: none;
-      transform-origin: center center;
       transform: translate3d(var(--lens-x, 4px), 0, 0) scale(1, 1);
-      transition:
-        transform 0.4s var(--ios-spring),
-        width 0.4s var(--ios-spring),
-        backdrop-filter 0.18s var(--ios-ease),
-        -webkit-backdrop-filter 0.18s var(--ios-ease),
-        box-shadow 0.18s var(--ios-ease);
+      transition: transform 0.4s var(--ios-spring), width 0.4s var(--ios-spring);
       will-change: transform, width;
       z-index: 1;
       overflow: hidden;
     }
-
     #liquid-glass-lens::before {
       content: "";
       position: absolute;
@@ -392,47 +346,26 @@
       height: 46%;
       border-radius: 9999px;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
-      opacity: 0.86;
-      pointer-events: none;
+      opacity: 0.85;
     }
-
-    #liquid-glass-lens::after {
-      content: "";
-      position: absolute;
-      inset: auto 12px 1.5px 12px;
-      height: 26%;
-      border-radius: 9999px;
-      background: linear-gradient(0deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0) 100%);
-      pointer-events: none;
-    }
-
     #liquid-glass-lens.is-pressed {
-      backdrop-filter: blur(6px) saturate(160%);
-      -webkit-backdrop-filter: blur(6px) saturate(160%);
-      transform: translate3d(var(--lens-x, 4px), 0, 0) scale(1.15, 1.18);
-      box-shadow: var(--lens-shadow-pressed);
+      transform: translate3d(var(--lens-x, 4px), 0, 0) scale(1.12, 1.15);
     }
-
-    #liquid-glass-lens.is-sliding {
-      transition: none;
-    }
+    #liquid-glass-lens.is-sliding { transition: none; }
 
     .dock-item {
       position: relative;
       z-index: 2;
-      width: clamp(78px, 25vw, 100px) !important;
+      width: clamp(92px, 28vw, 114px);
       color: var(--text-main);
-      opacity: 0.72;
-      will-change: transform, color;
+      opacity: 0.68;
       transition: color 0.16s ease, opacity 0.16s ease, transform 0.2s var(--ios-spring);
     }
     .dock-item.is-active {
-      color: var(--accent-blue);
+      color: var(--accent);
       opacity: 1;
     }
-    .dock-item.is-under-lens {
-      transform: scale(1.06);
-    }
+    .dock-item.is-under-lens { transform: scale(1.06); }
 
     .tab-view.view-hidden { display: none; }
     .tab-view.view-active {
@@ -443,31 +376,11 @@
       from { opacity: 0; transform: translate3d(0, 6px, 0); }
       to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
-
-    /* ---------- Aksesibilitas (setara slider "Tinted" iOS 27) ---------- */
-    @media (prefers-reduced-transparency: reduce) {
-      :root {
-        --glass-bg: linear-gradient(160deg, rgba(58, 62, 76, 0.97), rgba(40, 43, 54, 0.97));
-        --dock-bg: linear-gradient(180deg, rgba(62, 66, 82, 0.98), rgba(44, 47, 60, 0.98));
-      }
-      body.light-glass {
-        --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.98), rgba(246, 247, 251, 0.98));
-        --dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(244, 246, 252, 0.98));
-      }
-      .liquid-card, .liquid-pill, .liquid-dock-shell, .liquid-search-orb, header::before {
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .spin-slow, .wave-bar { animation: none; }
-      .cover-art, #liquid-glass-lens, .tab-view.view-active { transition: none; animation: none; }
-    }
   </style>
 </head>
-<body class="light-glass min-h-screen pb-32 relative overflow-x-hidden selection:bg-blue-500/20">
+<body class="min-h-screen pb-40 relative overflow-x-hidden selection:bg-emerald-500/25">
 
-  <div id="ambient-bg" class="fixed inset-0 z-0 pointer-events-none opacity-85"></div>
+  <div id="ambient-bg" class="fixed inset-0 z-0 pointer-events-none opacity-90"></div>
 
   <iframe
     id="yt-stream-frame"
@@ -478,190 +391,367 @@
     referrerpolicy="strict-origin-when-cross-origin">
   </iframe>
 
-  <div class="relative z-10 max-w-lg mx-auto px-4 pt-0 space-y-4">
+  <div class="relative z-10 max-w-lg mx-auto px-4 space-y-5">
 
-    <header class="flex items-center justify-between">
-      <span class="font-semibold text-lg tracking-tight">Airrfyx</span>
-      <div class="flex items-center gap-2">
-        <button onclick="installApp()" id="install-btn" class="liquid-pill px-3 py-1.5 rounded-full text-xs font-medium">
+    <!-- TOP SPOTIFY HEADER -->
+    <header class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-full spotify-play-btn flex items-center justify-center font-extrabold text-xs shrink-0">
+          A
+        </div>
+        <div class="min-w-0">
+          <h1 id="greeting-text" class="font-extrabold text-lg sm:text-xl tracking-tight truncate">Selamat Siang</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="installApp()" id="install-btn" class="liquid-pill px-3 py-1.5 rounded-full text-[11px] font-semibold">
           Install
         </button>
-        <button onclick="toggleTheme()" class="liquid-pill px-3 py-1.5 rounded-full text-xs font-medium opacity-85 hover:opacity-100">
-          <span id="theme-label">Light</span>
+        <button onclick="toggleTheme()" class="liquid-pill px-3 py-1.5 rounded-full text-[11px] font-semibold">
+          <span id="theme-label">Dark</span>
         </button>
       </div>
     </header>
 
-    <!-- NOW PLAYING -->
-    <section id="now-playing-card" class="hidden liquid-card rounded-[32px] p-4 space-y-4">
+    <main>
+      <!-- ==================== TAB 1: HOME (SPOTIFY STYLE) ==================== -->
+      <section id="view-home" class="tab-view view-active space-y-6">
+
+        <!-- Filter Chips ala Spotify -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" onclick="selectHomeFilter('Semua', 'lagu hits indonesia terbaru', this)" class="home-chip liquid-pill chip-active px-3.5 py-1.5 rounded-full text-xs shrink-0">Semua</button>
+          <button type="button" onclick="selectHomeFilter('Musik', 'pop indonesia viral terbaru', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">Musik</button>
+          <button type="button" onclick="selectHomeFilter('Chill', 'indie chill lofi indonesia', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">Chill</button>
+          <button type="button" onclick="selectHomeFilter('Galau', 'lagu galau indonesia terpopuler', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">Galau</button>
+          <button type="button" onclick="selectHomeFilter('Mood Booster', 'upbeat pop hits playlist', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">Mood Booster</button>
+        </div>
+
+        <!-- 2-Column Compact Quick Picks Grid (Khas Spotify Home) -->
+        <div class="space-y-2.5">
+          <div id="quick-picks-grid" class="grid grid-cols-2 gap-2.5">
+            <!-- Diisi otomatis dari FYP / Riwayat -->
+          </div>
+          <p id="fyp-status" class="text-[11px] opacity-60 px-0.5">Menyiapkan rekomendasi untukmu...</p>
+        </div>
+
+        <!-- Horizontal Shelf 1: Dibuat Untukmu -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-lg tracking-tight">Dibuat Untukmu</h2>
+            <button type="button" onclick="loadFYP(true)" class="text-xs font-semibold opacity-70 hover:opacity-100">
+              Segarkan
+            </button>
+          </div>
+          <div id="shelf-for-you" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Horizontal Shelf 2: Baru Saja Diputar -->
+        <div id="recent-shelf-wrap" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-lg tracking-tight">Baru Saja Diputar</h2>
+            <button type="button" onclick="switchTab('library', true)" class="text-xs font-semibold opacity-70 hover:opacity-100">
+              Lihat semua
+            </button>
+          </div>
+          <div id="shelf-recent" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SEARCH (SPOTIFY BROWSE & SEARCH) ==================== -->
+      <section id="view-search" class="tab-view view-hidden space-y-4">
+        <div class="space-y-3">
+          <h2 class="font-extrabold text-2xl tracking-tight">Cari</h2>
+
+          <form onsubmit="handleSearch(event)" class="relative flex items-center gap-2">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 opacity-55 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                <circle cx="11" cy="11" r="6.5"/>
+                <path d="M19.5 19.5l-3.8-3.8"/>
+              </svg>
+              <input id="search-input" type="text" placeholder="Apa yang ingin kamu dengarkan?"
+                class="liquid-card w-full pl-10 pr-4 py-3 rounded-2xl text-sm font-medium focus:outline-none placeholder:opacity-50" />
+            </div>
+            <button type="submit" id="search-submit-btn" class="spotify-play-btn px-4 py-3 rounded-2xl text-xs font-bold shrink-0">
+              Cari
+            </button>
+          </form>
+        </div>
+
+        <!-- Channel Banner -->
+        <div id="channel-banner" class="hidden liquid-card rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-wider opacity-60 font-bold">Artis / Channel</p>
+            <h3 id="channel-banner-title" class="font-bold text-sm truncate">Nama Channel</h3>
+          </div>
+          <button type="button" onclick="clearChannelView()" class="liquid-pill px-3 py-1 rounded-full text-[11px] font-semibold shrink-0">
+            Tutup
+          </button>
+        </div>
+
+        <!-- Browse Genre Cards ala Spotify (muncul saat belum mencari) -->
+        <div id="browse-categories" class="space-y-3">
+          <h3 class="font-bold text-sm opacity-85">Jelajahi Semua</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="quickGenreSearch('lagu pop indonesia terbaru')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(30,215,96,0.42), rgba(16,110,52,0.28));">
+              <span class="font-extrabold text-base">Pop Indonesia</span>
+              <span class="text-[11px] opacity-75">Hits teratas hari ini</span>
+            </button>
+            <button type="button" onclick="quickGenreSearch('indie folk indonesia')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(235,87,87,0.42), rgba(140,35,55,0.28));">
+              <span class="font-extrabold text-base">Indie & Senja</span>
+              <span class="text-[11px] opacity-75">Akustik & santai</span>
+            </button>
+            <button type="button" onclick="quickGenreSearch('hip hop r&b chill')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(155,81,224,0.42), rgba(85,35,145,0.28));">
+              <span class="font-extrabold text-base">Hip-Hop & R&B</span>
+              <span class="text-[11px] opacity-75">Beat & groove</span>
+            </button>
+            <button type="button" onclick="quickGenreSearch('lofi study beats chill')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(45,156,219,0.42), rgba(20,82,135,0.28));">
+              <span class="font-extrabold text-base">Fokus & Lo-Fi</span>
+              <span class="text-[11px] opacity-75">Teman kerja & belajar</span>
+            </button>
+          </div>
+        </div>
+
+        <p id="search-status" class="text-xs opacity-65 px-0.5 hidden"></p>
+        <div id="search-results" class="space-y-2"></div>
+
+        <button type="button" id="load-more-btn" onclick="loadMoreSearch()"
+          class="hidden w-full liquid-card py-2.5 rounded-full text-xs font-semibold opacity-90">
+          Muat Lebih Banyak
+        </button>
+      </section>
+
+      <!-- ==================== TAB 3: YOUR LIBRARY (SPOTIFY KOLEKSI) ==================== -->
+      <section id="view-library" class="tab-view view-hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-extrabold text-2xl tracking-tight">Koleksi Kamu</h2>
+          <span class="text-xs opacity-60 font-medium" id="library-count">0 lagu</span>
+        </div>
+
+        <!-- Library Filter Pills -->
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="setLibraryTab('liked', this)" class="lib-chip liquid-pill chip-active px-3.5 py-1.5 rounded-full text-xs">
+            Lagu Disukai
+          </button>
+          <button type="button" onclick="setLibraryTab('history', this)" class="lib-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium">
+            Riwayat Putar
+          </button>
+        </div>
+
+        <!-- Liked Songs Banner Card ala Spotify -->
+        <div id="liked-banner" class="liquid-card rounded-3xl p-4 flex items-center justify-between gap-3" style="background: linear-gradient(135deg, rgba(79, 55, 224, 0.48), rgba(30, 215, 96, 0.28));">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg shrink-0" style="background: linear-gradient(135deg, #450af5, #c4efd9);">
+              <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-base">Lagu yang Disukai</h3>
+              <p id="liked-subtitle" class="text-xs opacity-75">0 lagu tersimpan</p>
+            </div>
+          </div>
+          <button type="button" onclick="playLikedCollection()" class="spotify-play-btn w-11 h-11 rounded-full flex items-center justify-center shrink-0" aria-label="Putar Lagu Disukai">
+            <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+        </div>
+
+        <div id="library-list" class="space-y-2"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== SPOTIFY FLOATING MINI PLAYER ==================== -->
+  <div id="mini-player" class="mini-hidden liquid-card cursor-pointer" onclick="openFullPlayer()">
+    <div class="px-3 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <img id="mini-cover" src="" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/25" />
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <p id="mini-title" class="text-xs font-bold truncate">Judul Lagu</p>
+          </div>
+          <p id="mini-channel" class="text-[11px] opacity-65 truncate">Artis</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+        <button type="button" onclick="toggleLikeCurrent()" aria-label="Sukai lagu" class="w-9 h-9 rounded-full flex items-center justify-center">
+          <svg id="mini-heart-icon" class="w-5 h-5 transition-transform active:scale-125" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </button>
+        <button type="button" onclick="togglePlay()" aria-label="Putar atau Jeda" class="w-9 h-9 rounded-full flex items-center justify-center">
+          <svg id="mini-icon-pause" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          <svg id="mini-icon-play" class="w-5 h-5 hidden ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mini-progress-bar">
+      <div class="mini-progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN SPOTIFY NOW PLAYING SHEET ==================== -->
+  <div id="full-player-sheet">
+    <div class="max-w-lg mx-auto min-h-screen px-5 pt-5 pb-10 flex flex-col justify-between gap-6">
+      <!-- Top Bar -->
       <div class="flex items-center justify-between">
-        <span class="text-[11px] uppercase tracking-wider opacity-55 font-semibold">Now Playing</span>
-        <button onclick="closeNowPlaying()" aria-label="Tutup" class="liquid-pill w-7 h-7 rounded-full flex items-center justify-center opacity-70 hover:opacity-100">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <button type="button" onclick="closeFullPlayer()" aria-label="Tutup pemutar layar penuh" class="liquid-pill w-9 h-9 rounded-full flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="text-center">
+          <p class="text-[10px] uppercase tracking-widest opacity-60 font-bold">Memutar dari Airrfyx</p>
+          <p id="full-source-label" class="text-xs font-bold truncate max-w-[190px]">FYP Pilihan</p>
+        </div>
+        <button type="button" onclick="closeNowPlaying()" aria-label="Hentikan" class="liquid-pill w-9 h-9 rounded-full flex items-center justify-center opacity-75">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <path d="M18 6L6 18M6 6l12 12"/>
           </svg>
         </button>
       </div>
 
-      <div id="audio-stage" class="py-2 flex flex-col items-center justify-center text-center">
-        <div class="relative mb-4">
-          <img id="audio-cover" src="" alt="" class="cover-art w-44 h-44 object-cover" />
-        </div>
-        <div class="flex items-end justify-center gap-1 h-6">
-          <span class="wave-bar w-0.5 bg-[#007aff] rounded-full"></span>
-          <span class="wave-bar w-0.5 bg-[#007aff]/70 rounded-full"></span>
-          <span class="wave-bar w-0.5 bg-[#007aff] rounded-full"></span>
-          <span class="wave-bar w-0.5 bg-[#007aff]/80 rounded-full"></span>
-        </div>
+      <!-- Large Album Cover -->
+      <div id="audio-stage" class="flex flex-col items-center justify-center my-auto py-2">
+        <img id="audio-cover" src="" alt="" class="cover-art w-72 h-72 sm:w-80 sm:h-80 object-cover" />
       </div>
 
-      <div class="flex items-center justify-between gap-3 pt-0.5">
-        <div class="min-w-0 flex-1">
-          <h1 id="now-title" class="font-semibold text-sm sm:text-base truncate">Memuat...</h1>
-          <button type="button" onclick="openCurrentChannel()" class="text-xs opacity-60 hover:opacity-100 truncate block text-left mt-0.5">
-            <span id="now-channel">Channel</span>
-          </button>
-        </div>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="playPrev()" aria-label="Sebelumnya" class="liquid-pill w-10 h-10 rounded-full flex items-center justify-center">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
-            </svg>
-          </button>
-          <button onclick="togglePlay()" aria-label="Putar atau Jeda" class="liquid-pill liquid-prominent w-[52px] h-[52px] rounded-full flex items-center justify-center">
-            <svg id="icon-pause" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
-            </svg>
-            <svg id="icon-play" class="w-5 h-5 hidden ml-0.5" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z"/>
-            </svg>
-          </button>
-          <button onclick="playNext()" aria-label="Berikutnya" class="liquid-pill w-10 h-10 rounded-full flex items-center justify-center">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGES -->
-    <main>
-      <!-- BERANDA FYP -->
-      <section id="view-home" class="tab-view view-active space-y-3">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-[28px] font-bold tracking-tight">FYP</h2>
-          <button type="button" onclick="loadFYP(true)" class="liquid-pill px-3 py-1 rounded-full text-[11px] font-medium">
-            Segarkan
-          </button>
-        </div>
-        <p id="fyp-status" class="text-xs opacity-60 px-1">Memuat FYP...</p>
-        <div id="fyp-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-      </section>
-
-      <!-- CARI LAGU, CHANNEL & LINK -->
-      <section id="view-search" class="tab-view view-hidden space-y-3.5">
-        <form onsubmit="handleSearch(event)" class="flex gap-2">
-          <input id="search-input" type="text" placeholder="Cari lagu, channel, atau tempel link..."
-            class="liquid-card w-full px-5 py-3 rounded-full text-sm focus:outline-none placeholder:opacity-45" />
-          <button type="submit" id="search-submit-btn" class="liquid-card px-5 py-3 rounded-full text-xs font-semibold shrink-0">
-            Cari
-          </button>
-        </form>
-
-        <div id="channel-banner" class="hidden liquid-card rounded-2xl p-3 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="text-[10px] uppercase tracking-wider opacity-50 font-semibold">Channel</p>
-            <h3 id="channel-banner-title" class="font-semibold text-sm truncate">Nama Channel</h3>
+      <!-- Track Info + Like + Controls -->
+      <div class="space-y-5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <h2 id="now-title" class="font-extrabold text-xl tracking-tight truncate">Judul Lagu</h2>
+            <button type="button" onclick="closeFullPlayer(); openCurrentChannel();" class="text-sm opacity-70 hover:opacity-100 truncate block text-left mt-0.5 font-medium">
+              <span id="now-channel">Artis</span>
+            </button>
           </div>
-          <button type="button" onclick="clearChannelView()" class="liquid-pill px-3 py-1 rounded-full text-[11px] shrink-0">
-            Tutup
+          <button type="button" onclick="toggleLikeCurrent()" aria-label="Sukai lagu" class="liquid-pill w-11 h-11 rounded-full flex items-center justify-center shrink-0">
+            <svg id="full-heart-icon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
           </button>
         </div>
 
-        <p id="search-status" class="text-xs opacity-60 px-1 hidden"></p>
-        <div id="search-results" class="space-y-2.5"></div>
-
-        <button type="button" id="load-more-btn" onclick="loadMoreSearch()"
-          class="hidden w-full liquid-card py-2.5 rounded-2xl text-xs font-medium opacity-80 hover:opacity-100">
-          Muat Lebih Banyak
-        </button>
-      </section>
-
-      <!-- RIWAYAT -->
-      <section id="view-account" class="tab-view view-hidden space-y-3">
-        <h2 class="text-[28px] font-bold tracking-tight px-1">Riwayat Putar</h2>
-        <div id="history-list" class="space-y-2">
-          <p class="text-xs opacity-50 px-1">Belum ada lagu yang diputar.</p>
+        <!-- Visualizer / Progress Line -->
+        <div class="space-y-1.5">
+          <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+            <div class="mini-progress-fill h-full"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] opacity-60 font-medium">
+            <span>Streaming Audio</span>
+            <div class="flex items-end gap-0.5 h-3.5">
+              <span class="wave-bar w-0.5 bg-[#1ed760] rounded-full"></span>
+              <span class="wave-bar w-0.5 bg-[#1ed760] rounded-full"></span>
+              <span class="wave-bar w-0.5 bg-[#1ed760] rounded-full"></span>
+            </div>
+          </div>
         </div>
-      </section>
-    </main>
+
+        <!-- Spotify Playback Controls -->
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" id="shuffle-btn" onclick="toggleShuffle()" aria-label="Acak" class="w-10 h-10 rounded-full flex items-center justify-center opacity-65">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+              <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+              <line x1="4" y1="4" x2="9" y2="9"/>
+            </svg>
+          </button>
+
+          <button type="button" onclick="playPrev()" aria-label="Sebelumnya" class="liquid-pill w-12 h-12 rounded-full flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+
+          <button type="button" onclick="togglePlay()" aria-label="Putar atau Jeda" class="spotify-play-btn w-16 h-16 rounded-full flex items-center justify-center">
+            <svg id="icon-pause" class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+            <svg id="icon-play" class="w-7 h-7 hidden ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+
+          <button type="button" onclick="playNext()" aria-label="Berikutnya" class="liquid-pill w-12 h-12 rounded-full flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+
+          <button type="button" id="repeat-btn" onclick="toggleRepeat()" aria-label="Ulangi" class="w-10 h-10 rounded-full flex items-center justify-center opacity-65">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- FLOATING LIQUID GLASS SLIDE DOCK -->
-  <div class="fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 select-none" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);">
+  <!-- ==================== FLOATING LIQUID GLASS BOTTOM DOCK ==================== -->
+  <div class="fixed left-1/2 -translate-x-1/2 z-40 select-none" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);">
     <nav id="liquid-dock" class="liquid-dock-shell relative rounded-full p-1 flex items-center">
       <div id="liquid-glass-lens"></div>
 
       <button type="button" onclick="switchTab('home')" id="nav-home" data-tab="home"
-        class="dock-item is-active w-[100px] py-2 rounded-full flex flex-col items-center justify-center gap-0.5">
+        class="dock-item is-active py-2 rounded-full flex flex-col items-center justify-center gap-0.5">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
           <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z" />
           <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" />
         </svg>
-        <span class="text-[10px] font-semibold leading-tight">FYP</span>
+        <span class="text-[10px] font-bold leading-tight">Home</span>
       </button>
 
       <button type="button" onclick="switchTab('search')" id="nav-search" data-tab="search"
-        class="dock-item w-[100px] py-2 rounded-full flex flex-col items-center justify-center gap-0.5">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 3a3 3 0 0 0-3 3v8.25a3.75 3.75 0 1 1-1.5-3V6a4.5 4.5 0 0 1 4.5-4.5h6a1.5 1.5 0 0 1 1.5 1.5v10.25a3.75 3.75 0 1 1-1.5-3V4.5H12Z"/>
+        class="dock-item py-2 rounded-full flex flex-col items-center justify-center gap-0.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.5"/>
+          <path d="M19.5 19.5l-3.8-3.8"/>
         </svg>
-        <span class="text-[10px] font-semibold leading-tight">Jelajah</span>
+        <span class="text-[10px] font-bold leading-tight">Search</span>
       </button>
 
-      <button type="button" onclick="switchTab('account')" id="nav-account" data-tab="account"
-        class="dock-item w-[100px] py-2 rounded-full flex flex-col items-center justify-center gap-0.5">
+      <button type="button" onclick="switchTab('library')" id="nav-library" data-tab="library"
+        class="dock-item py-2 rounded-full flex flex-col items-center justify-center gap-0.5">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-          <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM12.75 6a.75.75 0 0 0-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 0 0 0-1.5h-3.75V6Z" clip-rule="evenodd" />
+          <path d="M3 4.5A1.5 1.5 0 0 1 4.5 3h2A1.5 1.5 0 0 1 8 4.5v15A1.5 1.5 0 0 1 6.5 21h-2A1.5 1.5 0 0 1 3 19.5v-15Zm7 0A1.5 1.5 0 0 1 11.5 3h2A1.5 1.5 0 0 1 15 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-2A1.5 1.5 0 0 1 10 19.5v-15Zm6.66-.93a1.5 1.5 0 0 1 1.84 1.06l3.44 13.8a1.5 1.5 0 0 1-1.09 1.82l-1.94.48a1.5 1.5 0 0 1-1.82-1.09l-3.44-13.8a1.5 1.5 0 0 1 1.09-1.82l1.92-.45Z"/>
         </svg>
-        <span class="text-[10px] font-semibold leading-tight">Riwayat</span>
+        <span class="text-[10px] font-bold leading-tight">Library</span>
       </button>
     </nav>
-
-    <button type="button" onclick="focusSearchTab()" aria-label="Pencarian Cepat"
-      class="liquid-search-orb w-[56px] h-[56px] rounded-full flex items-center justify-center shrink-0">
-      <svg class="w-5 h-5 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-        <circle cx="11" cy="11" r="6.5"/>
-        <path d="M19.5 19.5l-3.8-3.8"/>
-      </svg>
-    </button>
   </div>
 
-  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 liquid-card px-4 py-2 rounded-full text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-200"></div>
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 liquid-card px-4 py-2 rounded-full text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <script>
     const fypQueries = [
       'lagu hits indonesia terbaru',
-      'pop hits playlist',
-      'indie chill music',
+      'pop indonesia viral terbaru',
+      'indie chill music indonesia',
       'r&b soul mix'
     ];
     let fypQueryIdx = 0;
     let fypItems = [];
 
     let isPlaying = false;
+    let isShuffle = false;
+    let isRepeat = false;
     let currentIndex = 0;
     let currentTrack = null;
-    let isLightGlass = true;
-    let playHistory = [];
+    let isLightGlass = false;
+    let playHistory = JSON.parse(localStorage.getItem('airrfyx_history') || '[]');
+    let likedTracks = JSON.parse(localStorage.getItem('airrfyx_liked') || '[]');
+    let currentLibraryTab = 'liked';
     let searchResultsData = [];
     let nextPageToken = '';
     let lastQueryState = { mode: 'search', q: '', channelId: '', channelName: '' };
     let activeTab = 'home';
     let deferredInstallPrompt = null;
     let wakeLockSentinel = null;
+
+    // Greeting dinamis ala Spotify
+    (function setDynamicGreeting() {
+      const hour = new Date().getHours();
+      let greet = 'Selamat Malam';
+      if (hour >= 4 && hour < 11) greet = 'Selamat Pagi';
+      else if (hour >= 11 && hour < 15) greet = 'Selamat Siang';
+      else if (hour >= 15 && hour < 19) greet = 'Selamat Sore';
+      document.getElementById('greeting-text').innerText = greet;
+    })();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -678,7 +768,7 @@
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const { outcome } = await deferredInstallPrompt.userChoice;
-        if (outcome === 'accepted') showToast('Airrfyx dipasang');
+        if (outcome === 'accepted') showToast('Airrfyx terpasang');
         deferredInstallPrompt = null;
       } else {
         showToast('Buka menu browser lalu pilih Tambahkan ke Layar Utama');
@@ -747,36 +837,100 @@
     function updatePlayIcon(playing) {
       document.getElementById('icon-pause').classList.toggle('hidden', !playing);
       document.getElementById('icon-play').classList.toggle('hidden', playing);
+      document.getElementById('mini-icon-pause').classList.toggle('hidden', !playing);
+      document.getElementById('mini-icon-play').classList.toggle('hidden', playing);
       document.getElementById('audio-stage').classList.toggle('paused', !playing);
+      document.getElementById('mini-player').classList.toggle('paused', !playing);
     }
 
-    function loadTrack(track) {
+    function isTrackLiked(id) {
+      return likedTracks.some(t => t.id === id);
+    }
+
+    function updateLikeIcons() {
+      const liked = currentTrack && isTrackLiked(currentTrack.id);
+      ['mini-heart-icon', 'full-heart-icon'].forEach(elId => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.setAttribute('fill', liked ? '#1ed760' : 'none');
+        el.setAttribute('stroke', liked ? '#1ed760' : 'currentColor');
+      });
+    }
+
+    function toggleLikeCurrent() {
+      if (!currentTrack) return;
+      if (isTrackLiked(currentTrack.id)) {
+        likedTracks = likedTracks.filter(t => t.id !== currentTrack.id);
+        showToast('Dihapus dari Lagu Disukai');
+      } else {
+        likedTracks = [currentTrack, ...likedTracks];
+        showToast('Ditambahkan ke Lagu Disukai');
+      }
+      localStorage.setItem('airrfyx_liked', JSON.stringify(likedTracks));
+      updateLikeIcons();
+      renderLibrary();
+    }
+
+    function toggleShuffle() {
+      isShuffle = !isShuffle;
+      const btn = document.getElementById('shuffle-btn');
+      btn.style.color = isShuffle ? '#1ed760' : '';
+      btn.style.opacity = isShuffle ? '1' : '0.65';
+      showToast(isShuffle ? 'Mode Acak Aktif' : 'Mode Acak Nonaktif');
+    }
+
+    function toggleRepeat() {
+      isRepeat = !isRepeat;
+      const btn = document.getElementById('repeat-btn');
+      btn.style.color = isRepeat ? '#1ed760' : '';
+      btn.style.opacity = isRepeat ? '1' : '0.65';
+      showToast(isRepeat ? 'Ulangi Lagu Aktif' : 'Ulangi Nonaktif');
+    }
+
+    function openFullPlayer() {
+      if (!currentTrack) return;
+      document.getElementById('full-player-sheet').classList.add('sheet-open');
+    }
+
+    function closeFullPlayer() {
+      document.getElementById('full-player-sheet').classList.remove('sheet-open');
+    }
+
+    function loadTrack(track, sourceLabel = 'FYP Pilihan') {
       if (!track || !track.id) return;
       currentTrack = {
         ...track,
         title: decodeEntities(track.title || 'Audio Stream'),
-        channel: decodeEntities(track.channel || 'YouTube NoCookie')
+        channel: decodeEntities(track.channel || 'Artis')
       };
 
       requestWakeLock();
-      document.getElementById('now-playing-card').classList.remove('hidden');
-
       const thumbUrl = track.thumbnail || `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
+
+      // Update Mini Player & Full Player
+      document.getElementById('mini-player').classList.remove('mini-hidden');
+      document.getElementById('mini-title').innerText = currentTrack.title;
+      document.getElementById('mini-channel').innerText = currentTrack.channel;
+      document.getElementById('mini-cover').src = thumbUrl;
+
       document.getElementById('now-title').innerText = currentTrack.title;
       document.getElementById('now-channel').innerText = currentTrack.channel;
+      document.getElementById('full-source-label').innerText = sourceLabel;
       document.getElementById('audio-cover').src = thumbUrl;
       document.getElementById('ambient-bg').style.backgroundImage = `url('${thumbUrl}')`;
       document.getElementById('yt-stream-frame').src = buildNoCookieStreamUrl(currentTrack.id);
 
       isPlaying = true;
       updatePlayIcon(true);
+      updateLikeIcons();
       addToHistory(currentTrack);
     }
 
     function closeNowPlaying() {
       isPlaying = false;
       releaseWakeLock();
-      document.getElementById('now-playing-card').classList.add('hidden');
+      closeFullPlayer();
+      document.getElementById('mini-player').classList.add('mini-hidden');
       document.getElementById('yt-stream-frame').src = 'about:blank';
     }
 
@@ -795,17 +949,22 @@
     }
 
     function playNext() {
+      if (isRepeat && currentTrack) {
+        loadTrack(currentTrack);
+        return;
+      }
       const list = searchResultsData.filter(x => x.kind !== 'channel');
       if (activeTab === 'search' && list.length > 1) {
         const idx = list.findIndex(x => x.id === currentTrack?.id);
         if (idx !== -1) {
-          loadTrack(list[(idx + 1) % list.length]);
+          const nextIdx = isShuffle ? Math.floor(Math.random() * list.length) : (idx + 1) % list.length;
+          loadTrack(list[nextIdx], 'Hasil Pencarian');
           return;
         }
       }
       if (fypItems.length > 0) {
-        currentIndex = (currentIndex + 1) % fypItems.length;
-        loadTrack(fypItems[currentIndex]);
+        currentIndex = isShuffle ? Math.floor(Math.random() * fypItems.length) : (currentIndex + 1) % fypItems.length;
+        loadTrack(fypItems[currentIndex], 'Dibuat Untukmu');
       }
     }
 
@@ -814,13 +973,13 @@
       if (activeTab === 'search' && list.length > 1) {
         const idx = list.findIndex(x => x.id === currentTrack?.id);
         if (idx !== -1) {
-          loadTrack(list[(idx - 1 + list.length) % list.length]);
+          loadTrack(list[(idx - 1 + list.length) % list.length], 'Hasil Pencarian');
           return;
         }
       }
       if (fypItems.length > 0) {
         currentIndex = (currentIndex - 1 + fypItems.length) % fypItems.length;
-        loadTrack(fypItems[currentIndex]);
+        loadTrack(fypItems[currentIndex], 'Dibuat Untukmu');
       }
     }
 
@@ -863,7 +1022,7 @@
       lensEl.style.width = `${btn.offsetWidth}px`;
       lensEl.style.setProperty('--lens-x', `${currentLensX}px`);
       lensEl.style.transform = isPressed
-        ? `translate3d(${currentLensX}px, 0, 0) scale(1.15, 1.18)`
+        ? `translate3d(${currentLensX}px, 0, 0) scale(1.12, 1.15)`
         : `translate3d(${currentLensX}px, 0, 0) scale(1, 1)`;
     }
 
@@ -875,18 +1034,13 @@
         const m = buttonMetrics[i];
         const dist = Math.abs(centerX - m.center);
         const near = dist < m.width * 0.45;
-        if (m.btn.classList.contains('is-under-lens') !== near) {
-          m.btn.classList.toggle('is-under-lens', near);
-        }
-        if (m.btn.classList.contains('is-active') !== near) {
-          m.btn.classList.toggle('is-active', near);
-        }
+        m.btn.classList.toggle('is-under-lens', near);
+        m.btn.classList.toggle('is-active', near);
         if (dist < minDist) {
           minDist = dist;
           closest = m;
         }
       }
-
       return closest ? closest.btn : null;
     }
 
@@ -902,7 +1056,7 @@
       currentLensX = Math.max(minX, Math.min(maxX, rawX));
 
       lensEl.style.setProperty('--lens-x', `${currentLensX}px`);
-      lensEl.style.transform = `translate3d(${currentLensX}px, 0, 0) scale(1.15, 1.18)`;
+      lensEl.style.transform = `translate3d(${currentLensX}px, 0, 0) scale(1.12, 1.15)`;
       highlightItemUnderLens(currentLensX + lensWidth / 2);
     }
 
@@ -912,10 +1066,8 @@
       isSliding = false;
       startX = e.clientX;
       dockEl.setPointerCapture(e.pointerId);
-
       lensEl.classList.remove('is-sliding');
       lensEl.classList.add('is-pressed');
-      lensEl.style.transform = `translate3d(${currentLensX}px, 0, 0) scale(1.15, 1.18)`;
     });
 
     dockEl.addEventListener('pointermove', (e) => {
@@ -925,9 +1077,7 @@
         lensEl.classList.add('is-sliding');
       }
       pendingClientX = e.clientX;
-      if (!rafId) {
-        rafId = requestAnimationFrame(stepSlideFrame);
-      }
+      if (!rafId) rafId = requestAnimationFrame(stepSlideFrame);
     });
 
     function releaseLiquidLens(e) {
@@ -946,11 +1096,8 @@
         : (currentLensX + (lensEl.offsetWidth / 2));
       const targetBtn = highlightItemUnderLens(relX);
 
-      lensEl.classList.remove('is-pressed');
-      lensEl.classList.remove('is-sliding');
-      for (let i = 0; i < buttonMetrics.length; i++) {
-        buttonMetrics[i].btn.classList.remove('is-under-lens');
-      }
+      lensEl.classList.remove('is-pressed', 'is-sliding');
+      buttonMetrics.forEach(m => m.btn.classList.remove('is-under-lens'));
 
       if (targetBtn) {
         switchTab(targetBtn.dataset.tab, true);
@@ -966,10 +1113,7 @@
       const targetBtn = document.getElementById(`nav-${tab}`);
       positionLensToButton(targetBtn);
 
-      for (let i = 0; i < buttonMetrics.length; i++) {
-        const m = buttonMetrics[i];
-        m.btn.classList.toggle('is-active', m.tab === tab);
-      }
+      buttonMetrics.forEach(m => m.btn.classList.toggle('is-active', m.tab === tab));
 
       if (tab === activeTab && !forceSnap) return;
 
@@ -982,14 +1126,9 @@
       nextView.classList.add('view-active');
 
       activeTab = tab;
-    }
-
-    function focusSearchTab() {
-      switchTab('search', true);
-      setTimeout(() => {
-        const input = document.getElementById('search-input');
-        if (input) input.focus();
-      }, 100);
+      if (tab === 'search') {
+        setTimeout(() => document.getElementById('search-input')?.focus(), 100);
+      }
     }
 
     function updateLoadMoreButton() {
@@ -997,27 +1136,54 @@
       if (btn) btn.classList.toggle('hidden', !nextPageToken);
     }
 
-    function renderFYPList(items) {
+    /* === RENDER SPOTIFY HOME (QUICK PICKS + HORIZONTAL SHELF) === */
+    function renderHomeContent(items) {
       fypItems = items;
-      const container = document.getElementById('fyp-list');
-      container.innerHTML = items.map((item, idx) => `
-        <div onclick="currentIndex=${idx}; loadTrack(fypItems[${idx}])" class="liquid-card rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer hover:scale-[1.01]">
-          <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}" alt="" loading="lazy" decoding="async" class="w-14 h-14 rounded-full object-cover shrink-0 border border-white/20" />
+      const quickGrid = document.getElementById('quick-picks-grid');
+      const shelfForYou = document.getElementById('shelf-for-you');
+
+      // 6 Quick Picks 2 kolom ala Spotify
+      quickGrid.innerHTML = items.slice(0, 6).map((item, idx) => `
+        <div onclick="currentIndex=${idx}; loadTrack(fypItems[${idx}], 'Pilihan Cepat')"
+          class="liquid-card rounded-xl overflow-hidden flex items-center gap-2.5 cursor-pointer pr-2">
+          <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}"
+            alt="" loading="lazy" class="w-13 h-13 w-[52px] h-[52px] object-cover shrink-0" />
+          <p class="text-xs font-bold line-clamp-2 leading-tight">${escapeHtml(decodeEntities(item.title))}</p>
+        </div>
+      `).join('');
+
+      // Horizontal Shelf Cards ala Spotify
+      shelfForYou.innerHTML = items.map((item, idx) => `
+        <div onclick="currentIndex=${idx}; loadTrack(fypItems[${idx}], 'Dibuat Untukmu')"
+          class="liquid-card rounded-2xl p-2.5 w-36 shrink-0 cursor-pointer space-y-2 group">
+          <div class="relative">
+            <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}"
+              alt="" loading="lazy" class="w-full aspect-square rounded-xl object-cover border border-white/20" />
+            <div class="spotify-play-btn w-9 h-9 rounded-full flex items-center justify-center absolute bottom-2 right-2 shadow-lg">
+              <svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
           <div class="min-w-0">
-            <h3 class="text-xs font-semibold line-clamp-2">${escapeHtml(decodeEntities(item.title))}</h3>
-            <p class="text-[11px] opacity-55 truncate mt-0.5">${escapeHtml(decodeEntities(item.channel))}</p>
+            <h3 class="text-xs font-bold line-clamp-1">${escapeHtml(decodeEntities(item.title))}</h3>
+            <p class="text-[11px] opacity-60 truncate mt-0.5">${escapeHtml(decodeEntities(item.channel))}</p>
           </div>
         </div>
       `).join('');
     }
 
-    async function loadFYP(rotateQuery = false) {
+    async function selectHomeFilter(label, query, btnEl) {
+      document.querySelectorAll('.home-chip').forEach(c => c.classList.remove('chip-active'));
+      if (btnEl) btnEl.classList.add('chip-active');
+      await loadFYP(false, query);
+    }
+
+    async function loadFYP(rotateQuery = false, customQuery = null) {
       const statusEl = document.getElementById('fyp-status');
       if (rotateQuery) {
         fypQueryIdx = (fypQueryIdx + 1) % fypQueries.length;
       }
-      const query = fypQueries[fypQueryIdx];
-      statusEl.innerText = `Memuat FYP (${query})...`;
+      const query = customQuery || fypQueries[fypQueryIdx];
+      statusEl.innerText = `Memuat (${query})...`;
 
       try {
         const res = await fetch('/api/youtube?' + new URLSearchParams({ q: query }).toString());
@@ -1026,7 +1192,7 @@
 
         const videos = (data.items || [])
           .filter(v => (v.kind || 'video') === 'video' && (v.id || v.videoId))
-          .slice(0, 8)
+          .slice(0, 10)
           .map(v => ({
             kind: 'video',
             id: v.id || v.videoId,
@@ -1037,38 +1203,49 @@
           }));
 
         if (!videos.length) throw new Error('Kosong');
-        renderFYPList(videos);
-        statusEl.innerText = `${videos.length} pilihan FYP`;
+        renderHomeContent(videos);
+        statusEl.innerText = '';
       } catch (err) {
-        statusEl.innerText = `API FYP belum aktif (${err.message}). Buka tab Jelajah untuk mencari atau tempel link.`;
-        renderFYPList([]);
+        statusEl.innerText = `Mode offline/API belum aktif (${err.message}). Buka tab Search untuk cari lagu atau tempel link.`;
+        renderHomeContent([]);
       }
     }
 
+    /* === RENDER SEARCH === */
     function renderSearchResults(items, append = false) {
       const resultsEl = document.getElementById('search-results');
+      const browseEl = document.getElementById('browse-categories');
       searchResultsData = append ? [...searchResultsData, ...items] : items;
+
+      if (browseEl) {
+        browseEl.classList.toggle('hidden', searchResultsData.length > 0);
+      }
 
       resultsEl.innerHTML = searchResultsData.map((item, idx) => {
         const isChannel = item.kind === 'channel';
         const titleClean = decodeEntities(item.title);
         const channelClean = decodeEntities(item.channel);
         return `
-          <div onclick="playSearchResult(${idx})" class="liquid-card rounded-2xl p-2.5 flex items-center justify-between gap-3 cursor-pointer hover:scale-[1.01]">
+          <div onclick="playSearchResult(${idx})" class="liquid-card rounded-2xl p-2.5 flex items-center justify-between gap-3 cursor-pointer">
             <div class="flex items-center gap-3 min-w-0">
               <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}"
-                alt="" loading="lazy" decoding="async" class="w-11 h-11 rounded-full object-cover shrink-0 border border-white/20" />
+                alt="" loading="lazy" class="w-12 h-12 ${isChannel ? 'rounded-full' : 'rounded-xl'} object-cover shrink-0 border border-white/25" />
               <div class="min-w-0">
-                <p class="text-xs font-semibold truncate">${escapeHtml(titleClean)}</p>
-                <p class="text-[11px] opacity-55 truncate">${isChannel ? 'Channel' : escapeHtml(channelClean)}</p>
+                <p class="text-xs font-bold truncate">${escapeHtml(titleClean)}</p>
+                <p class="text-[11px] opacity-60 truncate mt-0.5">${isChannel ? 'Artis / Channel' : `Lagu • ${escapeHtml(channelClean)}`}</p>
               </div>
             </div>
-            <span class="liquid-pill px-2.5 py-1 rounded-full text-[11px] shrink-0">${isChannel ? 'Buka' : 'Putar'}</span>
+            <span class="liquid-pill px-3 py-1 rounded-full text-[11px] font-bold shrink-0">${isChannel ? 'Buka' : 'Putar'}</span>
           </div>
         `;
       }).join('');
 
       updateLoadMoreButton();
+    }
+
+    async function quickGenreSearch(q) {
+      document.getElementById('search-input').value = q;
+      await runYoutubeSearch(q, '', false);
     }
 
     async function loadChannelVideos(channelId, channelName, token = '', append = false) {
@@ -1107,7 +1284,7 @@
 
         nextPageToken = data.nextPageToken || '';
         renderSearchResults(items, append);
-        statusEl.innerText = searchResultsData.length ? `${searchResultsData.length} audio` : `Tidak ada audio di ${cleanName}.`;
+        statusEl.innerText = searchResultsData.length ? `${searchResultsData.length} lagu` : `Tidak ada lagu di ${cleanName}.`;
       } catch (err) {
         statusEl.innerText = `Gagal memuat channel (${err.message})`;
       }
@@ -1117,6 +1294,8 @@
       document.getElementById('channel-banner').classList.add('hidden');
       document.getElementById('search-status').classList.add('hidden');
       document.getElementById('search-results').innerHTML = '';
+      document.getElementById('browse-categories').classList.remove('hidden');
+      searchResultsData = [];
       nextPageToken = '';
       updateLoadMoreButton();
     }
@@ -1125,7 +1304,7 @@
       if (!currentTrack) return;
       if (currentTrack.channelId) {
         await loadChannelVideos(currentTrack.channelId, currentTrack.channel);
-      } else if (currentTrack.channel && currentTrack.channel !== 'Direct Link') {
+      } else if (currentTrack.channel) {
         switchTab('search', true);
         document.getElementById('search-input').value = currentTrack.channel;
         await runYoutubeSearch(currentTrack.channel, '', false);
@@ -1142,7 +1321,7 @@
       if (moreBtn) moreBtn.disabled = true;
 
       statusEl.classList.remove('hidden');
-      statusEl.innerText = 'Mencari...';
+      statusEl.innerText = 'Mencari di katalog...';
 
       if (!append) {
         nextPageToken = '';
@@ -1167,7 +1346,7 @@
 
         nextPageToken = data.nextPageToken || '';
         renderSearchResults(items, append);
-        statusEl.innerText = searchResultsData.length ? `${searchResultsData.length} hasil` : 'Tidak ada hasil.';
+        statusEl.innerText = searchResultsData.length ? `Hasil teratas (${searchResultsData.length})` : 'Tidak ada hasil ditemukan.';
       } catch (err) {
         statusEl.innerText = `Gagal mencari (${err.message})`;
         if (!append) renderSearchResults([], false);
@@ -1189,7 +1368,10 @@
     async function handleSearch(e) {
       if (e && typeof e.preventDefault === 'function') e.preventDefault();
       const q = document.getElementById('search-input').value.trim();
-      if (!q) return;
+      if (!q) {
+        clearChannelView();
+        return;
+      }
 
       document.getElementById('channel-banner').classList.add('hidden');
 
@@ -1198,7 +1380,7 @@
         document.getElementById('search-status').classList.add('hidden');
         nextPageToken = '';
         updateLoadMoreButton();
-        loadTrack({ id: ytMatch[1], title: `Track (${ytMatch[1]})`, channel: 'youtube-nocookie.com', channelId: '' });
+        loadTrack({ id: ytMatch[1], title: `Track (${ytMatch[1]})`, channel: 'Direct Link', channelId: '' }, 'Tautan Langsung');
         return;
       }
 
@@ -1211,21 +1393,70 @@
       if (item.kind === 'channel') {
         loadChannelVideos(item.id, item.title);
       } else {
-        loadTrack(item);
+        loadTrack(item, 'Hasil Pencarian');
       }
     }
 
-    function addToHistory(track) {
-      playHistory = [track, ...playHistory.filter(t => t.id !== track.id)].slice(0, 6);
-      document.getElementById('history-list').innerHTML = playHistory.map((item, idx) => `
-        <div onclick="loadTrack(playHistory[${idx}])" class="liquid-pill rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer">
-          <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/default.jpg`)}" loading="lazy" decoding="async" class="w-10 h-10 rounded-full object-cover" />
-          <div class="min-w-0">
-            <p class="text-xs font-medium truncate">${escapeHtml(decodeEntities(item.title))}</p>
-            <p class="text-[10px] opacity-55">${escapeHtml(decodeEntities(item.channel))}</p>
+    /* === LIBRARY & HISTORY === */
+    function setLibraryTab(tab, btnEl) {
+      currentLibraryTab = tab;
+      document.querySelectorAll('.lib-chip').forEach(c => c.classList.remove('chip-active'));
+      if (btnEl) btnEl.classList.add('chip-active');
+      document.getElementById('liked-banner').classList.toggle('hidden', tab !== 'liked');
+      renderLibrary();
+    }
+
+    function playLikedCollection() {
+      if (!likedTracks.length) {
+        showToast('Belum ada lagu yang disukai');
+        return;
+      }
+      loadTrack(likedTracks[0], 'Lagu yang Disukai');
+    }
+
+    function renderLibrary() {
+      const list = currentLibraryTab === 'liked' ? likedTracks : playHistory;
+      const container = document.getElementById('library-list');
+      document.getElementById('liked-subtitle').innerText = `${likedTracks.length} lagu tersimpan`;
+      document.getElementById('library-count').innerText = `${list.length} lagu`;
+
+      // Update Home Recent Shelf
+      const recentWrap = document.getElementById('recent-shelf-wrap');
+      const recentShelf = document.getElementById('shelf-recent');
+      if (playHistory.length > 0) {
+        recentWrap.classList.remove('hidden');
+        recentShelf.innerHTML = playHistory.slice(0, 8).map((item, idx) => `
+          <div onclick="loadTrack(playHistory[${idx}], 'Baru Saja Diputar')" class="liquid-card rounded-2xl p-2 w-28 shrink-0 cursor-pointer space-y-1.5">
+            <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}" loading="lazy" class="w-full aspect-square rounded-xl object-cover" />
+            <p class="text-[11px] font-bold truncate">${escapeHtml(decodeEntities(item.title))}</p>
           </div>
+        `).join('');
+      }
+
+      if (!list.length) {
+        container.innerHTML = `<p class="text-xs opacity-55 px-1 py-4 text-center">${currentLibraryTab === 'liked' ? 'Ketuk ikon hati pada lagu untuk menyimpannya di sini.' : 'Belum ada riwayat lagu yang diputar.'}</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map((item, idx) => `
+        <div onclick="loadTrack(${currentLibraryTab === 'liked' ? 'likedTracks' : 'playHistory'}[${idx}], '${currentLibraryTab === 'liked' ? 'Lagu yang Disukai' : 'Riwayat Putar'}')"
+          class="liquid-card rounded-2xl p-2.5 flex items-center justify-between gap-3 cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}" loading="lazy" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/20" />
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate">${escapeHtml(decodeEntities(item.title))}</p>
+              <p class="text-[11px] opacity-60 truncate">${escapeHtml(decodeEntities(item.channel))}</p>
+            </div>
+          </div>
+          <span class="liquid-pill px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0">Putar</span>
         </div>
       `).join('');
+    }
+
+    function addToHistory(track) {
+      playHistory = [track, ...playHistory.filter(t => t.id !== track.id)].slice(0, 15);
+      localStorage.setItem('airrfyx_history', JSON.stringify(playHistory));
+      renderLibrary();
     }
 
     let toastTimer;
@@ -1234,9 +1465,10 @@
       el.innerText = msg;
       el.classList.remove('opacity-0');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2500);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
     }
 
+    renderLibrary();
     loadFYP(false);
     window.addEventListener('load', () => {
       refreshMetrics();
