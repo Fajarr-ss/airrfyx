@@ -312,7 +312,6 @@
       transform: translateY(-50%) scale(1.22);
     }
 
-    /* Mini seek rail */
     .mini-scrub-track {
       position: relative;
       height: 10px;
@@ -379,6 +378,37 @@
       transition: transform 0.5s var(--ios-spring);
     }
     .paused .cover-art { transform: scale(0.88); }
+
+    /* ---------- Modal Ganti Nama ---------- */
+    #name-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(4, 10, 18, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s var(--ios-ease);
+    }
+    #name-modal.modal-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #name-modal .modal-box {
+      width: 100%;
+      max-width: 380px;
+      border-radius: 26px;
+      transform: scale(0.94) translateY(8px);
+      transition: transform 0.28s var(--ios-spring);
+    }
+    #name-modal.modal-open .modal-box {
+      transform: scale(1) translateY(0);
+    }
 
     /* ---------- Floating Liquid Glass Tab Dock ---------- */
     .liquid-dock-shell {
@@ -485,19 +515,26 @@
 
     <header class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-full sky-play-btn flex items-center justify-center font-extrabold text-xs shrink-0">
-          A
-        </div>
+        <button type="button" onclick="openNameModal()" aria-label="Ganti nama profil"
+          class="w-8 h-8 rounded-full sky-play-btn flex items-center justify-center font-extrabold text-xs shrink-0">
+          <span id="avatar-initial">A</span>
+        </button>
         <div class="min-w-0">
-          <h1 id="greeting-text" class="font-extrabold text-lg sm:text-xl tracking-tight truncate">Selamat Siang</h1>
+          <h1 id="greeting-text" class="font-extrabold text-base sm:text-lg tracking-tight truncate">Selamat Siang</h1>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="installApp()" id="install-btn" class="liquid-pill px-3 py-1.5 rounded-full text-[11px] font-semibold">
+        <button type="button" onclick="openNameModal()" class="liquid-pill px-2.5 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1">
+          <svg class="w-3 h-3 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+          </svg>
+          <span id="header-username" class="max-w-[74px] truncate">Airrfyx</span>
+        </button>
+        <button type="button" onclick="installApp()" id="install-btn" class="liquid-pill px-3 py-1.5 rounded-full text-[11px] font-semibold">
           Install
         </button>
-        <button onclick="toggleTheme()" class="liquid-pill px-3 py-1.5 rounded-full text-[11px] font-semibold">
+        <button type="button" onclick="toggleTheme()" class="liquid-pill px-3 py-1.5 rounded-full text-[11px] font-semibold">
           <span id="theme-label">Dark</span>
         </button>
       </div>
@@ -507,22 +544,29 @@
       <!-- ==================== TAB 1: HOME ==================== -->
       <section id="view-home" class="tab-view view-active space-y-6">
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          <button type="button" onclick="selectHomeFilter('Semua', 'lagu hits indonesia terbaru', this)" class="home-chip liquid-pill chip-active px-3.5 py-1.5 rounded-full text-xs shrink-0">Semua</button>
-          <button type="button" onclick="selectHomeFilter('Musik', 'pop indonesia viral terbaru', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">Musik</button>
-          <button type="button" onclick="selectHomeFilter('Chill', 'indie chill lofi indonesia', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">Chill</button>
-          <button type="button" onclick="selectHomeFilter('Galau', 'lagu galau indonesia terpopuler', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">Galau</button>
-          <button type="button" onclick="selectHomeFilter('Mood Booster', 'upbeat pop hits playlist', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">Mood Booster</button>
+          <button type="button" data-genre="Semua" onclick="selectHomeFilter('Semua', 'lagu hits indonesia terbaru', this)" class="home-chip liquid-pill chip-active px-3.5 py-1.5 rounded-full text-xs shrink-0">Semua</button>
+          <button type="button" data-genre="Pop" onclick="selectHomeFilter('Pop', 'pop indonesia viral terbaru', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">Pop</button>
+          <button type="button" data-genre="Chill" onclick="selectHomeFilter('Chill', 'indie chill lofi indonesia', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">Chill</button>
+          <button type="button" data-genre="Galau" onclick="selectHomeFilter('Galau', 'lagu galau indonesia terpopuler', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">Galau</button>
+          <button type="button" data-genre="Mood Booster" onclick="selectHomeFilter('Mood Booster', 'upbeat pop hits playlist', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">Mood Booster</button>
+          <button type="button" data-genre="R&B / Soul" onclick="selectHomeFilter('R&B / Soul', 'r&b soul mix chill', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">R&amp;B / Soul</button>
+          <button type="button" data-genre="Rock / Indie" onclick="selectHomeFilter('Rock / Indie', 'indie rock alternatif indonesia', this)" class="home-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0">Rock / Indie</button>
         </div>
 
         <div class="space-y-2.5">
           <div id="quick-picks-grid" class="grid grid-cols-2 gap-2.5"></div>
-          <p id="fyp-status" class="text-[11px] opacity-65 px-0.5">Menyiapkan rekomendasi untukmu...</p>
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <p id="fyp-status" class="text-[11px] opacity-70 truncate">Menyiapkan FYP sesuai selera terakhirmu...</p>
+            <span id="detected-genre-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-400/20 text-sky-300 border border-sky-300/30 shrink-0">
+              Genre: Semua
+            </span>
+          </div>
         </div>
 
         <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="font-extrabold text-lg tracking-tight">Dibuat Untukmu</h2>
-            <button type="button" onclick="loadFYP(true)" class="text-xs font-semibold text-sky-400 hover:opacity-85">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="for-you-heading" class="font-extrabold text-lg tracking-tight truncate">Dibuat Untukmu</h2>
+            <button type="button" onclick="loadFYP(true)" class="text-xs font-semibold text-sky-400 hover:opacity-85 shrink-0">
               Segarkan
             </button>
           </div>
@@ -578,16 +622,16 @@
               <span class="text-[11px] opacity-80">Hits teratas hari ini</span>
             </button>
             <button type="button" onclick="quickGenreSearch('indie folk indonesia')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(125,211,252,0.36), rgba(3,105,161,0.24));">
-              <span class="font-extrabold text-base">Indie & Senja</span>
-              <span class="text-[11px] opacity-80">Akustik & santai</span>
+              <span class="font-extrabold text-base">Indie &amp; Senja</span>
+              <span class="text-[11px] opacity-80">Akustik &amp; santai</span>
             </button>
             <button type="button" onclick="quickGenreSearch('hip hop r&b chill')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(14,165,233,0.40), rgba(15,23,42,0.32));">
-              <span class="font-extrabold text-base">Hip-Hop & R&B</span>
-              <span class="text-[11px] opacity-80">Beat & groove</span>
+              <span class="font-extrabold text-base">Hip-Hop &amp; R&amp;B</span>
+              <span class="text-[11px] opacity-80">Beat &amp; groove</span>
             </button>
             <button type="button" onclick="quickGenreSearch('lofi study beats chill')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(186,230,253,0.36), rgba(30,64,175,0.24));">
-              <span class="font-extrabold text-base">Fokus & Lo-Fi</span>
-              <span class="text-[11px] opacity-80">Teman kerja & belajar</span>
+              <span class="font-extrabold text-base">Fokus &amp; Lo-Fi</span>
+              <span class="text-[11px] opacity-80">Teman kerja &amp; belajar</span>
             </button>
           </div>
         </div>
@@ -603,18 +647,23 @@
 
       <!-- ==================== TAB 3: LIBRARY ==================== -->
       <section id="view-library" class="tab-view view-hidden space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="font-extrabold text-2xl tracking-tight">Koleksi Kamu</h2>
-          <span class="text-xs opacity-65 font-medium" id="library-count">0 lagu</span>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-extrabold text-2xl tracking-tight">Koleksi <span id="library-owner-name" class="text-sky-400">Kamu</span></h2>
+          <button type="button" onclick="openNameModal()" class="liquid-pill px-3 py-1 rounded-full text-[11px] font-semibold">
+            Ganti Nama
+          </button>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="setLibraryTab('liked', this)" class="lib-chip liquid-pill chip-active px-3.5 py-1.5 rounded-full text-xs">
-            Lagu Disukai
-          </button>
-          <button type="button" onclick="setLibraryTab('history', this)" class="lib-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium">
-            Riwayat Putar
-          </button>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="setLibraryTab('liked', this)" class="lib-chip liquid-pill chip-active px-3.5 py-1.5 rounded-full text-xs">
+              Lagu Disukai
+            </button>
+            <button type="button" onclick="setLibraryTab('history', this)" class="lib-chip liquid-pill px-3.5 py-1.5 rounded-full text-xs font-medium">
+              Riwayat Putar
+            </button>
+          </div>
+          <span class="text-xs opacity-65 font-medium" id="library-count">0 lagu</span>
         </div>
 
         <div id="liked-banner" class="liquid-card rounded-3xl p-4 flex items-center justify-between gap-3" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.38), rgba(14, 165, 233, 0.22));">
@@ -639,7 +688,40 @@
     </main>
   </div>
 
-  <!-- ==================== MINI PLAYER (DENGAN GESER DETIK/MENIT) ==================== -->
+  <!-- ==================== MODAL GANTI NAMA ==================== -->
+  <div id="name-modal" onclick="if(event.target===this)closeNameModal()">
+    <div class="modal-box liquid-card p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-wider font-bold text-sky-400">Profil Pendengar</p>
+          <h3 class="font-extrabold text-lg tracking-tight">Ganti Nama</h3>
+        </div>
+        <button type="button" onclick="closeNameModal()" aria-label="Tutup modal ganti nama" class="liquid-pill w-8 h-8 rounded-full flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveUserName(event)" class="space-y-3.5">
+        <div>
+          <label for="name-input" class="block text-xs font-semibold opacity-75 mb-1.5">Nama panggilanmu</label>
+          <input id="name-input" type="text" maxlength="24" required placeholder="Masukkan namamu..."
+            class="liquid-pill w-full px-4 py-2.5 rounded-2xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-400" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeNameModal()" class="liquid-pill px-4 py-2 rounded-full text-xs font-semibold opacity-80">
+            Batal
+          </button>
+          <button type="submit" class="sky-play-btn px-5 py-2 rounded-full text-xs font-bold">
+            Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MINI PLAYER ==================== -->
   <div id="mini-player" class="mini-hidden liquid-card cursor-pointer" onclick="openFullPlayer()">
     <div class="px-3 py-2.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -669,7 +751,7 @@
     </div>
   </div>
 
-  <!-- ==================== FULL PLAYER SHEET (GESER MENIT & DETIK) ==================== -->
+  <!-- ==================== FULL PLAYER SHEET ==================== -->
   <div id="full-player-sheet">
     <div class="max-w-lg mx-auto min-h-screen px-5 pt-5 pb-10 flex flex-col justify-between gap-6">
       <div class="flex items-center justify-between">
@@ -708,7 +790,6 @@
           </button>
         </div>
 
-        <!-- Bar Geser Menit & Detik -->
         <div class="space-y-1">
           <div id="full-scrub" class="scrub-track" role="slider" aria-label="Geser posisi waktu lagu" tabindex="0">
             <div class="scrub-rail">
@@ -731,7 +812,6 @@
           </div>
         </div>
 
-        <!-- Playback Controls -->
         <div class="flex items-center justify-between pt-1">
           <button type="button" id="shuffle-btn" onclick="toggleShuffle()" aria-label="Acak" class="w-10 h-10 rounded-full flex items-center justify-center opacity-70">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -801,14 +881,44 @@
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 liquid-card px-4 py-2 rounded-full text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <script>
-    const fypQueries = [
+    const GENRE_PROFILES = {
+      'Chill': {
+        queries: ['indie chill lofi indonesia', 'lofi chill acoustic music', 'senja indie santai playlist'],
+        keywords: ['chill', 'lofi', 'lo-fi', 'santai', 'senja', 'acoustic', 'akustik', 'relax', 'sleep', 'mellow', 'ambient']
+      },
+      'Galau': {
+        queries: ['lagu galau indonesia terpopuler', 'ballad sedih indonesia terbaru', 'lagu mellow patah hati'],
+        keywords: ['galau', 'sedih', 'sakit hati', 'pisah', 'kecewa', 'tangis', 'mellow', 'sad', 'heartbreak', 'rindu', 'luka']
+      },
+      'Mood Booster': {
+        queries: ['upbeat pop hits playlist', 'lagu semangat dance pop', 'party pop hits terbaru'],
+        keywords: ['upbeat', 'dance', 'party', 'semangat', 'joget', 'remix', 'disco', 'fun', 'summer', 'energetic', 'boost']
+      },
+      'R&B / Soul': {
+        queries: ['r&b soul mix chill', 'indonesia r&b soul terbaru', 'neo soul smooth r&b'],
+        keywords: ['r&b', 'rnb', 'soul', 'groove', 'funk', 'jazzy', 'jazz', 'smooth']
+      },
+      'Rock / Indie': {
+        queries: ['indie rock alternatif indonesia', 'alternative rock hits playlist', 'band indie indonesia'],
+        keywords: ['rock', 'indie', 'band', 'punk', 'alternative', 'alternatif', 'grunge', 'guitar']
+      },
+      'Pop': {
+        queries: ['pop indonesia viral terbaru', 'pop hits playlist', 'lagu pop terpopuler'],
+        keywords: ['pop', 'viral', 'hits', 'top', 'chart', 'official mv', 'official lyric']
+      }
+    };
+
+    const fallbackQueries = [
       'lagu hits indonesia terbaru',
       'pop indonesia viral terbaru',
-      'indie chill music indonesia',
+      'indie chill lofi indonesia',
       'r&b soul mix'
     ];
+
     let fypQueryIdx = 0;
     let fypItems = [];
+    let lastPlayedGenrePref = JSON.parse(localStorage.getItem('airrfyx_last_genre') || 'null');
+    let userName = localStorage.getItem('airrfyx_username') || 'Airrfyx';
 
     let isPlaying = false;
     let isShuffle = false;
@@ -826,11 +936,98 @@
     let deferredInstallPrompt = null;
     let wakeLockSentinel = null;
 
-    // State waktu & geser menit/detik
     let currentSec = 0;
     let durationSec = 210;
     let isScrubbing = false;
     let timeTickInterval = null;
+
+    /* === FITUR GANTI NAMA & SAPAAN === */
+    function renderUserProfile() {
+      const clean = (userName || 'Airrfyx').trim() || 'Airrfyx';
+      userName = clean;
+      const initial = clean.charAt(0).toUpperCase() || 'A';
+
+      const hour = new Date().getHours();
+      let greet = 'Selamat Malam';
+      if (hour >= 4 && hour < 11) greet = 'Selamat Pagi';
+      else if (hour >= 11 && hour < 15) greet = 'Selamat Siang';
+      else if (hour >= 15 && hour < 19) greet = 'Selamat Sore';
+
+      document.getElementById('greeting-text').innerText = `${greet}, ${clean}`;
+      document.getElementById('header-username').innerText = clean;
+      document.getElementById('avatar-initial').innerText = initial;
+      document.getElementById('library-owner-name').innerText = clean;
+    }
+
+    function openNameModal() {
+      const modal = document.getElementById('name-modal');
+      const input = document.getElementById('name-input');
+      input.value = userName;
+      modal.classList.add('modal-open');
+      setTimeout(() => {
+        input.focus();
+        input.select();
+      }, 80);
+    }
+
+    function closeNameModal() {
+      document.getElementById('name-modal').classList.remove('modal-open');
+    }
+
+    function saveUserName(e) {
+      e.preventDefault();
+      const input = document.getElementById('name-input');
+      const nextName = (input.value || '').trim();
+      if (!nextName) return;
+      userName = nextName.slice(0, 24);
+      localStorage.setItem('airrfyx_username', userName);
+      renderUserProfile();
+      closeNameModal();
+      showToast(`Nama diubah menjadi ${userName}`);
+    }
+
+    /* === DETEKSI GENRE LAGU TERAKHIR DISETEL === */
+    function detectGenreFromTrack(track, explicitGenre = '') {
+      if (explicitGenre && GENRE_PROFILES[explicitGenre]) {
+        return {
+          genre: explicitGenre,
+          queries: GENRE_PROFILES[explicitGenre].queries,
+          sourceTitle: track?.title || explicitGenre
+        };
+      }
+      const hay = `${track?.title || ''} ${track?.channel || ''}`.toLowerCase();
+      for (const [genre, profile] of Object.entries(GENRE_PROFILES)) {
+        if (profile.keywords.some(kw => hay.includes(kw))) {
+          return {
+            genre,
+            queries: profile.queries,
+            sourceTitle: track?.title || genre
+          };
+        }
+      }
+      const artistQuery = track?.channel && track.channel !== 'Direct Link'
+        ? `${track.channel} lagu terbaru`
+        : 'lagu hits indonesia terbaru';
+      return {
+        genre: 'Pop',
+        queries: [artistQuery, ...GENRE_PROFILES['Pop'].queries],
+        sourceTitle: track?.title || 'Lagu Terakhir'
+      };
+    }
+
+    function syncGenreChipsUI(genreName) {
+      document.querySelectorAll('.home-chip').forEach(btn => {
+        btn.classList.toggle('chip-active', btn.dataset.genre === genreName);
+      });
+      const badge = document.getElementById('detected-genre-badge');
+      if (badge) badge.innerText = `Genre: ${genreName || 'Semua'}`;
+      const heading = document.getElementById('for-you-heading');
+      if (heading) {
+        heading.innerText = genreName && genreName !== 'Semua'
+          ? `FYP ${genreName} Untukmu`
+          : 'Dibuat Untukmu';
+      }
+    }
 
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(sec || 0));
@@ -933,7 +1130,6 @@
       el.addEventListener('pointerup', finishScrub);
       el.addEventListener('pointercancel', finishScrub);
 
-      // Dukungan panah kiri/kanan pada keyboard (lompat 5 detik)
       el.addEventListener('keydown', (e) => {
         if (!currentTrack) return;
         if (e.key === 'ArrowRight') {
@@ -948,15 +1144,6 @@
 
     setupScrubElement(document.getElementById('full-scrub'), false);
     setupScrubElement(document.getElementById('mini-scrub'), true);
-
-    (function setDynamicGreeting() {
-      const hour = new Date().getHours();
-      let greet = 'Selamat Malam';
-      if (hour >= 4 && hour < 11) greet = 'Selamat Pagi';
-      else if (hour >= 11 && hour < 15) greet = 'Selamat Siang';
-      else if (hour >= 15 && hour < 19) greet = 'Selamat Sore';
-      document.getElementById('greeting-text').innerText = greet;
-    })();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -1015,7 +1202,6 @@
       } catch (_) {}
     }
 
-    // Sinkronisasi waktu asli dari YouTube IFrame postMessage jika tersedia
     window.addEventListener('message', (event) => {
       if (!event.data) return;
       try {
@@ -1118,13 +1304,25 @@
       document.getElementById('full-player-sheet').classList.remove('sheet-open');
     }
 
-    function loadTrack(track, sourceLabel = 'FYP Pilihan') {
+    function loadTrack(track, sourceLabel = 'FYP Pilihan', explicitGenre = '') {
       if (!track || !track.id) return;
       currentTrack = {
         ...track,
         title: decodeEntities(track.title || 'Audio Stream'),
         channel: decodeEntities(track.channel || 'Artis')
       };
+
+      // Perbarui preferensi FYP berdasarkan genre lagu yang disetel user
+      const detected = detectGenreFromTrack(currentTrack, explicitGenre);
+      lastPlayedGenrePref = {
+        genre: detected.genre,
+        queries: detected.queries,
+        sourceTitle: currentTrack.title
+      };
+      localStorage.setItem('airrfyx_last_genre', JSON.stringify(lastPlayedGenrePref));
+      fypQueryIdx = 0;
+      syncGenreChipsUI(detected.genre);
+      loadFYP(false);
 
       currentSec = 0;
       durationSec = track.durationSec || 210;
@@ -1399,16 +1597,43 @@
     async function selectHomeFilter(label, query, btnEl) {
       document.querySelectorAll('.home-chip').forEach(c => c.classList.remove('chip-active'));
       if (btnEl) btnEl.classList.add('chip-active');
+
+      const profileQueries = GENRE_PROFILES[label]?.queries || [query];
+      lastPlayedGenrePref = {
+        genre: label,
+        queries: profileQueries,
+        sourceTitle: `Filter ${label}`
+      };
+      localStorage.setItem('airrfyx_last_genre', JSON.stringify(lastPlayedGenrePref));
+      fypQueryIdx = 0;
+      syncGenreChipsUI(label);
       await loadFYP(false, query);
+    }
+
+    function getActiveFypQueries() {
+      if (lastPlayedGenrePref && Array.isArray(lastPlayedGenrePref.queries) && lastPlayedGenrePref.queries.length > 0) {
+        return lastPlayedGenrePref.queries;
+      }
+      if (playHistory.length > 0) {
+        const detected = detectGenreFromTrack(playHistory[0]);
+        return detected.queries;
+      }
+      return fallbackQueries;
     }
 
     async function loadFYP(rotateQuery = false, customQuery = null) {
       const statusEl = document.getElementById('fyp-status');
+      const pool = getActiveFypQueries();
       if (rotateQuery) {
-        fypQueryIdx = (fypQueryIdx + 1) % fypQueries.length;
+        fypQueryIdx = (fypQueryIdx + 1) % pool.length;
       }
-      const query = customQuery || fypQueries[fypQueryIdx];
-      statusEl.innerText = `Memuat (${query})...`;
+      const query = customQuery || pool[fypQueryIdx % pool.length];
+      const genreLabel = lastPlayedGenrePref?.genre || 'Semua';
+
+      syncGenreChipsUI(genreLabel);
+      statusEl.innerText = lastPlayedGenrePref?.sourceTitle
+        ? `FYP dari lagu terakhir: "${lastPlayedGenrePref.sourceTitle}" (${query})`
+        : `Memuat (${query})...`;
 
       try {
         const res = await fetch('/api/youtube?' + new URLSearchParams({ q: query }).toString());
@@ -1429,7 +1654,6 @@
 
         if (!videos.length) throw new Error('Kosong');
         renderHomeContent(videos);
-        statusEl.innerText = '';
       } catch (err) {
         statusEl.innerText = `API FYP belum aktif (${err.message}). Buka tab Search untuk cari lagu atau tempel link.`;
         renderHomeContent([]);
@@ -1690,6 +1914,7 @@
       toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
     }
 
+    renderUserProfile();
     updateScrubUI(0, durationSec);
     renderLibrary();
     loadFYP(false);
