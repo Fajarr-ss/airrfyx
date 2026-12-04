@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090710" />
+  <meta name="theme-color" content="#070d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Airrfyx" />
@@ -13,90 +13,96 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-base: #0c0914;
+      --bg-base: #070c14;
       --text-main: #ffffff;
-      --text-sub: rgba(255, 255, 255, 0.66);
-      --accent: #1ed760;
+      --text-sub: rgba(255, 255, 255, 0.68);
+      --accent: #38bdf8;
+      --accent-bright: #7dd3fc;
+      --accent-deep: #0284c7;
+      --accent-ink: #041522;
 
-      /* Pencahayaan kaca ala Liquid-Glass-on-the-Web */
-      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(165, 145, 215, 0.08) 48%, rgba(255, 255, 255, 0.16) 100%);
-      --glass-border: rgba(255, 255, 255, 0.44);
-      --glass-edge: rgba(12, 8, 22, 0.56);
+      /* Pencahayaan kaca + nuansa biru muda */
+      --glass-bg: linear-gradient(155deg, rgba(224, 246, 255, 0.24) 0%, rgba(56, 189, 248, 0.09) 48%, rgba(255, 255, 255, 0.16) 100%);
+      --glass-border: rgba(186, 230, 253, 0.46);
+      --glass-edge: rgba(4, 15, 28, 0.58);
       --glass-shadow:
         0 0 0 1px var(--glass-edge),
         0 18px 34px -12px rgba(0, 0, 0, 0.68),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.82),
-        inset 0 -1.5px 1px rgba(255, 255, 255, 0.34),
-        inset 1px 0 1.5px rgba(255, 245, 220, 0.28),
-        inset -1px 0 1.5px rgba(175, 155, 255, 0.28);
+        inset 0 1.5px 1px rgba(240, 250, 255, 0.85),
+        inset 0 -1.5px 1px rgba(125, 211, 252, 0.36),
+        inset 1px 0 1.5px rgba(224, 246, 255, 0.30),
+        inset -1px 0 1.5px rgba(56, 189, 248, 0.30);
       --glass-blur: blur(22px) saturate(175%);
-      --rim-top: rgba(255, 248, 230, 0.78);
-      --rim-bottom: rgba(255, 255, 255, 0.42);
+      --rim-top: rgba(235, 249, 255, 0.84);
+      --rim-bottom: rgba(125, 211, 252, 0.45);
 
-      --dock-bg: linear-gradient(180deg, rgba(165, 142, 196, 0.24) 0%, rgba(78, 62, 108, 0.22) 52%, rgba(188, 156, 178, 0.24) 100%);
-      --dock-border: rgba(255, 255, 255, 0.52);
+      --dock-bg: linear-gradient(180deg, rgba(125, 195, 238, 0.24) 0%, rgba(24, 52, 86, 0.32) 52%, rgba(140, 208, 248, 0.22) 100%);
+      --dock-border: rgba(186, 230, 253, 0.54);
       --dock-shadow:
-        0 0 0 1px rgba(10, 7, 18, 0.58),
+        0 0 0 1px rgba(4, 15, 28, 0.60),
         0 18px 34px -10px rgba(0, 0, 0, 0.72),
-        inset 0 1.5px 1.25px rgba(255, 248, 232, 0.88),
-        inset 0 -1.5px 1.25px rgba(255, 255, 255, 0.46),
-        inset 1.5px 0 2px rgba(255, 232, 195, 0.32),
-        inset -1.5px 0 2px rgba(180, 160, 255, 0.32);
+        inset 0 1.5px 1.25px rgba(240, 250, 255, 0.90),
+        inset 0 -1.5px 1.25px rgba(125, 211, 252, 0.48),
+        inset 1.5px 0 2px rgba(224, 246, 255, 0.34),
+        inset -1.5px 0 2px rgba(56, 189, 248, 0.34);
 
-      --lens-bg: radial-gradient(135% 120% at 50% 0%, rgba(255, 250, 240, 0.52) 0%, rgba(210, 195, 235, 0.16) 56%, rgba(255, 236, 215, 0.34) 100%);
+      --lens-bg: radial-gradient(135% 120% at 50% 0%, rgba(240, 250, 255, 0.56) 0%, rgba(125, 211, 252, 0.18) 56%, rgba(186, 230, 253, 0.36) 100%);
       --lens-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.52),
-        0 10px 22px rgba(0, 0, 0, 0.42),
-        inset 0 1.75px 1.25px rgba(255, 252, 245, 0.98),
-        inset 0 -1.75px 1.5px rgba(255, 240, 220, 0.58),
-        inset 1.5px 0 2px rgba(255, 235, 200, 0.45),
-        inset -1.5px 0 2px rgba(190, 170, 255, 0.42);
+        0 0 0 1px rgba(186, 230, 253, 0.58),
+        0 10px 22px rgba(2, 132, 199, 0.34),
+        inset 0 1.75px 1.25px rgba(255, 255, 255, 0.98),
+        inset 0 -1.75px 1.5px rgba(125, 211, 252, 0.62),
+        inset 1.5px 0 2px rgba(224, 246, 255, 0.48),
+        inset -1.5px 0 2px rgba(56, 189, 248, 0.45);
 
-      --edge-fade: rgba(12, 9, 20, 0.78);
-      --mesh-1: rgba(226, 148, 104, 0.28);
-      --mesh-2: rgba(102, 74, 156, 0.32);
-      --mesh-3: rgba(214, 198, 178, 0.18);
+      --edge-fade: rgba(7, 12, 20, 0.80);
+      --mesh-1: rgba(56, 189, 248, 0.28);
+      --mesh-2: rgba(14, 165, 233, 0.22);
+      --mesh-3: rgba(186, 230, 253, 0.14);
 
       --ios-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
       --ios-ease: cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     body.light-glass {
-      --bg-base: #cfc7d6;
-      --text-main: #14101d;
-      --text-sub: rgba(20, 16, 29, 0.64);
-      --accent: #1db954;
+      --bg-base: #c8def0;
+      --text-main: #091524;
+      --text-sub: rgba(9, 21, 36, 0.66);
+      --accent: #0284c7;
+      --accent-bright: #38bdf8;
+      --accent-deep: #0369a1;
+      --accent-ink: #ffffff;
 
-      --glass-bg: linear-gradient(160deg, rgba(255, 250, 244, 0.78) 0%, rgba(224, 214, 236, 0.44) 52%, rgba(255, 244, 236, 0.68) 100%);
-      --glass-border: rgba(255, 255, 255, 0.92);
-      --glass-edge: rgba(45, 34, 66, 0.24);
+      --glass-bg: linear-gradient(160deg, rgba(255, 254, 252, 0.82) 0%, rgba(214, 236, 252, 0.48) 52%, rgba(240, 250, 255, 0.72) 100%);
+      --glass-border: rgba(255, 255, 255, 0.94);
+      --glass-edge: rgba(14, 54, 92, 0.24);
       --glass-shadow:
         0 0 0 0.75px var(--glass-edge),
-        0 16px 30px -12px rgba(34, 24, 52, 0.26),
+        0 16px 30px -12px rgba(12, 42, 74, 0.24),
         inset 0 1.5px 1px #ffffff,
-        inset 0 -1.5px 1px rgba(255, 255, 255, 0.82);
-      --rim-top: rgba(255, 255, 255, 0.96);
-      --rim-bottom: rgba(255, 250, 242, 0.75);
+        inset 0 -1.5px 1px rgba(224, 246, 255, 0.86);
+      --rim-top: rgba(255, 255, 255, 0.98);
+      --rim-bottom: rgba(224, 246, 255, 0.82);
 
-      --dock-bg: linear-gradient(180deg, rgba(255, 250, 245, 0.78) 0%, rgba(218, 208, 232, 0.58) 55%, rgba(255, 244, 238, 0.74) 100%);
-      --dock-border: rgba(255, 255, 255, 0.95);
+      --dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(208, 232, 250, 0.60) 55%, rgba(242, 250, 255, 0.76) 100%);
+      --dock-border: rgba(255, 255, 255, 0.96);
       --dock-shadow:
-        0 0 0 0.75px rgba(45, 34, 66, 0.25),
-        0 18px 32px -10px rgba(34, 24, 52, 0.28),
+        0 0 0 0.75px rgba(14, 54, 92, 0.25),
+        0 18px 32px -10px rgba(12, 42, 74, 0.26),
         inset 0 1.5px 1.25px #ffffff,
-        inset 0 -1.5px 1.25px rgba(255, 255, 255, 0.86);
+        inset 0 -1.5px 1.25px rgba(224, 246, 255, 0.88);
 
-      --lens-bg: radial-gradient(135% 120% at 50% 0%, #ffffff 0%, rgba(226, 218, 238, 0.64) 58%, rgba(255, 245, 236, 0.95) 100%);
+      --lens-bg: radial-gradient(135% 120% at 50% 0%, #ffffff 0%, rgba(214, 236, 252, 0.66) 58%, rgba(240, 250, 255, 0.95) 100%);
       --lens-shadow:
-        0 0 0 0.75px rgba(45, 34, 66, 0.24),
-        0 10px 20px rgba(34, 24, 52, 0.18),
+        0 0 0 0.75px rgba(14, 54, 92, 0.24),
+        0 10px 20px rgba(2, 132, 199, 0.18),
         inset 0 1.75px 1.25px #ffffff,
-        inset 0 -1.75px 1.5px rgba(255, 255, 255, 0.90);
+        inset 0 -1.75px 1.5px rgba(224, 246, 255, 0.92);
 
-      --edge-fade: rgba(207, 199, 214, 0.82);
-      --mesh-1: rgba(235, 166, 128, 0.36);
-      --mesh-2: rgba(145, 124, 188, 0.30);
-      --mesh-3: rgba(255, 248, 240, 0.55);
+      --edge-fade: rgba(200, 222, 240, 0.84);
+      --mesh-1: rgba(56, 189, 248, 0.34);
+      --mesh-2: rgba(186, 230, 253, 0.55);
+      --mesh-3: rgba(255, 255, 255, 0.55);
     }
 
     * { -webkit-tap-highlight-color: transparent; }
@@ -105,9 +111,9 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(80% 55% at 10% 15%, var(--mesh-1), transparent 72%),
-        radial-gradient(75% 60% at 88% 28%, var(--mesh-2), transparent 72%),
-        radial-gradient(75% 55% at 45% 95%, var(--mesh-3), transparent 72%);
+        radial-gradient(80% 55% at 12% 12%, var(--mesh-1), transparent 72%),
+        radial-gradient(75% 60% at 88% 25%, var(--mesh-2), transparent 72%),
+        radial-gradient(75% 55% at 48% 96%, var(--mesh-3), transparent 72%);
       background-attachment: fixed;
       color: var(--text-main);
       transition: background-color 0.3s var(--ios-ease), color 0.3s var(--ios-ease);
@@ -115,13 +121,12 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Tekstur grain halus ringan di latar belakang ala referensi */
     .glass-grain-bg {
-      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 0.65px, transparent 0.65px);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.07) 0.65px, transparent 0.65px);
       background-size: 3px 3px;
     }
 
-    /* ---------- Material Liquid Glass dengan Rim & Specular ---------- */
+    /* ---------- Material Liquid Glass ---------- */
     .liquid-card {
       position: relative;
       background: var(--glass-bg);
@@ -149,7 +154,7 @@
 
     .liquid-pill {
       position: relative;
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%);
+      background: linear-gradient(165deg, rgba(224, 246, 255, 0.24) 0%, rgba(56, 189, 248, 0.08) 100%);
       backdrop-filter: blur(18px) saturate(170%);
       -webkit-backdrop-filter: blur(18px) saturate(170%);
       border: 1px solid var(--glass-border);
@@ -161,32 +166,36 @@
       transition: transform 0.16s var(--ios-ease), background 0.18s ease, color 0.18s ease;
     }
     body.light-glass .liquid-pill {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.88) 0%, rgba(226, 218, 238, 0.62) 100%);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.90) 0%, rgba(214, 236, 252, 0.64) 100%);
       box-shadow:
         0 0 0 0.75px var(--glass-edge),
-        0 8px 16px -8px rgba(34, 24, 52, 0.26),
+        0 8px 16px -8px rgba(12, 42, 74, 0.24),
         inset 0 1.25px 0.85px #ffffff,
-        inset 0 -1px 0.75px rgba(255, 255, 255, 0.82);
+        inset 0 -1px 0.75px rgba(224, 246, 255, 0.85);
     }
     .liquid-pill:active { transform: scale(0.93); }
     .liquid-pill.chip-active {
-      background: var(--accent) !important;
-      color: #05140a !important;
-      border-color: rgba(255, 255, 255, 0.65);
+      background: linear-gradient(180deg, #7dd3fc 0%, var(--accent) 100%) !important;
+      color: #041522 !important;
+      border-color: rgba(255, 255, 255, 0.75);
       font-weight: 700;
     }
 
-    .spotify-play-btn {
-      background: linear-gradient(180deg, #3be477 0%, var(--accent) 100%);
-      color: #041309;
-      border: 1px solid rgba(255, 255, 255, 0.55);
+    .sky-play-btn {
+      background: linear-gradient(180deg, #7dd3fc 0%, var(--accent) 55%, var(--accent-deep) 100%);
+      color: var(--accent-ink);
+      border: 1px solid rgba(255, 255, 255, 0.62);
       box-shadow:
-        0 0 0 0.75px rgba(0, 40, 15, 0.45),
-        0 10px 22px -6px rgba(30, 215, 96, 0.65),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.85);
+        0 0 0 0.75px rgba(3, 45, 78, 0.50),
+        0 10px 22px -6px rgba(56, 189, 248, 0.65),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.88);
       transition: transform 0.18s var(--ios-spring);
     }
-    .spotify-play-btn:active { transform: scale(0.91); }
+    body.light-glass .sky-play-btn {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+    }
+    .sky-play-btn:active { transform: scale(0.91); }
 
     /* ---------- Ambient Backdrop ---------- */
     #ambient-bg {
@@ -249,7 +258,83 @@
     .paused .wave-bar { animation-play-state: paused; height: 4px !important; }
     @keyframes wave { 0% { height: 4px; } 100% { height: 14px; } }
 
-    /* ---------- Spotify Floating Mini Player ---------- */
+    /* ---------- Interactive Scrub / Seek Bar (Geser Menit & Detik) ---------- */
+    .scrub-track {
+      position: relative;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+    }
+    .scrub-rail {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(186, 230, 253, 0.22);
+      overflow: visible;
+      transition: height 0.15s ease;
+    }
+    body.light-glass .scrub-rail {
+      background: rgba(2, 132, 199, 0.18);
+    }
+    .scrub-track:hover .scrub-rail,
+    .scrub-track.is-scrubbing .scrub-rail {
+      height: 7px;
+    }
+    .scrub-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7dd3fc 0%, var(--accent) 100%);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+      pointer-events: none;
+    }
+    .scrub-thumb {
+      position: absolute;
+      top: 50%;
+      right: -7px;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(56, 189, 248, 0.28);
+      transform: translateY(-50%) scale(0.92);
+      transition: transform 0.16s var(--ios-spring);
+      pointer-events: none;
+    }
+    .scrub-track:hover .scrub-thumb,
+    .scrub-track.is-scrubbing .scrub-thumb {
+      transform: translateY(-50%) scale(1.22);
+    }
+
+    /* Mini seek rail */
+    .mini-scrub-track {
+      position: relative;
+      height: 10px;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .mini-progress-bar {
+      height: 3px;
+      width: 100%;
+      background: rgba(186, 230, 253, 0.20);
+      overflow: hidden;
+    }
+    .mini-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7dd3fc 0%, var(--accent) 100%);
+    }
+
+    /* ---------- Floating Mini Player ---------- */
     #mini-player {
       position: fixed;
       left: 50%;
@@ -267,28 +352,13 @@
       pointer-events: none;
       transform: translate(-50%, 16px) scale(0.96);
     }
-    .mini-progress-bar {
-      height: 2.5px;
-      width: 100%;
-      background: rgba(255, 255, 255, 0.16);
-      overflow: hidden;
-    }
-    .mini-progress-fill {
-      height: 100%;
-      width: 38%;
-      background: var(--accent);
-      border-radius: 999px;
-      animation: pseudoProgress 45s linear infinite;
-    }
-    .paused .mini-progress-fill { animation-play-state: paused; }
-    @keyframes pseudoProgress { 0% { width: 6%; } 100% { width: 96%; } }
 
-    /* ---------- Full-Screen Spotify Now Playing Sheet ---------- */
+    /* ---------- Full-Screen Now Playing Sheet ---------- */
     #full-player-sheet {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: linear-gradient(180deg, rgba(24, 18, 36, 0.90) 0%, rgba(12, 9, 20, 0.97) 100%);
+      background: linear-gradient(180deg, rgba(14, 30, 48, 0.92) 0%, rgba(7, 12, 20, 0.98) 100%);
       backdrop-filter: blur(36px) saturate(190%);
       -webkit-backdrop-filter: blur(36px) saturate(190%);
       transform: translateY(100%);
@@ -296,21 +366,21 @@
       overflow-y: auto;
     }
     body.light-glass #full-player-sheet {
-      background: linear-gradient(180deg, rgba(242, 236, 248, 0.93) 0%, rgba(207, 199, 214, 0.97) 100%);
+      background: linear-gradient(180deg, rgba(232, 246, 255, 0.94) 0%, rgba(200, 222, 240, 0.98) 100%);
     }
     #full-player-sheet.sheet-open { transform: translateY(0); }
 
     .cover-art {
       border-radius: 26px;
       box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.45),
+        0 0 0 1px rgba(186, 230, 253, 0.48),
         0 28px 50px -16px rgba(0, 0, 0, 0.65);
       transform: scale(1);
       transition: transform 0.5s var(--ios-spring);
     }
     .paused .cover-art { transform: scale(0.88); }
 
-    /* ---------- Floating Liquid Glass Tab Dock (Ala Referensi) ---------- */
+    /* ---------- Floating Liquid Glass Tab Dock ---------- */
     .liquid-dock-shell {
       position: relative;
       background: var(--dock-bg);
@@ -342,7 +412,7 @@
       left: 0;
       border-radius: 9999px;
       background: var(--lens-bg);
-      border: 1px solid rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(224, 246, 255, 0.72);
       box-shadow: var(--lens-shadow);
       pointer-events: none;
       transform: translate3d(var(--lens-x, 4px), 0, 0) scale(1, 1);
@@ -357,7 +427,7 @@
       inset: 1px 7px auto 7px;
       height: 46%;
       border-radius: 9999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0) 100%);
       opacity: 0.9;
     }
     #liquid-glass-lens::after {
@@ -366,7 +436,7 @@
       inset: auto 10px 1.5px 10px;
       height: 24%;
       border-radius: 9999px;
-      background: linear-gradient(0deg, rgba(255, 245, 225, 0.65) 0%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(0deg, rgba(186, 230, 253, 0.70) 0%, rgba(255, 255, 255, 0) 100%);
     }
     #liquid-glass-lens.is-pressed {
       transform: translate3d(var(--lens-x, 4px), 0, 0) scale(1.12, 1.15);
@@ -398,7 +468,7 @@
     }
   </style>
 </head>
-<body class="glass-grain-bg min-h-screen pb-40 relative overflow-x-hidden selection:bg-emerald-500/25">
+<body class="glass-grain-bg min-h-screen pb-40 relative overflow-x-hidden selection:bg-sky-400/25">
 
   <div id="ambient-bg" class="fixed inset-0 z-0 pointer-events-none opacity-90"></div>
 
@@ -415,7 +485,7 @@
 
     <header class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-full spotify-play-btn flex items-center justify-center font-extrabold text-xs shrink-0">
+        <div class="w-8 h-8 rounded-full sky-play-btn flex items-center justify-center font-extrabold text-xs shrink-0">
           A
         </div>
         <div class="min-w-0">
@@ -434,7 +504,7 @@
     </header>
 
     <main>
-      <!-- ==================== TAB 1: HOME (SPOTIFY STYLE) ==================== -->
+      <!-- ==================== TAB 1: HOME ==================== -->
       <section id="view-home" class="tab-view view-active space-y-6">
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
           <button type="button" onclick="selectHomeFilter('Semua', 'lagu hits indonesia terbaru', this)" class="home-chip liquid-pill chip-active px-3.5 py-1.5 rounded-full text-xs shrink-0">Semua</button>
@@ -452,7 +522,7 @@
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="font-extrabold text-lg tracking-tight">Dibuat Untukmu</h2>
-            <button type="button" onclick="loadFYP(true)" class="text-xs font-semibold opacity-75 hover:opacity-100">
+            <button type="button" onclick="loadFYP(true)" class="text-xs font-semibold text-sky-400 hover:opacity-85">
               Segarkan
             </button>
           </div>
@@ -462,7 +532,7 @@
         <div id="recent-shelf-wrap" class="hidden space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="font-extrabold text-lg tracking-tight">Baru Saja Diputar</h2>
-            <button type="button" onclick="switchTab('library', true)" class="text-xs font-semibold opacity-75 hover:opacity-100">
+            <button type="button" onclick="switchTab('library', true)" class="text-xs font-semibold text-sky-400 hover:opacity-85">
               Lihat semua
             </button>
           </div>
@@ -484,7 +554,7 @@
               <input id="search-input" type="text" placeholder="Apa yang ingin kamu dengarkan?"
                 class="liquid-card w-full pl-10 pr-4 py-3 rounded-2xl text-sm font-medium focus:outline-none placeholder:opacity-50" />
             </div>
-            <button type="submit" id="search-submit-btn" class="spotify-play-btn px-4 py-3 rounded-2xl text-xs font-bold shrink-0">
+            <button type="submit" id="search-submit-btn" class="sky-play-btn px-4 py-3 rounded-2xl text-xs font-bold shrink-0">
               Cari
             </button>
           </form>
@@ -503,19 +573,19 @@
         <div id="browse-categories" class="space-y-3">
           <h3 class="font-bold text-sm opacity-85">Jelajahi Semua</h3>
           <div class="grid grid-cols-2 gap-3">
-            <button type="button" onclick="quickGenreSearch('lagu pop indonesia terbaru')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(30,215,96,0.36), rgba(16,110,52,0.22));">
+            <button type="button" onclick="quickGenreSearch('lagu pop indonesia terbaru')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(56,189,248,0.38), rgba(2,132,199,0.22));">
               <span class="font-extrabold text-base">Pop Indonesia</span>
               <span class="text-[11px] opacity-80">Hits teratas hari ini</span>
             </button>
-            <button type="button" onclick="quickGenreSearch('indie folk indonesia')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(235,115,87,0.36), rgba(140,45,65,0.22));">
+            <button type="button" onclick="quickGenreSearch('indie folk indonesia')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(125,211,252,0.36), rgba(3,105,161,0.24));">
               <span class="font-extrabold text-base">Indie & Senja</span>
               <span class="text-[11px] opacity-80">Akustik & santai</span>
             </button>
-            <button type="button" onclick="quickGenreSearch('hip hop r&b chill')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(155,81,224,0.36), rgba(85,35,145,0.22));">
+            <button type="button" onclick="quickGenreSearch('hip hop r&b chill')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(14,165,233,0.40), rgba(15,23,42,0.32));">
               <span class="font-extrabold text-base">Hip-Hop & R&B</span>
               <span class="text-[11px] opacity-80">Beat & groove</span>
             </button>
-            <button type="button" onclick="quickGenreSearch('lofi study beats chill')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(92,158,235,0.36), rgba(35,88,155,0.22));">
+            <button type="button" onclick="quickGenreSearch('lofi study beats chill')" class="liquid-card rounded-2xl p-4 h-24 text-left flex flex-col justify-between overflow-hidden" style="background: linear-gradient(135deg, rgba(186,230,253,0.36), rgba(30,64,175,0.24));">
               <span class="font-extrabold text-base">Fokus & Lo-Fi</span>
               <span class="text-[11px] opacity-80">Teman kerja & belajar</span>
             </button>
@@ -547,9 +617,9 @@
           </button>
         </div>
 
-        <div id="liked-banner" class="liquid-card rounded-3xl p-4 flex items-center justify-between gap-3" style="background: linear-gradient(135deg, rgba(112, 78, 224, 0.42), rgba(30, 215, 96, 0.24));">
+        <div id="liked-banner" class="liquid-card rounded-3xl p-4 flex items-center justify-between gap-3" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.38), rgba(14, 165, 233, 0.22));">
           <div class="flex items-center gap-3.5">
-            <div class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg shrink-0" style="background: linear-gradient(135deg, #5824f5, #c4efd9);">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg shrink-0" style="background: linear-gradient(135deg, #0284c7, #bae6fd);">
               <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z"/>
               </svg>
@@ -559,7 +629,7 @@
               <p id="liked-subtitle" class="text-xs opacity-80">0 lagu tersimpan</p>
             </div>
           </div>
-          <button type="button" onclick="playLikedCollection()" class="spotify-play-btn w-11 h-11 rounded-full flex items-center justify-center shrink-0" aria-label="Putar Lagu Disukai">
+          <button type="button" onclick="playLikedCollection()" class="sky-play-btn w-11 h-11 rounded-full flex items-center justify-center shrink-0" aria-label="Putar Lagu Disukai">
             <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
           </button>
         </div>
@@ -569,11 +639,11 @@
     </main>
   </div>
 
-  <!-- ==================== MINI PLAYER ==================== -->
+  <!-- ==================== MINI PLAYER (DENGAN GESER DETIK/MENIT) ==================== -->
   <div id="mini-player" class="mini-hidden liquid-card cursor-pointer" onclick="openFullPlayer()">
     <div class="px-3 py-2.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0 flex-1">
-        <img id="mini-cover" src="" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/35" />
+        <img id="mini-cover" src="" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-sky-200/35" />
         <div class="min-w-0 flex-1">
           <p id="mini-title" class="text-xs font-bold truncate">Judul Lagu</p>
           <p id="mini-channel" class="text-[11px] opacity-65 truncate">Artis</p>
@@ -586,18 +656,20 @@
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
           </svg>
         </button>
-        <button type="button" onclick="togglePlay()" aria-label="Putar atau Jeda" class="w-9 h-9 rounded-full flex items-center justify-center">
+        <button type="button" onclick="togglePlay()" aria-label="Putar atau Jeda" class="w-9 h-9 rounded-full flex items-center justify-center text-sky-400">
           <svg id="mini-icon-pause" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
           <svg id="mini-icon-play" class="w-5 h-5 hidden ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
         </button>
       </div>
     </div>
-    <div class="mini-progress-bar">
-      <div class="mini-progress-fill"></div>
+    <div id="mini-scrub" class="mini-scrub-track" onclick="event.stopPropagation()">
+      <div class="mini-progress-bar">
+        <div id="mini-scrub-fill" class="mini-progress-fill"></div>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== FULL PLAYER SHEET ==================== -->
+  <!-- ==================== FULL PLAYER SHEET (GESER MENIT & DETIK) ==================== -->
   <div id="full-player-sheet">
     <div class="max-w-lg mx-auto min-h-screen px-5 pt-5 pb-10 flex flex-col justify-between gap-6">
       <div class="flex items-center justify-between">
@@ -636,20 +708,30 @@
           </button>
         </div>
 
-        <div class="space-y-1.5">
-          <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
-            <div class="mini-progress-fill h-full"></div>
-          </div>
-          <div class="flex items-center justify-between text-[11px] opacity-65 font-medium">
-            <span>Streaming Audio</span>
-            <div class="flex items-end gap-0.5 h-3.5">
-              <span class="wave-bar w-0.5 bg-[#1ed760] rounded-full"></span>
-              <span class="wave-bar w-0.5 bg-[#1ed760] rounded-full"></span>
-              <span class="wave-bar w-0.5 bg-[#1ed760] rounded-full"></span>
+        <!-- Bar Geser Menit & Detik -->
+        <div class="space-y-1">
+          <div id="full-scrub" class="scrub-track" role="slider" aria-label="Geser posisi waktu lagu" tabindex="0">
+            <div class="scrub-rail">
+              <div id="full-scrub-fill" class="scrub-fill">
+                <div class="scrub-thumb"></div>
+              </div>
             </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-semibold tabular-nums opacity-75">
+            <span id="time-elapsed">0:00</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] opacity-65">Geser menit / detik</span>
+              <div class="flex items-end gap-0.5 h-3">
+                <span class="wave-bar w-0.5 bg-sky-400 rounded-full"></span>
+                <span class="wave-bar w-0.5 bg-sky-400 rounded-full"></span>
+                <span class="wave-bar w-0.5 bg-sky-400 rounded-full"></span>
+              </div>
+            </div>
+            <span id="time-duration">3:30</span>
           </div>
         </div>
 
+        <!-- Playback Controls -->
         <div class="flex items-center justify-between pt-1">
           <button type="button" id="shuffle-btn" onclick="toggleShuffle()" aria-label="Acak" class="w-10 h-10 rounded-full flex items-center justify-center opacity-70">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -663,7 +745,7 @@
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
           </button>
 
-          <button type="button" onclick="togglePlay()" aria-label="Putar atau Jeda" class="spotify-play-btn w-16 h-16 rounded-full flex items-center justify-center">
+          <button type="button" onclick="togglePlay()" aria-label="Putar atau Jeda" class="sky-play-btn w-16 h-16 rounded-full flex items-center justify-center">
             <svg id="icon-pause" class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
             <svg id="icon-play" class="w-7 h-7 hidden ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
           </button>
@@ -744,6 +826,129 @@
     let deferredInstallPrompt = null;
     let wakeLockSentinel = null;
 
+    // State waktu & geser menit/detik
+    let currentSec = 0;
+    let durationSec = 210;
+    let isScrubbing = false;
+    let timeTickInterval = null;
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+    }
+
+    function updateScrubUI(sec = currentSec, dur = durationSec) {
+      const safeDur = Math.max(1, dur);
+      const ratio = Math.max(0, Math.min(1, sec / safeDur));
+      const pct = (ratio * 100).toFixed(2) + '%';
+
+      const fullFill = document.getElementById('full-scrub-fill');
+      const miniFill = document.getElementById('mini-scrub-fill');
+      const elapsedEl = document.getElementById('time-elapsed');
+      const durationEl = document.getElementById('time-duration');
+
+      if (fullFill) fullFill.style.width = pct;
+      if (miniFill) miniFill.style.width = pct;
+      if (elapsedEl) elapsedEl.innerText = formatTime(sec);
+      if (durationEl) durationEl.innerText = formatTime(safeDur);
+    }
+
+    function startTimeTicker() {
+      stopTimeTicker();
+      timeTickInterval = setInterval(() => {
+        if (!isPlaying || isScrubbing || !currentTrack) return;
+        currentSec += 1;
+        if (currentSec >= durationSec) {
+          if (isRepeat) {
+            seekToSeconds(0);
+          } else {
+            playNext();
+          }
+          return;
+        }
+        updateScrubUI(currentSec, durationSec);
+      }, 1000);
+    }
+
+    function stopTimeTicker() {
+      if (timeTickInterval) {
+        clearInterval(timeTickInterval);
+        timeTickInterval = null;
+      }
+    }
+
+    function seekToSeconds(targetSec, showFeedback = false) {
+      const clamped = Math.max(0, Math.min(durationSec, Math.round(targetSec)));
+      currentSec = clamped;
+      updateScrubUI(currentSec, durationSec);
+      sendStreamCommand('seekTo', [clamped, true]);
+      if (showFeedback) {
+        showToast(`Geser ke ${formatTime(clamped)}`);
+      }
+    }
+
+    function setupScrubElement(el, isMini = false) {
+      if (!el) return;
+      let activePointer = null;
+
+      function calcSecFromEvent(ev) {
+        const rect = el.getBoundingClientRect();
+        if (!rect.width) return currentSec;
+        const x = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
+        return (x / rect.width) * durationSec;
+      }
+
+      el.addEventListener('pointerdown', (e) => {
+        if (!currentTrack) return;
+        e.stopPropagation();
+        activePointer = e.pointerId;
+        isScrubbing = true;
+        if (!isMini) el.classList.add('is-scrubbing');
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        const sec = calcSecFromEvent(e);
+        currentSec = sec;
+        updateScrubUI(currentSec, durationSec);
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!isScrubbing || e.pointerId !== activePointer) return;
+        e.stopPropagation();
+        const sec = calcSecFromEvent(e);
+        currentSec = sec;
+        updateScrubUI(currentSec, durationSec);
+      });
+
+      function finishScrub(e) {
+        if (!isScrubbing || (e.pointerId !== undefined && e.pointerId !== activePointer)) return;
+        e.stopPropagation();
+        const sec = typeof e.clientX === 'number' ? calcSecFromEvent(e) : currentSec;
+        isScrubbing = false;
+        activePointer = null;
+        if (!isMini) el.classList.remove('is-scrubbing');
+        seekToSeconds(sec, true);
+      }
+
+      el.addEventListener('pointerup', finishScrub);
+      el.addEventListener('pointercancel', finishScrub);
+
+      // Dukungan panah kiri/kanan pada keyboard (lompat 5 detik)
+      el.addEventListener('keydown', (e) => {
+        if (!currentTrack) return;
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          seekToSeconds(currentSec + 5, true);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          seekToSeconds(currentSec - 5, true);
+        }
+      });
+    }
+
+    setupScrubElement(document.getElementById('full-scrub'), false);
+    setupScrubElement(document.getElementById('mini-scrub'), true);
+
     (function setDynamicGreeting() {
       const hour = new Date().getHours();
       let greet = 'Selamat Malam';
@@ -810,6 +1015,23 @@
       } catch (_) {}
     }
 
+    // Sinkronisasi waktu asli dari YouTube IFrame postMessage jika tersedia
+    window.addEventListener('message', (event) => {
+      if (!event.data) return;
+      try {
+        const payload = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        if (payload.event === 'infoDelivery' && payload.info) {
+          if (typeof payload.info.duration === 'number' && payload.info.duration > 0) {
+            durationSec = payload.info.duration;
+          }
+          if (!isScrubbing && typeof payload.info.currentTime === 'number' && payload.info.currentTime >= 0) {
+            currentSec = payload.info.currentTime;
+            updateScrubUI(currentSec, durationSec);
+          }
+        }
+      } catch (_) {}
+    });
+
     async function requestWakeLock() {
       if (!('wakeLock' in navigator)) return;
       try {
@@ -852,8 +1074,8 @@
       ['mini-heart-icon', 'full-heart-icon'].forEach(elId => {
         const el = document.getElementById(elId);
         if (!el) return;
-        el.setAttribute('fill', liked ? '#1ed760' : 'none');
-        el.setAttribute('stroke', liked ? '#1ed760' : 'currentColor');
+        el.setAttribute('fill', liked ? '#38bdf8' : 'none');
+        el.setAttribute('stroke', liked ? '#38bdf8' : 'currentColor');
       });
     }
 
@@ -874,7 +1096,7 @@
     function toggleShuffle() {
       isShuffle = !isShuffle;
       const btn = document.getElementById('shuffle-btn');
-      btn.style.color = isShuffle ? '#1ed760' : '';
+      btn.style.color = isShuffle ? '#38bdf8' : '';
       btn.style.opacity = isShuffle ? '1' : '0.7';
       showToast(isShuffle ? 'Mode Acak Aktif' : 'Mode Acak Nonaktif');
     }
@@ -882,7 +1104,7 @@
     function toggleRepeat() {
       isRepeat = !isRepeat;
       const btn = document.getElementById('repeat-btn');
-      btn.style.color = isRepeat ? '#1ed760' : '';
+      btn.style.color = isRepeat ? '#38bdf8' : '';
       btn.style.opacity = isRepeat ? '1' : '0.7';
       showToast(isRepeat ? 'Ulangi Lagu Aktif' : 'Ulangi Nonaktif');
     }
@@ -904,6 +1126,10 @@
         channel: decodeEntities(track.channel || 'Artis')
       };
 
+      currentSec = 0;
+      durationSec = track.durationSec || 210;
+      updateScrubUI(0, durationSec);
+
       requestWakeLock();
       const thumbUrl = track.thumbnail || `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
 
@@ -920,6 +1146,7 @@
       document.getElementById('yt-stream-frame').src = buildNoCookieStreamUrl(currentTrack.id);
 
       isPlaying = true;
+      startTimeTicker();
       updatePlayIcon(true);
       updateLikeIcons();
       addToHistory(currentTrack);
@@ -927,6 +1154,7 @@
 
     function closeNowPlaying() {
       isPlaying = false;
+      stopTimeTicker();
       releaseWakeLock();
       closeFullPlayer();
       document.getElementById('mini-player').classList.add('mini-hidden');
@@ -943,13 +1171,14 @@
         requestWakeLock();
         sendStreamCommand('playVideo');
         isPlaying = true;
+        startTimeTicker();
         updatePlayIcon(true);
       }
     }
 
     function playNext() {
       if (isRepeat && currentTrack) {
-        loadTrack(currentTrack);
+        seekToSeconds(0);
         return;
       }
       const list = searchResultsData.filter(x => x.kind !== 'channel');
@@ -1154,8 +1383,8 @@
           class="liquid-card rounded-2xl p-2.5 w-36 shrink-0 cursor-pointer space-y-2">
           <div class="relative">
             <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}"
-              alt="" loading="lazy" class="w-full aspect-square rounded-xl object-cover border border-white/30" />
-            <div class="spotify-play-btn w-9 h-9 rounded-full flex items-center justify-center absolute bottom-2 right-2 shadow-lg">
+              alt="" loading="lazy" class="w-full aspect-square rounded-xl object-cover border border-sky-200/30" />
+            <div class="sky-play-btn w-9 h-9 rounded-full flex items-center justify-center absolute bottom-2 right-2 shadow-lg">
               <svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             </div>
           </div>
@@ -1224,7 +1453,7 @@
           <div onclick="playSearchResult(${idx})" class="liquid-card rounded-2xl p-2.5 flex items-center justify-between gap-3 cursor-pointer">
             <div class="flex items-center gap-3 min-w-0">
               <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}"
-                alt="" loading="lazy" class="w-12 h-12 ${isChannel ? 'rounded-full' : 'rounded-xl'} object-cover shrink-0 border border-white/30" />
+                alt="" loading="lazy" class="w-12 h-12 ${isChannel ? 'rounded-full' : 'rounded-xl'} object-cover shrink-0 border border-sky-200/30" />
               <div class="min-w-0">
                 <p class="text-xs font-bold truncate">${escapeHtml(titleClean)}</p>
                 <p class="text-[11px] opacity-65 truncate mt-0.5">${isChannel ? 'Artis / Channel' : `Lagu • ${escapeHtml(channelClean)}`}</p>
@@ -1435,7 +1664,7 @@
         <div onclick="loadTrack(${currentLibraryTab === 'liked' ? 'likedTracks' : 'playHistory'}[${idx}], '${currentLibraryTab === 'liked' ? 'Lagu yang Disukai' : 'Riwayat Putar'}')"
           class="liquid-card rounded-2xl p-2.5 flex items-center justify-between gap-3 cursor-pointer">
           <div class="flex items-center gap-3 min-w-0">
-            <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}" loading="lazy" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/30" />
+            <img src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`)}" loading="lazy" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-sky-200/30" />
             <div class="min-w-0">
               <p class="text-xs font-bold truncate">${escapeHtml(decodeEntities(item.title))}</p>
               <p class="text-[11px] opacity-65 truncate">${escapeHtml(decodeEntities(item.channel))}</p>
@@ -1461,6 +1690,7 @@
       toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
     }
 
+    updateScrubUI(0, durationSec);
     renderLibrary();
     loadFYP(false);
     window.addEventListener('load', () => {
