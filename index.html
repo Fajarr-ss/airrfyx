@@ -372,6 +372,7 @@
     }
     .paused .cover-art { transform: scale(0.88); }
 
+    /* Synced Lyrics Stage */
     #lyrics-panel {
       height: 18rem;
       overflow-y: auto;
@@ -752,11 +753,6 @@
         </button>
       </div>
     </div>
-    <div id="mini-scrub" class="mini-scrub-track" onclick="event.stopPropagation()">
-      <div class="mini-progress-bar">
-        <div id="mini-scrub-fill" class="mini-progress-fill"></div>
-      </div>
-    </div>
   </div>
 
   <div id="full-player-sheet">
@@ -778,6 +774,7 @@
         </button>
       </div>
 
+      <!-- Mode Switcher: Sampul vs Lirik LRCLIB -->
       <div class="flex items-center justify-center gap-2">
         <button type="button" id="stage-btn-cover" onclick="setPlayerStage('cover')" class="liquid-pill chip-active px-3.5 py-1 rounded-full text-[11px] font-bold">
           Sampul
@@ -819,26 +816,14 @@
           </button>
         </div>
 
-        <div class="space-y-1">
-          <div id="full-scrub" class="scrub-track" role="slider" aria-label="Geser posisi waktu lagu" tabindex="0">
-            <div class="scrub-rail">
-              <div id="full-scrub-fill" class="scrub-fill">
-                <div class="scrub-thumb"></div>
-              </div>
-            </div>
+        <div class="flex items-center justify-between text-[11px] font-semibold tabular-nums opacity-75 px-0.5">
+          <span id="time-elapsed">0:00</span>
+          <div class="flex items-end gap-0.5 h-3">
+            <span class="wave-bar w-0.5 bg-sky-400 rounded-full"></span>
+            <span class="wave-bar w-0.5 bg-sky-400 rounded-full"></span>
+            <span class="wave-bar w-0.5 bg-sky-400 rounded-full"></span>
           </div>
-          <div class="flex items-center justify-between text-[11px] font-semibold tabular-nums opacity-75">
-            <span id="time-elapsed">0:00</span>
-            <div class="flex items-center gap-2">
-              <span class="text-[10px] opacity-65">Geser menit / detik</span>
-              <div class="flex items-end gap-0.5 h-3">
-                <span class="wave-bar w-0.5 bg-sky-400 rounded-full"></span>
-                <span class="wave-bar w-0.5 bg-sky-400 rounded-full"></span>
-                <span class="wave-bar w-0.5 bg-sky-400 rounded-full"></span>
-              </div>
-            </div>
-            <span id="time-duration">0:00</span>
-          </div>
+          <span id="time-duration">0:00</span>
         </div>
 
         <div class="flex items-center justify-between pt-1">
@@ -1366,65 +1351,6 @@
         showToast(`Geser ke ${formatTime(clamped)}`);
       }
     }
-
-    function setupScrubElement(el, isMini = false) {
-      if (!el) return;
-      let activePointer = null;
-
-      function calcSecFromEvent(ev) {
-        const rect = el.getBoundingClientRect();
-        if (!rect.width) return currentSec;
-        const x = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
-        return (x / rect.width) * durationSec;
-      }
-
-      el.addEventListener('pointerdown', (e) => {
-        if (!currentTrack) return;
-        e.stopPropagation();
-        activePointer = e.pointerId;
-        isScrubbing = true;
-        if (!isMini) el.classList.add('is-scrubbing');
-        try { el.setPointerCapture(e.pointerId); } catch (_) {}
-        const sec = calcSecFromEvent(e);
-        currentSec = sec;
-        updateScrubUI(currentSec, durationSec);
-      });
-
-      el.addEventListener('pointermove', (e) => {
-        if (!isScrubbing || e.pointerId !== activePointer) return;
-        e.stopPropagation();
-        const sec = calcSecFromEvent(e);
-        currentSec = sec;
-        updateScrubUI(currentSec, durationSec);
-      });
-
-      function finishScrub(e) {
-        if (!isScrubbing || (e.pointerId !== undefined && e.pointerId !== activePointer)) return;
-        e.stopPropagation();
-        const sec = typeof e.clientX === 'number' ? calcSecFromEvent(e) : currentSec;
-        isScrubbing = false;
-        activePointer = null;
-        if (!isMini) el.classList.remove('is-scrubbing');
-        seekToSeconds(sec, true);
-      }
-
-      el.addEventListener('pointerup', finishScrub);
-      el.addEventListener('pointercancel', finishScrub);
-
-      el.addEventListener('keydown', (e) => {
-        if (!currentTrack) return;
-        if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          seekToSeconds(currentSec + 5, true);
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          seekToSeconds(currentSec - 5, true);
-        }
-      });
-    }
-
-    setupScrubElement(document.getElementById('full-scrub'), false);
-    setupScrubElement(document.getElementById('mini-scrub'), true);
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
