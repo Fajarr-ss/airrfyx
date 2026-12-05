@@ -372,7 +372,6 @@
     }
     .paused .cover-art { transform: scale(0.88); }
 
-    /* Synced Lyrics Stage */
     #lyrics-panel {
       height: 18rem;
       overflow-y: auto;
@@ -779,7 +778,6 @@
         </button>
       </div>
 
-      <!-- Mode Switcher: Sampul vs Lirik LRCLIB -->
       <div class="flex items-center justify-center gap-2">
         <button type="button" id="stage-btn-cover" onclick="setPlayerStage('cover')" class="liquid-pill chip-active px-3.5 py-1 rounded-full text-[11px] font-bold">
           Sampul
@@ -839,7 +837,7 @@
                 <span class="wave-bar w-0.5 bg-sky-400 rounded-full"></span>
               </div>
             </div>
-            <span id="time-duration">10:00</span>
+            <span id="time-duration">0:00</span>
           </div>
         </div>
 
@@ -967,7 +965,7 @@
     let wakeLockSentinel = null;
 
     let currentSec = 0;
-    let durationSec = 600;
+    let durationSec = 0;
     let isScrubbing = false;
     let timeTickInterval = null;
 
@@ -992,8 +990,7 @@
 
     function parseLrcLyrics(lrcText = '') {
       return lrcText
-        .split('
-')
+        .split('\n')
         .map(line => {
           const m = line.match(/^\[(\d{2}):(\d{2}(?:\.\d{1,3})?)\]\s*(.*)$/);
           if (!m) return null;
@@ -1006,28 +1003,37 @@
     }
 
     function cleanYouTubeMetaForLyrics(title = '', channel = '') {
-      const cleanedTitle = String(title)
-        .replace(/\(official.*?\)|\[official.*?\]|\(lyric.*?\)|\[lyric.*?\]|\(audio.*?\)|\[audio.*?\]|\(live.*?\)|\[live.*?\]|official music video|official video|official audio|video lirik|lirik lagu|lirik|mv/gi, '')
+      const baseTitle = String(title)
+        .replace(/\(official.*?\)|\[official.*?\]|\(lyric.*?\)|\[lyric.*?\]|\(audio.*?\)|\[audio.*?\]|\(live.*?\)|\[live.*?\]|\(video.*?\)|\[video.*?\]|official music video|official video|official audio|video lirik|lirik lagu|lirik|mv/gi, '')
         .replace(/\|.*$/g, '')
         .trim();
 
       const cleanedChannel = String(channel)
         .replace(/\s*-\s*topic$/i, '')
+        .replace(/^aku\s+/i, '')
         .replace(/official|music|vevo|channel|records/gi, '')
         .trim();
 
-      const splitDash = cleanedTitle.split(/\s[-–—]\s/);
+      const splitDash = baseTitle.split(/\s[-–—]\s/);
+      let artist = cleanedChannel;
+      let song = baseTitle;
+
       if (splitDash.length >= 2) {
-        return {
-          artist: splitDash[0].trim(),
-          song: splitDash.slice(1).join(' - ').trim(),
-          query: `${splitDash[0].trim()} ${splitDash[1].trim()}`
-        };
+        artist = splitDash[0].replace(/\s*(feat\.?|ft\.?|prod\.?).*$/i, '').trim() || cleanedChannel;
+        song = splitDash.slice(1).join(' - ').replace(/\s*(feat\.?|ft\.?|prod\.?).*$/i, '').trim();
+      } else {
+        song = baseTitle.replace(/\s*(feat\.?|ft\.?|prod\.?).*$/i, '').trim();
       }
+
+      const queries = [];
+      if (artist && song) queries.push(`${artist} ${song}`);
+      if (song) queries.push(song);
+      if (artist && song !== baseTitle) queries.push(`${artist} ${baseTitle}`);
+
       return {
-        artist: cleanedChannel,
-        song: cleanedTitle,
-        query: `${cleanedTitle} ${cleanedChannel}`.trim()
+        artist,
+        song,
+        queries: [...new Set(queries.map(q => q.trim()).filter(Boolean))]
       };
     }
 
@@ -1073,17 +1079,28 @@
       const meta = cleanYouTubeMetaForLyrics(track.title, track.channel);
 
       try {
-        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(meta.query)}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const results = await res.json();
+        let results = [];
+        for (const q of meta.queries) {
+          const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            results = data;
+            break;
+          }
+        }
 
-        if (!Array.isArray(results) || results.length === 0) {
+        if (!results.length) {
           modeLabel.innerText = 'LRCLIB';
           panel.innerHTML = '<p class="text-sm opacity-65 text-center py-10">Lirik belum tersedia di LRCLIB untuk lagu ini.</p>';
           return;
         }
 
         const bestMatch = results.find(r => r.syncedLyrics) || results.find(r => r.plainLyrics) || results[0];
+        if (bestMatch && typeof bestMatch.duration === 'number' && bestMatch.duration > 10 && !currentTrack?._hasExactDuration) {
+          durationSec = Math.round(bestMatch.duration);
+          updateScrubUI(currentSec, durationSec);
+        }
 
         if (bestMatch.syncedLyrics) {
           syncedLyricsLines = parseLrcLyrics(bestMatch.syncedLyrics);
@@ -1240,8 +1257,9 @@
     }
 
     function updateScrubUI(sec = currentSec, dur = durationSec) {
-      const safeDur = Math.max(1, dur);
-      const ratio = Math.max(0, Math.min(1, sec / safeDur));
+      const hasDur = typeof dur === 'number' && dur > 0;
+      const safeDur = hasDur ? dur : 0;
+      const ratio = hasDur ? Math.max(0, Math.min(1, sec / safeDur)) : 0;
       const pct = (ratio * 100).toFixed(2) + '%';
 
       const fullFill = document.getElementById('full-scrub-fill');
@@ -1252,7 +1270,7 @@
       if (fullFill) fullFill.style.width = pct;
       if (miniFill) miniFill.style.width = pct;
       if (elapsedEl) elapsedEl.innerText = formatTime(sec);
-      if (durationEl) durationEl.innerText = formatTime(safeDur);
+      if (durationEl) durationEl.innerText = hasDur ? formatTime(safeDur) : '0:00';
 
       syncLyricsHighlight(sec);
     }
@@ -1261,12 +1279,13 @@
       stopTimeTicker();
       timeTickInterval = setInterval(() => {
         if (!isPlaying || isScrubbing || !currentTrack) return;
-        if (currentSec < durationSec) {
-          currentSec += 1;
-          updateScrubUI(currentSec, durationSec);
-        } else if (isRepeat) {
-          seekToSeconds(0);
+        if (durationSec > 0 && currentSec >= durationSec) {
+          if (isRepeat) seekToSeconds(0);
+          else playNext();
+          return;
         }
+        currentSec += 1;
+        updateScrubUI(currentSec, durationSec);
       }, 1000);
     }
 
@@ -1278,7 +1297,7 @@
     }
 
     function seekToSeconds(targetSec, showFeedback = false) {
-      const clamped = Math.max(0, Math.min(durationSec, Math.round(targetSec)));
+      const clamped = Math.max(0, Math.min(durationSec || targetSec, Math.round(targetSec)));
       currentSec = clamped;
       updateScrubUI(currentSec, durationSec);
       sendStreamCommand('seekTo', [clamped, true]);
@@ -1295,7 +1314,7 @@
         const rect = el.getBoundingClientRect();
         if (!rect.width) return currentSec;
         const x = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
-        return (x / rect.width) * durationSec;
+        return (x / rect.width) * (durationSec || 0);
       }
 
       el.addEventListener('pointerdown', (e) => {
@@ -1403,20 +1422,79 @@
       } catch (_) {}
     }
 
+    function parseIsoDurationToSec(iso) {
+      if (!iso || typeof iso !== 'string') return 0;
+      const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/i);
+      if (!m) return 0;
+      const h = parseInt(m[1] || '0', 10);
+      const min = parseInt(m[2] || '0', 10);
+      const s = parseInt(m[3] || '0', 10);
+      return h * 3600 + min * 60 + s;
+    }
+
+    function extractDurationSecFromItem(v) {
+      if (!v || typeof v !== 'object') return 0;
+      if (typeof v.durationSec === 'number' && v.durationSec > 0) return Math.round(v.durationSec);
+      if (typeof v.duration === 'number' && v.duration > 0) return Math.round(v.duration);
+      if (typeof v.duration === 'string') {
+        if (/^PT/i.test(v.duration)) {
+          const parsed = parseIsoDurationToSec(v.duration);
+          if (parsed > 0) return parsed;
+        }
+        const parts = v.duration.split(':').map(Number);
+        if (parts.length === 2 && parts.every(n => !Number.isNaN(n))) return parts[0] * 60 + parts[1];
+        if (parts.length === 3 && parts.every(n => !Number.isNaN(n))) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      }
+      if (v.contentDetails?.duration) {
+        const parsed = parseIsoDurationToSec(v.contentDetails.duration);
+        if (parsed > 0) return parsed;
+      }
+      return 0;
+    }
+
+    function registerStreamListening() {
+      const frame = document.getElementById('yt-stream-frame');
+      if (!frame || !frame.contentWindow) return;
+      try {
+        frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'airrfyx-player' }), '*');
+        sendStreamCommand('addEventListener', ['onStateChange']);
+      } catch (_) {}
+    }
+
+    document.getElementById('yt-stream-frame')?.addEventListener('load', () => {
+      registerStreamListening();
+      setTimeout(registerStreamListening, 400);
+      setTimeout(registerStreamListening, 1200);
+    });
+
     window.addEventListener('message', (event) => {
       if (!event.data) return;
       try {
         const payload = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        if (payload.event === 'onReady') {
+          registerStreamListening();
+        }
         if (payload.event === 'infoDelivery' && payload.info) {
           if (typeof payload.info.duration === 'number' && payload.info.duration > 0) {
-            durationSec = Math.ceil(payload.info.duration);
-            updateScrubUI(currentSec, durationSec);
+            const realDur = Math.round(payload.info.duration);
+            if (realDur !== durationSec) {
+              durationSec = realDur;
+              if (currentTrack) currentTrack.durationSec = realDur;
+              updateScrubUI(currentSec, durationSec);
+            }
           }
           if (!isScrubbing && typeof payload.info.currentTime === 'number' && payload.info.currentTime >= 0) {
             currentSec = payload.info.currentTime;
             updateScrubUI(currentSec, durationSec);
           }
-          if (payload.info.playerState === 0 && currentTrack) {
+          if (payload.info.playerState === 1) {
+            isPlaying = true;
+            updatePlayIcon(true);
+            startTimeTicker();
+          } else if (payload.info.playerState === 2) {
+            isPlaying = false;
+            updatePlayIcon(false);
+          } else if (payload.info.playerState === 0 && currentTrack) {
             if (isRepeat) seekToSeconds(0);
             else playNext();
           }
@@ -1530,8 +1608,10 @@
       loadFYP(false);
 
       currentSec = 0;
-      durationSec = track.durationSec || 600;
+      durationSec = (typeof track.durationSec === 'number' && track.durationSec > 0) ? Math.round(track.durationSec) : 0;
+      if (durationSec > 0) track._hasExactDuration = true;
       updateScrubUI(0, durationSec);
+      setTimeout(registerStreamListening, 350);
 
       requestWakeLock();
       const thumbUrl = track.thumbnail || `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
@@ -1862,6 +1942,7 @@
               title: decodeEntities(v.title || v.snippet?.title || 'Judul Lagu'),
               channel: decodeEntities(v.channel || v.author || v.snippet?.channelTitle || 'YouTube'),
               channelId: v.channelId || v.snippet?.channelId || '',
+              durationSec: extractDurationSecFromItem(v),
               thumbnail: v.thumbnail || v.snippet?.thumbnails?.high?.url || v.snippet?.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`
             };
           })
@@ -1957,6 +2038,7 @@
           title: decodeEntities(v.title),
           channel: decodeEntities(v.channel || cleanName),
           channelId: v.channelId || channelId,
+          durationSec: extractDurationSecFromItem(v),
           thumbnail: v.thumbnail
         })).filter(v => v.id);
 
@@ -2019,6 +2101,7 @@
           title: decodeEntities(v.title),
           channel: decodeEntities(v.channel || 'YouTube'),
           channelId: v.channelId || (v.kind === 'channel' ? (v.id || '') : ''),
+          durationSec: extractDurationSecFromItem(v),
           thumbnail: v.thumbnail
         })).filter(v => v.id);
 
