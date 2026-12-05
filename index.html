@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Airrfyx" />
   <link rel="manifest" href="/manifest.json" />
-  <title>Airrfyx</title>
+  <title>Airrfyx — Liquid Glass Music</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -21,7 +21,6 @@
       --accent-deep: #0284c7;
       --accent-ink: #041522;
 
-      /* Pencahayaan kaca + nuansa biru muda */
       --glass-bg: linear-gradient(155deg, rgba(224, 246, 255, 0.24) 0%, rgba(56, 189, 248, 0.09) 48%, rgba(255, 255, 255, 0.16) 100%);
       --glass-border: rgba(186, 230, 253, 0.46);
       --glass-edge: rgba(4, 15, 28, 0.58);
@@ -126,7 +125,6 @@
       background-size: 3px 3px;
     }
 
-    /* ---------- Material Liquid Glass ---------- */
     .liquid-card {
       position: relative;
       background: var(--glass-bg);
@@ -197,7 +195,6 @@
     }
     .sky-play-btn:active { transform: scale(0.91); }
 
-    /* ---------- Ambient Backdrop ---------- */
     #ambient-bg {
       background-size: cover;
       background-position: center;
@@ -222,7 +219,6 @@
       pointer-events: none;
     }
 
-    /* ---------- Sticky Header ---------- */
     header {
       position: sticky;
       top: 0;
@@ -258,7 +254,6 @@
     .paused .wave-bar { animation-play-state: paused; height: 4px !important; }
     @keyframes wave { 0% { height: 4px; } 100% { height: 14px; } }
 
-    /* ---------- Interactive Scrub / Seek Bar (Geser Menit & Detik) ---------- */
     .scrub-track {
       position: relative;
       height: 18px;
@@ -333,7 +328,6 @@
       background: linear-gradient(90deg, #7dd3fc 0%, var(--accent) 100%);
     }
 
-    /* ---------- Floating Mini Player ---------- */
     #mini-player {
       position: fixed;
       left: 50%;
@@ -352,7 +346,6 @@
       transform: translate(-50%, 16px) scale(0.96);
     }
 
-    /* ---------- Full-Screen Now Playing Sheet ---------- */
     #full-player-sheet {
       position: fixed;
       inset: 0;
@@ -379,7 +372,29 @@
     }
     .paused .cover-art { transform: scale(0.88); }
 
-    /* ---------- Modal Ganti Nama ---------- */
+    /* Synced Lyrics Stage */
+    #lyrics-panel {
+      height: 18rem;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    }
+    .lyric-line {
+      opacity: 0.42;
+      transform: scale(0.98);
+      transform-origin: left center;
+      transition: opacity 0.25s ease, transform 0.25s var(--ios-spring), color 0.25s ease;
+    }
+    .lyric-line.is-current {
+      opacity: 1;
+      color: var(--accent-bright);
+      transform: scale(1.03);
+    }
+    body.light-glass .lyric-line.is-current {
+      color: var(--accent-deep);
+    }
+
     #name-modal {
       position: fixed;
       inset: 0;
@@ -410,7 +425,6 @@
       transform: scale(1) translateY(0);
     }
 
-    /* ---------- Floating Liquid Glass Tab Dock ---------- */
     .liquid-dock-shell {
       position: relative;
       background: var(--dock-bg);
@@ -541,7 +555,6 @@
     </header>
 
     <main>
-      <!-- ==================== TAB 1: HOME ==================== -->
       <section id="view-home" class="tab-view view-active space-y-6">
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
           <button type="button" data-genre="Semua" onclick="selectHomeFilter('Semua', 'lagu hits indonesia terbaru', this)" class="home-chip liquid-pill chip-active px-3.5 py-1.5 rounded-full text-xs shrink-0">Semua</button>
@@ -584,7 +597,6 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: SEARCH ==================== -->
       <section id="view-search" class="tab-view view-hidden space-y-4">
         <div class="space-y-3">
           <h2 class="font-extrabold text-2xl tracking-tight">Cari</h2>
@@ -645,7 +657,6 @@
         </button>
       </section>
 
-      <!-- ==================== TAB 3: LIBRARY ==================== -->
       <section id="view-library" class="tab-view view-hidden space-y-4">
         <div class="flex items-center justify-between gap-2">
           <h2 class="font-extrabold text-2xl tracking-tight">Koleksi <span id="library-owner-name" class="text-sky-400">Kamu</span></h2>
@@ -688,7 +699,6 @@
     </main>
   </div>
 
-  <!-- ==================== MODAL GANTI NAMA ==================== -->
   <div id="name-modal" onclick="if(event.target===this)closeNameModal()">
     <div class="modal-box liquid-card p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -721,7 +731,6 @@
     </div>
   </div>
 
-  <!-- ==================== MINI PLAYER ==================== -->
   <div id="mini-player" class="mini-hidden liquid-card cursor-pointer" onclick="openFullPlayer()">
     <div class="px-3 py-2.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -751,9 +760,8 @@
     </div>
   </div>
 
-  <!-- ==================== FULL PLAYER SHEET ==================== -->
   <div id="full-player-sheet">
-    <div class="max-w-lg mx-auto min-h-screen px-5 pt-5 pb-10 flex flex-col justify-between gap-6">
+    <div class="max-w-lg mx-auto min-h-screen px-5 pt-5 pb-10 flex flex-col justify-between gap-5">
       <div class="flex items-center justify-between">
         <button type="button" onclick="closeFullPlayer()" aria-label="Tutup pemutar layar penuh" class="liquid-pill w-9 h-9 rounded-full flex items-center justify-center">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
@@ -771,8 +779,31 @@
         </button>
       </div>
 
-      <div id="audio-stage" class="flex flex-col items-center justify-center my-auto py-2">
+      <!-- Mode Switcher: Sampul vs Lirik LRCLIB -->
+      <div class="flex items-center justify-center gap-2">
+        <button type="button" id="stage-btn-cover" onclick="setPlayerStage('cover')" class="liquid-pill chip-active px-3.5 py-1 rounded-full text-[11px] font-bold">
+          Sampul
+        </button>
+        <button type="button" id="stage-btn-lyrics" onclick="setPlayerStage('lyrics')" class="liquid-pill px-3.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5">
+          <span>Lirik</span>
+          <span id="lyrics-badge" class="w-1.5 h-1.5 rounded-full bg-sky-400 hidden"></span>
+        </button>
+      </div>
+
+      <div id="audio-stage" class="flex flex-col items-center justify-center my-auto py-1">
         <img id="audio-cover" src="" alt="" class="cover-art w-72 h-72 sm:w-80 sm:h-80 object-cover" />
+
+        <div id="lyrics-stage" class="hidden w-full liquid-card rounded-3xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-wider opacity-65 font-bold px-1">
+            <span id="lyrics-mode-label">LRCLIB Sync</span>
+            <button type="button" onclick="fetchLyricsForTrack(currentTrack, true)" class="text-sky-400 hover:opacity-80">
+              Muat Ulang
+            </button>
+          </div>
+          <div id="lyrics-panel" class="space-y-3 py-8 px-1">
+            <p class="text-sm opacity-65 text-center">Ketuk tab Lirik untuk menampilkan lirik lagu.</p>
+          </div>
+        </div>
       </div>
 
       <div class="space-y-5">
@@ -808,7 +839,7 @@
                 <span class="wave-bar w-0.5 bg-sky-400 rounded-full"></span>
               </div>
             </div>
-            <span id="time-duration">3:30</span>
+            <span id="time-duration">10:00</span>
           </div>
         </div>
 
@@ -845,7 +876,6 @@
     </div>
   </div>
 
-  <!-- ==================== FLOATING LIQUID GLASS BOTTOM DOCK ==================== -->
   <div class="fixed left-1/2 -translate-x-1/2 z-40 select-none" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);">
     <nav id="liquid-dock" class="liquid-dock-shell relative rounded-full p-1 flex items-center">
       <div id="liquid-glass-lens"></div>
@@ -937,11 +967,150 @@
     let wakeLockSentinel = null;
 
     let currentSec = 0;
-    let durationSec = 210;
+    let durationSec = 600;
     let isScrubbing = false;
     let timeTickInterval = null;
 
-    /* === FITUR GANTI NAMA & SAPAAN === */
+    let syncedLyricsLines = [];
+    let activeLyricIndex = -1;
+    let playerStageMode = 'cover';
+
+    function setPlayerStage(mode) {
+      playerStageMode = mode;
+      const isLyrics = mode === 'lyrics';
+      document.getElementById('audio-cover').classList.toggle('hidden', isLyrics);
+      document.getElementById('lyrics-stage').classList.toggle('hidden', !isLyrics);
+
+      document.getElementById('stage-btn-cover').classList.toggle('chip-active', !isLyrics);
+      document.getElementById('stage-btn-lyrics').classList.toggle('chip-active', isLyrics);
+
+      if (isLyrics && activeLyricIndex >= 0) {
+        const activeEl = document.getElementById(`lyric-line-${activeLyricIndex}`);
+        if (activeEl) activeEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+
+    function parseLrcLyrics(lrcText = '') {
+      return lrcText
+        .split('\n')
+        .map(line => {
+          const m = line.match(/^\[(\d{2}):(\d{2}(?:\.\d{1,3})?)\]\s*(.*)$/);
+          if (!m) return null;
+          return {
+            time: parseInt(m[1], 10) * 60 + parseFloat(m[2]),
+            text: m[3].trim() || '♪'
+          };
+        })
+        .filter(Boolean);
+    }
+
+    function cleanYouTubeMetaForLyrics(title = '', channel = '') {
+      const cleanedTitle = String(title)
+        .replace(/\(official.*?\)|\[official.*?\]|\(lyric.*?\)|\[lyric.*?\]|\(audio.*?\)|\[audio.*?\]|\(live.*?\)|\[live.*?\]|official music video|official video|official audio|video lirik|lirik lagu|lirik|mv/gi, '')
+        .replace(/\|.*$/g, '')
+        .trim();
+
+      const cleanedChannel = String(channel)
+        .replace(/\s*-\s*topic$/i, '')
+        .replace(/official|music|vevo|channel|records/gi, '')
+        .trim();
+
+      const splitDash = cleanedTitle.split(/\s[-–—]\s/);
+      if (splitDash.length >= 2) {
+        return {
+          artist: splitDash[0].trim(),
+          song: splitDash.slice(1).join(' - ').trim(),
+          query: `${splitDash[0].trim()} ${splitDash[1].trim()}`
+        };
+      }
+      return {
+        artist: cleanedChannel,
+        song: cleanedTitle,
+        query: `${cleanedTitle} ${cleanedChannel}`.trim()
+      };
+    }
+
+    function syncLyricsHighlight(sec) {
+      if (!syncedLyricsLines.length) return;
+      let nextIdx = -1;
+      for (let i = 0; i < syncedLyricsLines.length; i++) {
+        if (sec + 0.35 >= syncedLyricsLines[i].time) {
+          nextIdx = i;
+        } else {
+          break;
+        }
+      }
+      if (nextIdx === activeLyricIndex) return;
+
+      if (activeLyricIndex >= 0) {
+        document.getElementById(`lyric-line-${activeLyricIndex}`)?.classList.remove('is-current');
+      }
+      activeLyricIndex = nextIdx;
+      if (activeLyricIndex >= 0) {
+        const el = document.getElementById(`lyric-line-${activeLyricIndex}`);
+        if (el) {
+          el.classList.add('is-current');
+          if (playerStageMode === 'lyrics') {
+            el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }
+        }
+      }
+    }
+
+    async function fetchLyricsForTrack(track, forceToast = false) {
+      const panel = document.getElementById('lyrics-panel');
+      const modeLabel = document.getElementById('lyrics-mode-label');
+      const badge = document.getElementById('lyrics-badge');
+      if (!panel || !track) return;
+
+      syncedLyricsLines = [];
+      activeLyricIndex = -1;
+      badge.classList.add('hidden');
+      modeLabel.innerText = 'Mencari di LRCLIB...';
+      panel.innerHTML = '<p class="text-sm opacity-65 text-center py-10">Mencari lirik lagu...</p>';
+
+      const meta = cleanYouTubeMetaForLyrics(track.title, track.channel);
+
+      try {
+        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(meta.query)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const results = await res.json();
+
+        if (!Array.isArray(results) || results.length === 0) {
+          modeLabel.innerText = 'LRCLIB';
+          panel.innerHTML = '<p class="text-sm opacity-65 text-center py-10">Lirik belum tersedia di LRCLIB untuk lagu ini.</p>';
+          return;
+        }
+
+        const bestMatch = results.find(r => r.syncedLyrics) || results.find(r => r.plainLyrics) || results[0];
+
+        if (bestMatch.syncedLyrics) {
+          syncedLyricsLines = parseLrcLyrics(bestMatch.syncedLyrics);
+          badge.classList.remove('hidden');
+          modeLabel.innerText = 'Lirik Tersinkronisasi • Ketuk baris untuk lompat';
+          panel.innerHTML = syncedLyricsLines.map((line, i) => `
+            <p id="lyric-line-${i}" onclick="seekToSeconds(${line.time}, true)"
+              class="lyric-line text-base sm:text-lg font-extrabold leading-snug cursor-pointer select-none">
+              ${escapeHtml(line.text)}
+            </p>
+          `).join('');
+          syncLyricsHighlight(currentSec);
+          if (forceToast) showToast('Lirik tersinkronisasi dimuat');
+        } else if (bestMatch.plainLyrics) {
+          badge.classList.remove('hidden');
+          modeLabel.innerText = 'Lirik Teks (LRCLIB)';
+          panel.innerHTML = `<p class="text-sm font-semibold leading-relaxed whitespace-pre-line opacity-90">${escapeHtml(bestMatch.plainLyrics)}</p>`;
+          if (forceToast) showToast('Lirik teks dimuat');
+        } else {
+          modeLabel.innerText = 'LRCLIB';
+          panel.innerHTML = '<p class="text-sm opacity-65 text-center py-10">Lirik kosong untuk lagu ini.</p>';
+        }
+      } catch (err) {
+        modeLabel.innerText = 'LRCLIB Offline';
+        panel.innerHTML = `<p class="text-xs opacity-65 text-center py-10">Gagal memuat lirik (${escapeHtml(err.message)}).</p>`;
+      }
+    }
+
     function renderUserProfile() {
       const clean = (userName || 'Airrfyx').trim() || 'Airrfyx';
       userName = clean;
@@ -986,7 +1155,6 @@
       showToast(`Nama diubah menjadi ${userName}`);
     }
 
-    /* === DETEKSI GENRE LAGU TERAKHIR DISETEL === */
     function detectGenreFromTrack(track, explicitGenre = '') {
       if (explicitGenre && GENRE_PROFILES[explicitGenre]) {
         return {
@@ -1029,6 +1197,40 @@
       }
     }
 
+    function extractVideoIdFromItem(v) {
+      if (!v || typeof v !== 'object') return '';
+      if (v.id && String(v.id).length >= 6) return String(v.id);
+      if (v.videoId) return String(v.videoId);
+      if (v.snippet?.resourceId?.videoId) return String(v.snippet.resourceId.videoId);
+      const rawUrl = v.url || v.watchUrl || v.link || '';
+      const m = String(rawUrl).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
+    function buildLocalFallbackFYP(genreLabel = 'Semua') {
+      const pool = [...playHistory, ...likedTracks];
+      const unique = [];
+      const seen = new Set();
+
+      for (const t of pool) {
+        if (!t || !t.id || seen.has(t.id)) continue;
+        seen.add(t.id);
+        const detected = detectGenreFromTrack(t);
+        const matchesGenre = !genreLabel || genreLabel === 'Semua' || detected.genre === genreLabel;
+        unique.push({ ...t, _score: matchesGenre ? 2 : 1 });
+      }
+
+      unique.sort((a, b) => b._score - a._score);
+      return unique.slice(0, 10).map(({ _score, ...rest }) => ({
+        kind: 'video',
+        id: rest.id,
+        title: decodeEntities(rest.title || 'Lagu Tersimpan'),
+        channel: decodeEntities(rest.channel || 'Koleksi Kamu'),
+        channelId: rest.channelId || '',
+        thumbnail: rest.thumbnail || `https://i.ytimg.com/vi/${rest.id}/mqdefault.jpg`
+      }));
+    }
+
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(sec || 0));
       const mins = Math.floor(s / 60);
@@ -1050,22 +1252,20 @@
       if (miniFill) miniFill.style.width = pct;
       if (elapsedEl) elapsedEl.innerText = formatTime(sec);
       if (durationEl) durationEl.innerText = formatTime(safeDur);
+
+      syncLyricsHighlight(sec);
     }
 
     function startTimeTicker() {
       stopTimeTicker();
       timeTickInterval = setInterval(() => {
         if (!isPlaying || isScrubbing || !currentTrack) return;
-        currentSec += 1;
-        if (currentSec >= durationSec) {
-          if (isRepeat) {
-            seekToSeconds(0);
-          } else {
-            playNext();
-          }
-          return;
+        if (currentSec < durationSec) {
+          currentSec += 1;
+          updateScrubUI(currentSec, durationSec);
+        } else if (isRepeat) {
+          seekToSeconds(0);
         }
-        updateScrubUI(currentSec, durationSec);
       }, 1000);
     }
 
@@ -1191,7 +1391,7 @@
         enablejsapi: '1',
         origin: window.location.origin
       });
-      return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+      return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
     }
 
     function sendStreamCommand(func, args = []) {
@@ -1208,11 +1408,16 @@
         const payload = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
         if (payload.event === 'infoDelivery' && payload.info) {
           if (typeof payload.info.duration === 'number' && payload.info.duration > 0) {
-            durationSec = payload.info.duration;
+            durationSec = Math.ceil(payload.info.duration);
+            updateScrubUI(currentSec, durationSec);
           }
           if (!isScrubbing && typeof payload.info.currentTime === 'number' && payload.info.currentTime >= 0) {
             currentSec = payload.info.currentTime;
             updateScrubUI(currentSec, durationSec);
+          }
+          if (payload.info.playerState === 0 && currentTrack) {
+            if (isRepeat) seekToSeconds(0);
+            else playNext();
           }
         }
       } catch (_) {}
@@ -1238,7 +1443,7 @@
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && isPlaying) {
         requestWakeLock();
-        setTimeout(() => sendStreamCommand('playVideo'), endless);
+        setTimeout(() => sendStreamCommand('playVideo'), 200);
       }
     });
 
@@ -1312,7 +1517,6 @@
         channel: decodeEntities(track.channel || 'Artis')
       };
 
-      // Perbarui preferensi FYP berdasarkan genre lagu yang disetel user
       const detected = detectGenreFromTrack(currentTrack, explicitGenre);
       lastPlayedGenrePref = {
         genre: detected.genre,
@@ -1325,11 +1529,11 @@
       loadFYP(false);
 
       currentSec = 0;
-      durationSec = track.durationSec || 210;
+      durationSec = track.durationSec || 600;
       updateScrubUI(0, durationSec);
 
       requestWakeLock();
-      const thumbUrl = track.thumbnail || `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.png`;
+      const thumbUrl = track.thumbnail || `https://i.ytimg.com/vi/${currentTrack.id}/hqdefault.jpg`;
 
       document.getElementById('mini-player').classList.remove('mini-hidden');
       document.getElementById('mini-title').innerText = currentTrack.title;
@@ -1348,6 +1552,7 @@
       updatePlayIcon(true);
       updateLikeIcons();
       addToHistory(currentTrack);
+      fetchLyricsForTrack(currentTrack, false);
     }
 
     function closeNowPlaying() {
@@ -1415,7 +1620,6 @@
       document.getElementById('theme-label').innerText = isLightGlass ? 'Light' : 'Dark';
     }
 
-    /* === RAF-THROTTLED LIQUID GLASS LENS === */
     const dockEl = document.getElementById('liquid-dock');
     const lensEl = document.getElementById('liquid-glass-lens');
     const dockButtons = Array.from(document.querySelectorAll('.dock-item'));
@@ -1631,32 +1835,57 @@
       const genreLabel = lastPlayedGenrePref?.genre || 'Semua';
 
       syncGenreChipsUI(genreLabel);
-      statusEl.innerText = lastPlayedGenrePref?.sourceTitle
-        ? `FYP dari lagu terakhir: "${lastPlayedGenrePref.sourceTitle}" (${query})`
-        : `Memuat (${query})...`;
+      statusEl.innerText = `Memuat FYP (${query})...`;
 
       try {
         const res = await fetch('/api/youtube?' + new URLSearchParams({ q: query }).toString());
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
-        const videos = (data.items || [])
-          .filter(v => (v.kind || 'video') === 'video' && (v.id || v.videoId))
-          .slice(0, 10)
-          .map(v => ({
-            kind: 'video',
-            id: v.id || v.videoId,
-            title: decodeEntities(v.title),
-            channel: decodeEntities(v.channel || 'YouTube'),
-            channelId: v.channelId || '',
-            thumbnail: v.thumbnail
-          }));
+        const rawList = Array.isArray(data.items)
+          ? data.items
+          : Array.isArray(data.results)
+            ? data.results
+            : Array.isArray(data)
+              ? data
+              : [];
 
-        if (!videos.length) throw new Error('Kosong');
-        renderHomeContent(videos);
+        const videos = rawList
+          .filter(v => (v.kind || v.type || 'video') !== 'channel')
+          .map(v => {
+            const vid = extractVideoIdFromItem(v);
+            if (!vid) return null;
+            return {
+              kind: 'video',
+              id: vid,
+              title: decodeEntities(v.title || v.snippet?.title || 'Judul Lagu'),
+              channel: decodeEntities(v.channel || v.author || v.snippet?.channelTitle || 'YouTube'),
+              channelId: v.channelId || v.snippet?.channelId || '',
+              thumbnail: v.thumbnail || v.snippet?.thumbnails?.high?.url || v.snippet?.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`
+            };
+          })
+          .filter(Boolean)
+          .slice(0, 10);
+
+        if (videos.length > 0) {
+          renderHomeContent(videos);
+          statusEl.innerText = lastPlayedGenrePref?.sourceTitle
+            ? `FYP dari lagu terakhir: "${lastPlayedGenrePref.sourceTitle}"`
+            : `Rekomendasi untukmu (${genreLabel})`;
+          return;
+        }
+
+        const localItems = buildLocalFallbackFYP(genreLabel);
+        renderHomeContent(localItems);
+        statusEl.innerText = localItems.length
+          ? `FYP diracik dari riwayat & koleksimu (${genreLabel})`
+          : 'Buka tab Search untuk mencari dan memutar lagu.';
       } catch (err) {
-        statusEl.innerText = `API FYP belum aktif (${err.message}). Buka tab Search untuk cari lagu atau tempel link.`;
-        renderHomeContent([]);
+        const localItems = buildLocalFallbackFYP(genreLabel);
+        renderHomeContent(localItems);
+        statusEl.innerText = localItems.length
+          ? `Mode lokal aktif dari riwayatmu`
+          : `Katalog belum merespons (${err.message}). Buka tab Search untuk cari lagu.`;
       }
     }
 
@@ -1928,4 +2157,8 @@
     });
   </script>
 </body>
-</html>
+</html>'''
+
+with open('index.html', 'w', encoding='utf-8') as f:
+    f.write(html_code)
+print("Saved index.html successfully")
