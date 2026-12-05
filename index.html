@@ -1331,18 +1331,25 @@
       syncLyricsHighlight(sec);
     }
 
+    let lastTickerNow = 0;
+
     function startTimeTicker() {
       stopTimeTicker();
+      lastTickerNow = performance.now();
       timeTickInterval = setInterval(() => {
+        const now = performance.now();
+        const dt = Math.max(0, (now - lastTickerNow) / 1000);
+        lastTickerNow = now;
+
         if (!isPlaying || isScrubbing || !currentTrack) return;
         if (durationSec > 0 && currentSec >= durationSec) {
           if (isRepeat) seekToSeconds(0);
           else playNext();
           return;
         }
-        currentSec += 1;
+        currentSec = Math.min(durationSec > 0 ? durationSec : currentSec + dt, currentSec + dt);
         updateScrubUI(currentSec, durationSec);
-      }, 1000);
+      }, 250);
     }
 
     function stopTimeTicker() {
@@ -1541,9 +1548,12 @@
               updateScrubUI(currentSec, durationSec);
             }
           }
-          if (!isScrubbing && typeof payload.info.currentTime === 'number' && payload.info.currentTime >= 0) {
-            currentSec = payload.info.currentTime;
-            updateScrubUI(currentSec, durationSec);
+          if (!isScrubbing && isPlaying && typeof payload.info.currentTime === 'number' && payload.info.currentTime > 0) {
+            // Sinkronkan hanya jika selisih dengan ticker cukup jauh (> 1.5s) agar detik jalan mulus tiap 1s
+            if (Math.abs(payload.info.currentTime - currentSec) > 1.5) {
+              currentSec = payload.info.currentTime;
+              updateScrubUI(currentSec, durationSec);
+            }
           }
           if (payload.info.playerState === 1) {
             isPlaying = true;
