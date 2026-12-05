@@ -375,7 +375,7 @@
     #lyrics-panel {
       height: 18rem;
       overflow-y: auto;
-      scroll-behavior: smooth;
+      overscroll-behavior: contain;
       -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
       mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
     }
@@ -965,13 +965,70 @@
     let wakeLockSentinel = null;
 
     let currentSec = 0;
-    let durationSec = 0;
+    let durationSec = 600;
     let isScrubbing = false;
     let timeTickInterval = null;
 
     let syncedLyricsLines = [];
     let activeLyricIndex = -1;
     let playerStageMode = 'cover';
+    let userLyricScrollLockUntil = 0;
+    let lyricScrollRaf = null;
+    let lyricScrollListenerBound = false;
+
+    function bindLyricsScrollLock() {
+      const panel = document.getElementById('lyrics-panel');
+      if (!panel || lyricScrollListenerBound) return;
+      lyricScrollListenerBound = true;
+
+      const pauseAutoScroll = () => {
+        userLyricScrollLockUntil = Date.now() + 2600;
+        if (lyricScrollRaf) {
+          cancelAnimationFrame(lyricScrollRaf);
+          lyricScrollRaf = null;
+        }
+      };
+
+      panel.addEventListener('pointerdown', pauseAutoScroll, { passive: true });
+      panel.addEventListener('touchstart', pauseAutoScroll, { passive: true });
+      panel.addEventListener('wheel', pauseAutoScroll, { passive: true });
+    }
+
+    function smoothScrollLyricsToEl(panel, targetEl) {
+      if (!panel || !targetEl) return;
+      if (Date.now() < userLyricScrollLockUntil) return;
+
+      const panelRect = panel.getBoundingClientRect();
+      const elRect = targetEl.getBoundingClientRect();
+      const delta = (elRect.top + elRect.height / 2) - (panelRect.top + panelRect.height / 2);
+      const maxScroll = Math.max(0, panel.scrollHeight - panel.clientHeight);
+      const dest = Math.max(0, Math.min(maxScroll, panel.scrollTop + delta));
+      const start = panel.scrollTop;
+      const dist = dest - start;
+
+      if (Math.abs(dist) < 2) return;
+      if (lyricScrollRaf) cancelAnimationFrame(lyricScrollRaf);
+
+      const duration = 360;
+      const t0 = performance.now();
+
+      function frame(now) {
+        if (Date.now() < userLyricScrollLockUntil) {
+          lyricScrollRaf = null;
+          return;
+        }
+        const p = Math.min(1, (now - t0) / duration);
+        const ease = 1 - Math.pow(1 - p, 3);
+        panel.scrollTop = start + dist * ease;
+        if (p < 1) {
+          lyricScrollRaf = requestAnimationFrame(frame);
+        } else {
+          lyricScrollRaf = null;
+        }
+      }
+
+      lyricScrollRaf = requestAnimationFrame(frame);
+    }
 
     function setPlayerStage(mode) {
       playerStageMode = mode;
@@ -982,9 +1039,13 @@
       document.getElementById('stage-btn-cover').classList.toggle('chip-active', !isLyrics);
       document.getElementById('stage-btn-lyrics').classList.toggle('chip-active', isLyrics);
 
-      if (isLyrics && activeLyricIndex >= 0) {
-        const activeEl = document.getElementById(`lyric-line-${activeLyricIndex}`);
-        if (activeEl) activeEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (isLyrics) {
+        bindLyricsScrollLock();
+        if (activeLyricIndex >= 0) {
+          const panel = document.getElementById('lyrics-panel');
+          const activeEl = document.getElementById(`lyric-line-${activeLyricIndex}`);
+          smoothScrollLyricsToEl(panel, activeEl);
+        }
       }
     }
 
@@ -1058,7 +1119,7 @@
         if (el) {
           el.classList.add('is-current');
           if (playerStageMode === 'lyrics') {
-            el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            smoothScrollLyricsToEl(document.getElementById('lyrics-panel'), el);
           }
         }
       }
@@ -1297,7 +1358,7 @@
     }
 
     function seekToSeconds(targetSec, showFeedback = false) {
-      const clamped = Math.max(0, Math.min(durationSec || targetSec, Math.round(targetSec)));
+      const clamped = Math.max(0, Math.min(durationSec, Math.round(targetSec)));
       currentSec = clamped;
       updateScrubUI(currentSec, durationSec);
       sendStreamCommand('seekTo', [clamped, true]);
@@ -1314,7 +1375,7 @@
         const rect = el.getBoundingClientRect();
         if (!rect.width) return currentSec;
         const x = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
-        return (x / rect.width) * (durationSec || 0);
+        return (x / rect.width) * durationSec;
       }
 
       el.addEventListener('pointerdown', (e) => {
