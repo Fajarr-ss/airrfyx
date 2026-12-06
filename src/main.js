@@ -534,7 +534,7 @@ function hideSplash() {
   const sp = $('splash');
   if (!sp || sp.classList.contains('done')) return;
   sp.classList.add('done');
-  setTimeout(() => sp.remove(), 460);
+  setTimeout(() => sp.remove(), 600);
 }
 
 /* ---------- Expose inline handlers ---------- */
@@ -581,8 +581,8 @@ ui();
 renderLib();
 requestAnimationFrame(() => toBtn($('nav-home')));
 
-setTimeout(hideSplash, 950);
-window.addEventListener('load', () => setTimeout(hideSplash, 450));
+setTimeout(hideSplash, 2200);
+window.addEventListener('load', () => setTimeout(hideSplash, 900));
 
 setInterval(() => {
   const cur = getCur();
