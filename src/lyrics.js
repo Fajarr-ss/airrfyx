@@ -1,4 +1,4 @@
-import { $, esc, fmt } from './utils.js';
+import { $, dec, esc, fmt } from './utils.js';
 
 const LRC_API = 'https://lrclib.net/api';
 const OFFSET_STORAGE_KEY = 'airrfyx_lrc_offsets_v1';
@@ -10,6 +10,7 @@ let activeIdx = -1;
 let hi = -1;
 let lyLock = 0;
 let lastLyTrackId = null;
+let onSeekCb = null;
 
 function loadOffsets() {
   try {
@@ -61,10 +62,9 @@ function renderOffsetBadge(trackId) {
   }
 
   box.classList.remove('hide');
-  const off = getTrackOffset(trackId);
   const label = $('#lyOffsetVal');
   if (label) {
-    label.textContent = formatOffsetLabel(off);
+    label.textContent = formatOffsetLabel(getTrackOffset(trackId));
   }
 }
 
@@ -76,7 +76,6 @@ export function adjustLyricsOffset(deltaSec, trackId, currentSec = 0) {
   const nextOff = setTrackOffset(id, prevOff + deltaSec);
   renderOffsetBadge(id);
 
-  // Jika offset diturunkan (geser mundur), reset hi agar baris bisa mundur mengikuti offset baru
   if (nextOff < prevOff) {
     hi = -1;
   }
@@ -101,9 +100,17 @@ export function resetLyricsOffset(trackId, currentSec = 0) {
   return 0;
 }
 
+export function setStage(stage) {
+  const isLyrics = stage === 'lyrics';
+  if ($('stCov')) $('stCov').classList.toggle('hide', isLyrics);
+  if ($('stLyr')) $('stLyr').classList.toggle('hide', !isLyrics);
+  if ($('bCov')) $('bCov').classList.toggle('on', !isLyrics);
+  if ($('bLyr')) $('bLyr').classList.toggle('on', isLyrics);
+}
+
 export function parseLRC(lrc) {
   const out = [];
-  for (const raw of lrc.split(/\r?\n/)) {
+  for (const raw of String(lrc || '').split(/\r?\n/)) {
     const tags = [...raw.matchAll(/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
     if (!tags.length) continue;
     const text = raw.replace(/\[[^\]]*\]/g, '').trim();
@@ -119,95 +126,41 @@ export function parseLRC(lrc) {
 }
 
 export function lyMeta(t) {
-  let title = (t.title || '')
+  const rawTitle = dec(t?.title || '');
+  const rawChannel = dec(t?.channel || '');
+
+  let title = rawTitle
     .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
     .replace(/\b(official\s*(music\s*)?video|audio|lyrics?|lirik|mv|visualizer|hd|4k|prod\.?\s*by\s*\S+|feat\.?\s*.*|ft\.?\s*.*)\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  let artist = (t.channel || '')
+
+  let artist = rawChannel
     .replace(/\s*-\s*topic$/i, '')
     .replace(/\b(official|music|records|vevo|channel)\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+
   const dash = title.match(/^(.+?)\s*[-–—]\s*(.+)$/);
   if (dash && !artist) {
     artist = dash[1].trim();
     title = dash[2].trim();
   }
-  return { title: title || t.title || '', artist };
+
+  return { title: title || rawTitle || '', artist };
 }
 
-export async function fetchLyrics(t, getCurrentSec = () => 0) {
-  const box = $('#lyBody');
-  const trackId = t?.id || null;
-  lastLyTrackId = trackId;
-  renderOffsetBadge(trackId);
-
-  if (!t) {
-    box.innerHTML = '<div class="ly-msg">Belum ada lagu yang diputar</div>';
-    return;
-  }
-
-  const key = t.id || `${t.title}|${t.channel}`;
-  lines = [];
-  activeIdx = -1;
-  hi = -1;
-  box.innerHTML = '<div class="ly-msg">Mencari lirik...</div>';
-
-  if (lrcCache[key]) {
-    renderLyrics(lrcCache[key], getCurrentSec());
-    return;
-  }
-
-  const { title, artist } = lyMeta(t);
-  let data = null;
-
-  try {
-    const q = new URLSearchParams({ track_name: title });
-    if (artist) q.set('artist_name', artist);
-    if (t.duration > 0) q.set('duration', Math.round(t.duration));
-    const r = await fetch(`${LRC_API}/get?${q}`);
-    if (r.ok) data = await r.json();
-  } catch {}
-
-  if (!data || (!data.syncedLyrics && !data.plainLyrics)) {
-    try {
-      const r = await fetch(`${LRC_API}/search?q=${encodeURIComponent(`${title} ${artist}`.trim())}`);
-      if (r.ok) {
-        const arr = await r.json();
-        if (Array.isArray(arr) && arr.length) {
-          data = arr.find((x) => x.syncedLyrics) || arr.find((x) => x.plainLyrics) || arr[0];
-        }
-      }
-    } catch {}
-  }
-
-  if (lastLyTrackId !== trackId) return;
-
-  if (!data || (!data.syncedLyrics && !data.plainLyrics)) {
-    lrcCache[key] = { type: 'none' };
-    box.innerHTML = '<div class="ly-msg">Lirik tidak ditemukan untuk lagu ini</div>';
-    return;
-  }
-
-  if (data.syncedLyrics) {
-    const parsed = parseLRC(data.syncedLyrics);
-    if (parsed.length) {
-      lrcCache[key] = { type: 'synced', lines: parsed };
-      renderLyrics(lrcCache[key], getCurrentSec());
-      return;
-    }
-  }
-
-  lrcCache[key] = { type: 'plain', text: data.plainLyrics };
-  renderLyrics(lrcCache[key], getCurrentSec());
+function getBodyEl() {
+  return $('lyBody') || $('lyrc');
 }
 
 function renderLyrics(entry, currentSec = 0) {
-  const box = $('#lyBody');
+  const box = getBodyEl();
+  if (!box) return;
   renderOffsetBadge(lastLyTrackId);
 
-  if (entry.type === 'none') {
+  if (!entry || entry.type === 'none') {
+    lines = [];
     box.innerHTML = '<div class="ly-msg">Lirik tidak ditemukan untuk lagu ini</div>';
     return;
   }
@@ -231,10 +184,89 @@ function renderLyrics(entry, currentSec = 0) {
   lySync(currentSec);
 }
 
+export async function fetchLyrics(t, getCurFn = () => null, getSecFn = () => 0) {
+  const track = t || (typeof getCurFn === 'function' ? getCurFn() : null);
+  const box = getBodyEl();
+  const trackId = track?.id || null;
+  lastLyTrackId = trackId;
+  renderOffsetBadge(trackId);
+
+  if (!box) return;
+  if (!track) {
+    lines = [];
+    box.innerHTML = '<div class="ly-msg">Belum ada lagu yang diputar</div>';
+    return;
+  }
+
+  const secNow = typeof getSecFn === 'function' ? Number(getSecFn()) || 0 : 0;
+  const key = track.id || `${track.title}|${track.channel}`;
+  lines = [];
+  activeIdx = -1;
+  hi = -1;
+  box.innerHTML = '<div class="ly-msg">Mencari lirik...</div>';
+
+  if (lrcCache[key]) {
+    renderLyrics(lrcCache[key], secNow);
+    return;
+  }
+
+  const { title, artist } = lyMeta(track);
+  let data = null;
+
+  try {
+    const q = new URLSearchParams({ track_name: title });
+    if (artist) q.set('artist_name', artist);
+    const dur = Number(track.durationSec || track.duration || 0);
+    if (dur > 0) q.set('duration', Math.round(dur));
+    const r = await fetch(`${LRC_API}/get?${q}`);
+    if (r.ok) data = await r.json();
+  } catch {}
+
+  if (!data || (!data.syncedLyrics && !data.plainLyrics)) {
+    try {
+      const r = await fetch(`${LRC_API}/search?q=${encodeURIComponent(`${title} ${artist}`.trim())}`);
+      if (r.ok) {
+        const arr = await r.json();
+        if (Array.isArray(arr) && arr.length) {
+          data = arr.find((x) => x.syncedLyrics) || arr.find((x) => x.plainLyrics) || arr[0];
+        }
+      }
+    } catch {}
+  }
+
+  if (lastLyTrackId !== trackId) return;
+
+  if (!data || (!data.syncedLyrics && !data.plainLyrics)) {
+    lrcCache[key] = { type: 'none' };
+    renderLyrics(lrcCache[key], secNow);
+    return;
+  }
+
+  if (data.syncedLyrics) {
+    const parsed = parseLRC(data.syncedLyrics);
+    if (parsed.length) {
+      lrcCache[key] = { type: 'synced', lines: parsed };
+      renderLyrics(lrcCache[key], secNow);
+      return;
+    }
+  }
+
+  lrcCache[key] = { type: 'plain', text: data.plainLyrics };
+  renderLyrics(lrcCache[key], secNow);
+}
+
+export function lyScroll(el) {
+  const box = getBodyEl();
+  if (!box || !el || Date.now() < lyLock) return;
+  const target = el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2;
+  box.scrollTo({ top: Math.max(0, target), behavior: 'auto' });
+}
+
 export function lySync(s) {
   if (!lines.length) return;
+  const curSec = Number(s) || 0;
   const off = getTrackOffset(lastLyTrackId);
-  const adjustedSec = s + off + 0.35;
+  const adjustedSec = curSec + off + 0.35;
 
   let c = -1;
   for (let i = 0; i < lines.length; i++) {
@@ -248,7 +280,7 @@ export function lySync(s) {
   hi = Math.max(hi, n);
   activeIdx = n;
 
-  const list = $('#lyBody .ly-list');
+  const list = getBodyEl()?.querySelector('.ly-list');
   if (!list) return;
 
   list.querySelectorAll('.ly-line.on').forEach((el) => el.classList.remove('on'));
@@ -261,15 +293,9 @@ export function lySync(s) {
   }
 }
 
-export function lyScroll(el) {
-  const box = $('#lyBody');
-  if (!box || !el || Date.now() < lyLock) return;
-  const target = el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2;
-  box.scrollTo({ top: Math.max(0, target), behavior: 'auto' });
-}
-
-export function initLyricsUI(onSeek) {
-  const box = $('#lyBody');
+export function initLyrics(seekFn) {
+  onSeekCb = typeof seekFn === 'function' ? seekFn : null;
+  const box = getBodyEl();
   if (!box) return;
 
   box.addEventListener(
@@ -293,10 +319,10 @@ export function initLyricsUI(onSeek) {
     if (!line) return;
     const t = parseFloat(line.dataset.t);
     const off = getTrackOffset(lastLyTrackId);
-    if (!isNaN(t) && typeof onSeek === 'function') {
+    if (!isNaN(t) && onSeekCb) {
       const seekTarget = Math.max(0, t - off);
       hi = parseInt(line.dataset.i, 10) || -1;
-      onSeek(seekTarget);
+      onSeekCb(seekTarget);
       lyLock = 0;
       lySync(seekTarget);
     }
