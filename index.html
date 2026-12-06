@@ -273,7 +273,7 @@ let isPlaying=false,isShuf=false,isRep=false,queue=[],cur=null,isLight=false,tab
 let hist=LS('airrfyx_history',[]),liked=LS('airrfyx_liked',[]),user=localStorage.getItem('airrfyx_username')||'Airrfyx';
 let libTab='liked',results=[],npt='',lq={mode:'search',q:'',channelId:'',channelName:''};
 let sec=0,dur=0,tickId=0,lt=0,lS=-1,lD=-1,lines=[],ai=-1,hi=-1,stageMode='cover',lyLock=0;
-let userPaused=false,recovering=false,retryCount=0,recoverTimer=0;
+let userPaused=false,recovering=false,retryCount=0,recoverTimer=0,lastReal=0;
 
 /* ---------- util data ---------- */
 async function api(p){const r=await fetch('/api/youtube?'+new URLSearchParams(p));const d=await r.json();if(!r.ok)throw Error(d.error||`HTTP ${r.status}`);return d}
@@ -382,7 +382,7 @@ function recoverStream(){
  clearRecoverTimer();
  recovering=true;
  retryCount+=1;
- const resumeAt=Number.isFinite(aud.currentTime)&&aud.currentTime>0?aud.currentTime:sec;
+ const resumeAt=Number.isFinite(aud.currentTime)&&aud.currentTime>0?aud.currentTime:lastReal;
  recoverTimer=setTimeout(()=>{
   if(!cur||userPaused)return;
   aud.src=`${streamUrl(cur.id)}&_r=${Date.now()}`;
@@ -427,7 +427,7 @@ aud.addEventListener('loadedmetadata',()=>{
 aud.addEventListener('timeupdate',()=>{
  if(!cur)return;
  if(Number.isFinite(aud.currentTime)&&aud.currentTime>0){
-  sec=aud.currentTime;
+  sec=aud.currentTime;lastReal=aud.currentTime;
   retryCount=0;
   recovering=false;
   ui();
@@ -497,7 +497,6 @@ function startTick(){
   if(!isPlaying||!cur||userPaused)return;
   if(!aud.paused&&Number.isFinite(aud.currentTime)&&aud.currentTime>0){sec=aud.currentTime}
   else if(dur>0&&sec>=dur){isRep?seek(0):next();return}
-  else if(!recovering){sec=dur>0?Math.min(dur,sec+dt):sec+dt}
   ui();
  },250);
 }
@@ -505,7 +504,7 @@ function stopTick(){clearInterval(tickId);tickId=0}
 function seek(t,fb){
  const maxD=dur>0?dur:(Number.isFinite(aud.duration)&&aud.duration>0?aud.duration:0);
  const c=maxD>0?Math.max(0,Math.min(maxD,Math.round(t))):Math.max(0,Math.round(t));
- sec=c;hi=ai=-1;
+ sec=c;lastReal=c;hi=ai=-1;
  document.querySelectorAll('.ly.cur').forEach(e=>e.classList.remove('cur'));
  try{aud.currentTime=c}catch{}
  ui();if(fb)showToast(`Geser ke ${fmt(c)}`);
@@ -519,7 +518,7 @@ function loadTrack(t,label='Airrfyx'){
  clearRecoverTimer();
  userPaused=false;recovering=false;retryCount=0;
  cur={...t,title:dec(t.title||'Audio Stream'),channel:dec(t.channel||'Artis'),_exact:t.durationSec>0};
- sec=0;dur=cur._exact?Math.round(t.durationSec):0;ui();
+ sec=0;lastReal=0;dur=cur._exact?Math.round(t.durationSec):0;ui();
  const u=t.thumbnail||`https://i.ytimg.com/vi/${cur.id}/hqdefault.jpg`;
  $('mini').classList.remove('hid');$('mtit').textContent=cur.title;$('mch').textContent=cur.channel;$('mcov').src=u;
  $('ntit').textContent=cur.title;$('nch').textContent=cur.channel;$('src').textContent=label;$('cov').src=u;
