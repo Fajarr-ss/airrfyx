@@ -372,9 +372,9 @@ if('mediaSession' in navigator){
 
 function clearRecoverTimer(){clearTimeout(recoverTimer);recoverTimer=0}
 
-function recoverStream(reason=''){
+function recoverStream(){
  if(!cur||userPaused)return;
- if(retryCount>=4){
+ if(retryCount>=3){
   recovering=false;
   showToast('Aliran audio terputus, ketuk play untuk mencoba lagi');
   return;
@@ -385,8 +385,7 @@ function recoverStream(reason=''){
  const resumeAt=Number.isFinite(aud.currentTime)&&aud.currentTime>0?aud.currentTime:sec;
  recoverTimer=setTimeout(()=>{
   if(!cur||userPaused)return;
-  const freshUrl=`${streamUrl(cur.id)}&_r=${Date.now()}`;
-  aud.src=freshUrl;
+  aud.src=`${streamUrl(cur.id)}&_r=${Date.now()}`;
   aud.load();
   const onCanPlay=()=>{
    aud.removeEventListener('canplay',onCanPlay);
@@ -395,7 +394,7 @@ function recoverStream(reason=''){
   };
   aud.addEventListener('canplay',onCanPlay,{once:true});
   aud.play().catch(()=>{});
- },450*retryCount);
+ },600*retryCount);
 }
 
 function pauseAudio(){
@@ -415,9 +414,7 @@ function resumeAudio(){
  aud.play().then(()=>{
   isPlaying=true;retryCount=0;recovering=false;
   startTick();setPlay(true);wake();syncMediaSession();
- }).catch(()=>{
-  recoverStream('resume_catch');
- });
+ }).catch(()=>{});
 }
 
 aud.addEventListener('loadedmetadata',()=>{
@@ -448,24 +445,22 @@ aud.addEventListener('playing',()=>{
  syncMediaSession();
 });
 aud.addEventListener('play',()=>{
+ userPaused=false;
  isPlaying=true;setPlay(true);wake();startTick();syncMediaSession();
 });
 aud.addEventListener('pause',()=>{
- if(userPaused){
-  isPlaying=false;setPlay(false);unwake();syncMediaSession();
- }else if(cur&&!recovering){
-  recoverStream('unexpected_pause');
- }
-});
-aud.addEventListener('stalled',()=>{
- if(cur&&!userPaused&&isPlaying)recoverStream('stalled');
+ if(aud.ended)return;
+ isPlaying=false;
+ setPlay(false);
+ unwake();
+ syncMediaSession();
 });
 aud.addEventListener('ended',()=>{
  if(!cur)return;
  clearRecoverTimer();
  const nearEnd=dur<=0||sec>=Math.max(0,dur-3);
  if(!nearEnd&&!userPaused){
-  recoverStream('premature_end');
+  recoverStream();
   return;
  }
  if(isRep){seek(0);aud.play().catch(()=>{})}
@@ -473,18 +468,14 @@ aud.addEventListener('ended',()=>{
 });
 aud.addEventListener('error',()=>{
  if(!cur||userPaused)return;
- recoverStream('media_error');
+ recoverStream();
 });
 
 async function wake(){if(!('wakeLock' in navigator)||wl)return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}catch{}}
 function unwake(){wl?.release().catch(()=>{});wl=null}
 document.addEventListener('visibilitychange',()=>{
  if(!cur)return;
- if(document.hidden){
-  if(!userPaused&&isPlaying&&aud.paused){
-   aud.play().catch(()=>{});
-  }
- }else{
+ if(!document.hidden){
   if(!userPaused){
    wake();
    if(aud.paused||recovering){
