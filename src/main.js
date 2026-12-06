@@ -1,6 +1,13 @@
 import './style.css';
 import { $, LS, SV, dec, esc, thumb, showToast } from './utils.js';
-import { initLyrics, setStage, fetchLyrics } from './lyrics.js';
+import {
+  initLyrics,
+  setStage,
+  fetchLyrics,
+  lySync,
+  adjustLyricsOffset,
+  resetLyricsOffset
+} from './lyrics.js';
 import {
   getCur,
   getSec,
@@ -228,6 +235,7 @@ function likeIcons() {
   const on = cur && liked.some((t) => t.id === cur.id);
   ['mheart', 'fheart'].forEach((i) => {
     const e = $(i);
+    if (!e) return;
     e.setAttribute('fill', on ? '#38bdf8' : 'none');
     e.setAttribute('stroke', on ? '#38bdf8' : 'currentColor');
   });
@@ -257,6 +265,7 @@ function addHist(t) {
 setOnTrackHistory((t) => {
   addHist(t);
   likeIcons();
+  fetchLyrics(t, getCur, getSec);
 });
 
 function playTrack(t, label) {
@@ -443,7 +452,11 @@ function release(e) {
 
 dockEl.addEventListener('pointerup', release);
 dockEl.addEventListener('pointercancel', release);
-dis.forEach((b) => b.addEventListener('click', (e) => { if (e.detail === 0) switchTab(b.dataset.tab); }));
+dis.forEach((b) =>
+  b.addEventListener('click', (e) => {
+    if (e.detail === 0) switchTab(b.dataset.tab);
+  })
+);
 
 function switchTab(t, snap = false) {
   toBtn($('nav-' + t));
@@ -494,6 +507,28 @@ document.addEventListener('click', (e) => {
   }
 });
 
+/* ---------- Lyrics Offset Controls ---------- */
+$('lyOffMinus')?.addEventListener('click', () => {
+  const cur = getCur();
+  if (!cur) return;
+  const next = adjustLyricsOffset(-0.5, cur.id, getSec());
+  showToast(`Offset lirik: ${next > 0 ? `+${next.toFixed(1)}` : next.toFixed(1)}s`);
+});
+
+$('lyOffPlus')?.addEventListener('click', () => {
+  const cur = getCur();
+  if (!cur) return;
+  const next = adjustLyricsOffset(0.5, cur.id, getSec());
+  showToast(`Offset lirik: ${next > 0 ? `+${next.toFixed(1)}` : next.toFixed(1)}s`);
+});
+
+$('lyOffReset')?.addEventListener('click', () => {
+  const cur = getCur();
+  if (!cur) return;
+  resetLyricsOffset(cur.id, getSec());
+  showToast('Offset lirik direset ke 0.0s');
+});
+
 /* ---------- Expose inline handlers ---------- */
 Object.assign(window, {
   openName,
@@ -510,7 +545,7 @@ Object.assign(window, {
   toggleLike,
   togglePlay,
   setStage,
-  fetchLyrics: (t, toast) => fetchLyrics(t || getCur(), getCur, getSec, () => {}, toast),
+  fetchLyrics: (t, toastFn) => fetchLyrics(t || getCur(), getCur, getSec, toastFn || showToast),
   openChannel,
   openMenu,
   closeMenu,
@@ -537,3 +572,9 @@ renderProfile();
 ui();
 renderLib();
 requestAnimationFrame(() => toBtn($('nav-home')));
+
+// Sinkronisasi lirik berkala mengikuti detik pemutar
+setInterval(() => {
+  const cur = getCur();
+  if (cur) lySync(getSec());
+}, 250);
