@@ -36,6 +36,18 @@ img{display:block}h1,h2,h3{font-weight:800;letter-spacing:-.02em}h1{font-size:17
 .bd{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,.18);color:var(--ac2);box-shadow:inset 0 0 0 1px rgba(125,211,252,.3)}
 .light .bd{color:var(--acd)}
 
+/* ===== Splash Logo Entrance ===== */
+#splash{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:radial-gradient(80% 60% at 50% 35%,rgba(45,212,191,.18),transparent 70%),var(--bg);transition:opacity .38s ease,transform .42s var(--spring),visibility .42s}
+#splash.done{opacity:0;transform:scale(1.06);visibility:hidden;pointer-events:none}
+.splash-card{display:flex;flex-direction:column;align-items:center;gap:14px}
+.splash-logo{width:118px;aspect-ratio:1;object-fit:cover;border-radius:28px;box-shadow:0 0 0 1px rgba(45,212,191,.38),0 22px 46px -14px rgba(0,0,0,.75);animation:logoIn .75s var(--spring) both,logoPulse 1.6s ease-in-out .55s infinite}
+.splash-bars{display:flex;align-items:flex-end;gap:4px;height:14px}
+.splash-bars i{width:3px;height:14px;border-radius:3px;background:#2dd4bf;transform-origin:bottom;animation:wv .85s ease-in-out infinite alternate}
+.splash-bars i:nth-child(2){animation-delay:.18s}
+.splash-bars i:nth-child(3){animation-delay:.36s}
+@keyframes logoIn{0%{opacity:0;transform:scale(.62) translateY(14px) rotate(-4deg)}100%{opacity:1;transform:scale(1) translateY(0) rotate(0)}}
+@keyframes logoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
 /* ===== Lightweight Liquid Glass ===== */
 .glass,.pill,.tile{position:relative;background:var(--fill)}
 .glass{border:1px solid var(--edge);box-shadow:var(--shadow);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
@@ -85,10 +97,12 @@ header::before{content:"";position:absolute;z-index:-1;top:0;bottom:-14px;left:5
 #stage{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:auto 0}
 .cov{width:min(72vw,320px);aspect-ratio:1;object-fit:cover;border-radius:28px;box-shadow:0 0 0 1px rgba(186,230,253,.35),0 22px 42px -16px rgba(0,0,0,.6);transition:transform .4s var(--spring)}
 .paused .cov{transform:scale(.9)}
-#lyrc{width:100%;border-radius:26px;padding:14px}
+#lyrc{width:100%;border-radius:26px;padding:14px;display:flex;flex-direction:column;gap:10px}
 #lyr{position:relative;height:18rem;overflow-y:auto;overscroll-behavior:contain;padding:32px 4px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
 .ly{opacity:.42;font-size:17px;font-weight:800;line-height:1.3;padding:6px 4px;cursor:pointer;transform-origin:left center;transition:opacity .2s,transform .2s var(--spring),color .2s}
+.ly .ly-t{font-size:11px;font-weight:600;opacity:.65;margin-right:8px;font-variant-numeric:tabular-nums}
 .ly.cur{opacity:1;color:var(--ac2);transform:scale(1.03)}.light .ly.cur{color:var(--acd)}
+.ly-plain{white-space:pre-line;line-height:1.55;font-size:15px}
 .wv{display:flex;align-items:flex-end;gap:2px;height:12px}
 .wv i{width:2px;height:12px;border-radius:2px;background:var(--ac);transform-origin:bottom;animation:wv .9s ease-in-out infinite alternate}
 .wv i:nth-child(2){animation-delay:.2s}.wv i:nth-child(3){animation-delay:.4s}.paused .wv i{animation-play-state:paused;transform:scaleY(.3)}
