@@ -361,19 +361,76 @@ const aud=$('aud');
 const streamUrl=id=>`${AUDIO_SERVER}/stream?id=${encodeURIComponent(id)}`;
 
 let tempo=+LS('airrfyx_tempo',1)||1,semi=+LS('airrfyx_semi',0)||0;
+let corsOK=null,trackCors=false,fx=null,fxBusy=null;
+fetch(AUDIO_SERVER+'/',{mode:'cors',cache:'no-store'}).then(()=>{corsOK=true;applyRate()}).catch(()=>{corsOK=false;applyRate()});
+function setSrc(u){
+ if(corsOK){aud.crossOrigin='anonymous';trackCors=true}
+ else{aud.removeAttribute('crossorigin');trackCors=false}
+ aud.src=u;
+}
+const PS_CODE=`class PS extends AudioWorkletProcessor{
+static get parameterDescriptors(){return[{name:'pitch',defaultValue:1,minValue:.25,maxValue:4,automationRate:'k-rate'}]}
+constructor(){super();this.W=Math.round(sampleRate*.09);this.N=this.W*2+8;this.b=[];this.w=0;this.ph=0}
+process(i,o,p){
+ const I=i[0],O=o[0];if(!I||!I.length)return true;
+ const f=p.pitch[0],W=this.W,N=this.N,len=I[0].length;
+ while(this.b.length<I.length)this.b.push(new Float32Array(N));
+ let ph=this.ph,w=this.w;
+ for(let n=0;n<len;n++){
+  const d1=ph*W+2,ph2=ph+.5>=1?ph-.5:ph+.5,d2=ph2*W+2;
+  const g1=.5-.5*Math.cos(6.283185307*ph),g2=1-g1;
+  for(let c=0;c<I.length;c++){
+   const buf=this.b[c];buf[w]=I[c][n];
+   let r1=w-d1;if(r1<0)r1+=N;let r2=w-d2;if(r2<0)r2+=N;
+   const a1=r1|0,f1=r1-a1,a2=r2|0,f2=r2-a2;
+   const x1=buf[a1]*(1-f1)+buf[(a1+1)%N]*f1,x2=buf[a2]*(1-f2)+buf[(a2+1)%N]*f2;
+   O[c][n]=x1*g1+x2*g2;
+  }
+  w=(w+1)%N;ph+=(1-f)/W;if(ph>=1)ph-=1;else if(ph<0)ph+=1;
+ }
+ this.ph=ph;this.w=w;return true;
+}}
+registerProcessor('ps',PS);`;
+function ensureFx(){
+ if(fx)return Promise.resolve(true);
+ if(!corsOK||!trackCors||!(window.AudioContext||window.webkitAudioContext)||typeof AudioWorkletNode==='undefined')return Promise.resolve(false);
+ if(fxBusy)return fxBusy;
+ fxBusy=(async()=>{
+  try{
+   const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
+   const url=URL.createObjectURL(new Blob([PS_CODE],{type:'application/javascript'}));
+   await ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
+   const node=new AudioWorkletNode(ctx,'ps');
+   const src=ctx.createMediaElementSource(aud);
+   src.connect(node);node.connect(ctx.destination);
+   ctx.addEventListener('statechange',()=>{if(ctx.state==='suspended'&&cur&&!userPaused&&!aud.paused)ctx.resume().catch(()=>{})});
+   await ctx.resume().catch(()=>{});
+   fx={ctx,node};return true;
+  }catch(e){fx=null;return false}
+  finally{fxBusy=null}
+ })();
+ return fxBusy;
+}
 function applyRate(){
- const r=semi?Math.pow(2,semi/12):tempo,keep=semi===0;
+ let r,keep;
+ if(fx){r=tempo;keep=true;try{fx.node.parameters.get('pitch').value=Math.pow(2,semi/12)}catch{}}
+ else{r=semi?Math.pow(2,semi/12):tempo;keep=semi===0}
  try{aud.defaultPlaybackRate=r;aud.playbackRate=r}catch{}
  for(const k of['preservesPitch','webkitPreservesPitch','mozPreservesPitch']){if(k in aud){try{aud[k]=keep}catch{}}}
  const tr=$('tempoR');if(!tr)return;
- tr.value=keep?tempo:r;tr.disabled=!keep;
+ const lock=!fx&&semi!==0;
+ tr.value=lock?r:tempo;tr.disabled=lock;
  $('tempoV').textContent=r.toFixed(2)+'×';
  $('semiR').value=semi;$('semiV').textContent=(semi>0?'+':'')+semi;
- $('tpn').textContent=keep?'Tempo mengubah kecepatan tanpa mengubah nada.':'Saat Nada diubah, kecepatan ikut berubah (seperti piringan hitam). Set Nada ke 0 untuk mengatur Tempo.';
- $('tpb').classList.toggle('on',r!==1);
+ $('tpn').textContent=fx?'Tempo dan Nada diatur terpisah.':lock?'Mode terbatas: Nada ikut mengubah kecepatan. Set Nada ke 0 untuk mengatur Tempo.':corsOK===false?'Server audio belum mengirim header CORS, jadi Nada ikut mengubah kecepatan.':'Tempo mengubah kecepatan tanpa mengubah nada.';
+ $('tpb').classList.toggle('on',r!==1||semi!==0);
 }
 function setTempo(v){tempo=Math.max(.5,Math.min(2,+v||1));SV('airrfyx_tempo',tempo);applyRate()}
-function setSemi(v){semi=Math.max(-6,Math.min(6,Math.round(+v)||0));SV('airrfyx_semi',semi);applyRate()}
+function setSemi(v){
+ semi=Math.max(-6,Math.min(6,Math.round(+v)||0));SV('airrfyx_semi',semi);applyRate();
+ if(semi!==0&&!fx)ensureFx().then(ok=>{if(ok)applyRate()});
+ if(fx)fx.ctx.resume().catch(()=>{});
+}
 function resetTp(){tempo=1;semi=0;SV('airrfyx_tempo',1);SV('airrfyx_semi',0);applyRate()}
 function toggleTp(){$('tpp').classList.toggle('hide')}
 
@@ -416,7 +473,7 @@ function recoverStream(){
  const resumeAt=Number.isFinite(aud.currentTime)&&aud.currentTime>0?aud.currentTime:lastReal;
  recoverTimer=setTimeout(()=>{
   if(!cur||userPaused)return;
-  aud.src=`${streamUrl(cur.id)}&_r=${Date.now()}`;
+  setSrc(`${streamUrl(cur.id)}&_r=${Date.now()}`);
   aud.load();applyRate();
   const onCanPlay=()=>{
    aud.removeEventListener('canplay',onCanPlay);
@@ -441,7 +498,7 @@ function pauseAudio(){
 function resumeAudio(){
  if(!cur)return;
  userPaused=false;
- if(!aud.src)aud.src=streamUrl(cur.id);
+ if(!aud.src)setSrc(streamUrl(cur.id));
  aud.play().then(()=>{
   isPlaying=true;retryCount=0;recovering=false;
   startTick();setPlay(true);wake();syncMediaSession();
@@ -501,6 +558,10 @@ aud.addEventListener('ended',()=>{
 });
 aud.addEventListener('error',()=>{
  if(!cur||userPaused)return;
+ if(trackCors&&!fx&&lastReal===0){
+  corsOK=false;setSrc(streamUrl(cur.id));aud.load();applyRate();aud.play().catch(()=>{});
+  return;
+ }
  recoverStream();
 });
 
@@ -510,7 +571,7 @@ document.addEventListener('visibilitychange',()=>{
  if(!cur)return;
  if(!document.hidden){
   if(!userPaused){
-   wake();
+   wake();if(fx)fx.ctx.resume().catch(()=>{});
    if(aud.paused||recovering){
     resumeAudio();
    }
@@ -556,7 +617,7 @@ function loadTrack(t,label='Airrfyx'){
  $('mini').classList.remove('hid');$('mtit').textContent=cur.title;$('mch').textContent=cur.channel;$('mcov').src=u;
  $('ntit').textContent=cur.title;$('nch').textContent=cur.channel;$('src').textContent=label;$('cov').src=u;
  $('amb').style.backgroundImage=`url('${u}')`;
- aud.src=streamUrl(cur.id);
+ setSrc(streamUrl(cur.id));
  aud.load();applyRate();
  aud.play().catch(()=>{});
  isPlaying=true;startTick();setPlay(true);wake();syncMediaSession();likeIcons();addHist(cur);fetchLyrics(cur);
