@@ -122,7 +122,7 @@ header::before{content:"";position:absolute;z-index:-1;top:0;bottom:-18px;left:5
 </head>
 <body>
 <div id="amb"></div>
-<audio id="aud" preload="metadata" playsinline></audio>
+<audio id="aud" preload="auto" playsinline></audio>
 
 <div class="wrap">
 <header class="row bt">
@@ -273,6 +273,7 @@ let isPlaying=false,isShuf=false,isRep=false,queue=[],cur=null,isLight=false,tab
 let hist=LS('airrfyx_history',[]),liked=LS('airrfyx_liked',[]),user=localStorage.getItem('airrfyx_username')||'Airrfyx';
 let libTab='liked',results=[],npt='',lq={mode:'search',q:'',channelId:'',channelName:''};
 let sec=0,dur=0,tickId=0,lt=0,lS=-1,lD=-1,lines=[],ai=-1,hi=-1,stageMode='cover',lyLock=0;
+let userPaused=false,recovering=false,retryCount=0,recoverTimer=0;
 
 /* ---------- util data ---------- */
 async function api(p){const r=await fetch('/api/youtube?'+new URLSearchParams(p));const d=await r.json();if(!r.ok)throw Error(d.error||`HTTP ${r.status}`);return d}
@@ -346,6 +347,79 @@ $('sf').addEventListener('submit',e=>{
 const aud=$('aud');
 const streamUrl=id=>`${AUDIO_SERVER}/stream?id=${encodeURIComponent(id)}`;
 
+function syncMediaSession(){
+ if(!('mediaSession' in navigator)||!cur)return;
+ const u=cur.thumbnail||`https://i.ytimg.com/vi/${cur.id}/hqdefault.jpg`;
+ try{
+  navigator.mediaSession.metadata=new MediaMetadata({
+   title:cur.title||'Airrfyx',
+   artist:cur.channel||'Artis',
+   album:'Airrfyx',
+   artwork:[{src:u,sizes:'512x512',type:'image/jpeg'}]
+  });
+  navigator.mediaSession.playbackState=isPlaying?'playing':'paused';
+ }catch{}
+}
+if('mediaSession' in navigator){
+ try{
+  navigator.mediaSession.setActionHandler('play',()=>{if(cur){userPaused=false;resumeAudio()}});
+  navigator.mediaSession.setActionHandler('pause',()=>{if(cur){userPaused=true;pauseAudio()}});
+  navigator.mediaSession.setActionHandler('previoustrack',()=>{if(cur)prev()});
+  navigator.mediaSession.setActionHandler('nexttrack',()=>{if(cur)next()});
+  navigator.mediaSession.setActionHandler('seekto',e=>{if(cur&&typeof e.seekTime==='number')seek(e.seekTime,true)});
+ }catch{}
+}
+
+function clearRecoverTimer(){clearTimeout(recoverTimer);recoverTimer=0}
+
+function recoverStream(reason=''){
+ if(!cur||userPaused)return;
+ if(retryCount>=4){
+  recovering=false;
+  showToast('Aliran audio terputus, ketuk play untuk mencoba lagi');
+  return;
+ }
+ clearRecoverTimer();
+ recovering=true;
+ retryCount+=1;
+ const resumeAt=Number.isFinite(aud.currentTime)&&aud.currentTime>0?aud.currentTime:sec;
+ recoverTimer=setTimeout(()=>{
+  if(!cur||userPaused)return;
+  const freshUrl=`${streamUrl(cur.id)}&_r=${Date.now()}`;
+  aud.src=freshUrl;
+  aud.load();
+  const onCanPlay=()=>{
+   aud.removeEventListener('canplay',onCanPlay);
+   try{if(resumeAt>1)aud.currentTime=Math.max(0,resumeAt-0.5)}catch{}
+   aud.play().then(()=>{recovering=false;retryCount=0;syncMediaSession()}).catch(()=>{});
+  };
+  aud.addEventListener('canplay',onCanPlay,{once:true});
+  aud.play().catch(()=>{});
+ },450*retryCount);
+}
+
+function pauseAudio(){
+ userPaused=true;
+ clearRecoverTimer();
+ aud.pause();
+ isPlaying=false;
+ unwake();
+ setPlay(false);
+ syncMediaSession();
+}
+
+function resumeAudio(){
+ if(!cur)return;
+ userPaused=false;
+ if(!aud.src)aud.src=streamUrl(cur.id);
+ aud.play().then(()=>{
+  isPlaying=true;retryCount=0;recovering=false;
+  startTick();setPlay(true);wake();syncMediaSession();
+ }).catch(()=>{
+  recoverStream('resume_catch');
+ });
+}
+
 aud.addEventListener('loadedmetadata',()=>{
  if(Number.isFinite(aud.duration)&&aud.duration>0){
   dur=Math.round(aud.duration);
@@ -355,29 +429,69 @@ aud.addEventListener('loadedmetadata',()=>{
 });
 aud.addEventListener('timeupdate',()=>{
  if(!cur)return;
- if(Number.isFinite(aud.currentTime)){sec=aud.currentTime;ui()}
+ if(Number.isFinite(aud.currentTime)&&aud.currentTime>0){
+  sec=aud.currentTime;
+  retryCount=0;
+  recovering=false;
+  ui();
+ }
  if(Number.isFinite(aud.duration)&&aud.duration>0&&dur!==Math.round(aud.duration)){dur=Math.round(aud.duration);ui()}
 });
+aud.addEventListener('playing',()=>{
+ clearRecoverTimer();
+ recovering=false;
+ retryCount=0;
+ isPlaying=true;
+ setPlay(true);
+ wake();
+ startTick();
+ syncMediaSession();
+});
 aud.addEventListener('play',()=>{
- isPlaying=true;setPlay(true);wake();startTick();
+ isPlaying=true;setPlay(true);wake();startTick();syncMediaSession();
 });
 aud.addEventListener('pause',()=>{
- isPlaying=false;setPlay(false);unwake();
+ if(userPaused){
+  isPlaying=false;setPlay(false);unwake();syncMediaSession();
+ }else if(cur&&!recovering){
+  recoverStream('unexpected_pause');
+ }
+});
+aud.addEventListener('stalled',()=>{
+ if(cur&&!userPaused&&isPlaying)recoverStream('stalled');
 });
 aud.addEventListener('ended',()=>{
  if(!cur)return;
+ clearRecoverTimer();
+ const nearEnd=dur<=0||sec>=Math.max(0,dur-3);
+ if(!nearEnd&&!userPaused){
+  recoverStream('premature_end');
+  return;
+ }
  if(isRep){seek(0);aud.play().catch(()=>{})}
  else next();
 });
 aud.addEventListener('error',()=>{
- if(!cur)return;
- showToast('Gagal memuat aliran audio');
+ if(!cur||userPaused)return;
+ recoverStream('media_error');
 });
 
 async function wake(){if(!('wakeLock' in navigator)||wl)return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}catch{}}
 function unwake(){wl?.release().catch(()=>{});wl=null}
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&isPlaying){wake();if(aud.paused)aud.play().catch(()=>{})}
+ if(!cur)return;
+ if(document.hidden){
+  if(!userPaused&&isPlaying&&aud.paused){
+   aud.play().catch(()=>{});
+  }
+ }else{
+  if(!userPaused){
+   wake();
+   if(aud.paused||recovering){
+    resumeAudio();
+   }
+  }
+ }
 });
 
 function ui(){
@@ -389,10 +503,10 @@ function startTick(){
  stopTick();lt=performance.now();
  tickId=setInterval(()=>{
   const n=performance.now(),dt=Math.max(0,(n-lt)/1000);lt=n;
-  if(!isPlaying||!cur)return;
-  if(Number.isFinite(aud.currentTime)&&aud.currentTime>0){sec=aud.currentTime}
+  if(!isPlaying||!cur||userPaused)return;
+  if(!aud.paused&&Number.isFinite(aud.currentTime)&&aud.currentTime>0){sec=aud.currentTime}
   else if(dur>0&&sec>=dur){isRep?seek(0):next();return}
-  else{sec=dur>0?Math.min(dur,sec+dt):sec+dt}
+  else if(!recovering){sec=dur>0?Math.min(dur,sec+dt):sec+dt}
   ui();
  },250);
 }
@@ -411,6 +525,8 @@ function setPlay(p){
 }
 function loadTrack(t,label='Airrfyx'){
  if(!t||!t.id)return;
+ clearRecoverTimer();
+ userPaused=false;recovering=false;retryCount=0;
  cur={...t,title:dec(t.title||'Audio Stream'),channel:dec(t.channel||'Artis'),_exact:t.durationSec>0};
  sec=0;dur=cur._exact?Math.round(t.durationSec):0;ui();
  const u=t.thumbnail||`https://i.ytimg.com/vi/${cur.id}/hqdefault.jpg`;
@@ -420,21 +536,21 @@ function loadTrack(t,label='Airrfyx'){
  aud.src=streamUrl(cur.id);
  aud.load();
  aud.play().catch(()=>{});
- isPlaying=true;startTick();setPlay(true);wake();likeIcons();addHist(cur);fetchLyrics(cur);
+ isPlaying=true;startTick();setPlay(true);wake();syncMediaSession();likeIcons();addHist(cur);fetchLyrics(cur);
 }
 function closeNow(){
+ userPaused=true;recovering=false;retryCount=0;clearRecoverTimer();
  isPlaying=false;stopTick();unwake();closeFull();
  $('mini').classList.add('hid');
  aud.pause();aud.removeAttribute('src');aud.load();
+ if('mediaSession' in navigator){try{navigator.mediaSession.playbackState='none'}catch{}}
 }
 function togglePlay(){
  if(!cur)return;
  if(!aud.paused||isPlaying){
-  aud.pause();isPlaying=false;unwake();setPlay(false);
+  pauseAudio();
  }else{
-  if(!aud.src)aud.src=streamUrl(cur.id);
-  aud.play().catch(()=>{});
-  isPlaying=true;startTick();setPlay(true);wake();
+  resumeAudio();
  }
 }
 function step(d){
