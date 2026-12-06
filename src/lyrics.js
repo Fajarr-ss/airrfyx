@@ -10,7 +10,10 @@ let activeIdx = -1;
 let hi = -1;
 let lyLock = 0;
 let lastLyTrackId = null;
+let lastFetchedKey = null;
 let onSeekCb = null;
+let getCurCb = () => null;
+let getSecCb = () => 0;
 
 function byId(id) {
   try {
@@ -119,14 +122,25 @@ export function resetLyricsOffset(trackId, currentSec = 0) {
 
 export function setStage(stage) {
   const isLyrics = stage === 'lyrics';
-  const stCov = byId('stCov');
-  const stLyr = byId('stLyr');
-  const bCov = byId('bCov');
-  const bLyr = byId('bLyr');
-  if (stCov) stCov.classList.toggle('hide', isLyrics);
-  if (stLyr) stLyr.classList.toggle('hide', !isLyrics);
-  if (bCov) bCov.classList.toggle('on', !isLyrics);
-  if (bLyr) bLyr.classList.toggle('on', isLyrics);
+  const cov = byId('cov');
+  const lyrc = byId('lyrc');
+  const sc = byId('sc');
+  const sl = byId('sl');
+
+  if (cov) cov.classList.toggle('hide', isLyrics);
+  if (lyrc) lyrc.classList.toggle('hide', !isLyrics);
+  if (sc) sc.classList.toggle('on', !isLyrics);
+  if (sl) sl.classList.toggle('on', isLyrics);
+
+  if (isLyrics) {
+    const curTrack = typeof getCurCb === 'function' ? getCurCb() : null;
+    const curKey = curTrack ? curTrack.id || `${curTrack.title || ''}|${curTrack.channel || ''}` : null;
+    if (curTrack && (!lrcCache[curKey] || lastFetchedKey !== curKey)) {
+      fetchLyrics(curTrack, getCurCb, getSecCb);
+    } else if (lines.length) {
+      lySync(typeof getSecCb === 'function' ? getSecCb() : 0);
+    }
+  }
 }
 
 export function parseLRC(lrc) {
@@ -172,7 +186,7 @@ export function lyMeta(t) {
 }
 
 function getBodyEl() {
-  return byId('lyBody') || byId('lyrc');
+  return byId('lyr') || byId('lyBody') || byId('lyrc');
 }
 
 function renderLyrics(entry, currentSec = 0) {
@@ -182,7 +196,7 @@ function renderLyrics(entry, currentSec = 0) {
 
   if (!entry || entry.type === 'none') {
     lines = [];
-    box.innerHTML = '<div class="ly-msg">Lirik tidak ditemukan untuk lagu ini</div>';
+    box.innerHTML = '<p class="sub emp">Lirik tidak ditemukan untuk lagu ini.</p>';
     return;
   }
 
@@ -205,8 +219,11 @@ function renderLyrics(entry, currentSec = 0) {
   lySync(currentSec);
 }
 
-export async function fetchLyrics(t, getCurFn = () => null, getSecFn = () => 0) {
-  const track = t || (typeof getCurFn === 'function' ? getCurFn() : null);
+export async function fetchLyrics(t, getCurFn = null, getSecFn = null) {
+  if (typeof getCurFn === 'function') getCurCb = getCurFn;
+  if (typeof getSecFn === 'function') getSecCb = getSecFn;
+
+  const track = t || (typeof getCurCb === 'function' ? getCurCb() : null);
   const box = getBodyEl();
   const trackId = track && track.id ? track.id : null;
   lastLyTrackId = trackId;
@@ -215,16 +232,18 @@ export async function fetchLyrics(t, getCurFn = () => null, getSecFn = () => 0) 
   if (!box) return;
   if (!track) {
     lines = [];
-    box.innerHTML = '<div class="ly-msg">Belum ada lagu yang diputar</div>';
+    lastFetchedKey = null;
+    box.innerHTML = '<p class="sub emp">Belum ada lagu yang diputar.</p>';
     return;
   }
 
-  const secNow = typeof getSecFn === 'function' ? Number(getSecFn()) || 0 : 0;
+  const secNow = typeof getSecCb === 'function' ? Number(getSecCb()) || 0 : 0;
   const key = track.id || `${track.title || ''}|${track.channel || ''}`;
+  lastFetchedKey = key;
   lines = [];
   activeIdx = -1;
   hi = -1;
-  box.innerHTML = '<div class="ly-msg">Mencari lirik...</div>';
+  box.innerHTML = '<p class="sub emp">Mencari lirik...</p>';
 
   if (lrcCache[key]) {
     renderLyrics(lrcCache[key], secNow);
