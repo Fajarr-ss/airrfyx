@@ -12,6 +12,14 @@ let lyLock = 0;
 let lastLyTrackId = null;
 let onSeekCb = null;
 
+function byId(id) {
+  try {
+    return typeof $ === 'function' ? $(id) : document.getElementById(id);
+  } catch {
+    return document.getElementById(id);
+  }
+}
+
 function loadOffsets() {
   try {
     const raw = localStorage.getItem(OFFSET_STORAGE_KEY);
@@ -53,7 +61,7 @@ function formatOffsetLabel(offsetSec) {
 }
 
 function renderOffsetBadge(trackId) {
-  const box = $('#lyOffsetControls');
+  const box = byId('lyOffsetControls');
   if (!box) return;
 
   if (!trackId) {
@@ -62,7 +70,7 @@ function renderOffsetBadge(trackId) {
   }
 
   box.classList.remove('hide');
-  const label = $('#lyOffsetVal');
+  const label = byId('lyOffsetVal');
   if (label) {
     label.textContent = formatOffsetLabel(getTrackOffset(trackId));
   }
@@ -102,10 +110,14 @@ export function resetLyricsOffset(trackId, currentSec = 0) {
 
 export function setStage(stage) {
   const isLyrics = stage === 'lyrics';
-  if ($('stCov')) $('stCov').classList.toggle('hide', isLyrics);
-  if ($('stLyr')) $('stLyr').classList.toggle('hide', !isLyrics);
-  if ($('bCov')) $('bCov').classList.toggle('on', !isLyrics);
-  if ($('bLyr')) $('bLyr').classList.toggle('on', isLyrics);
+  const stCov = byId('stCov');
+  const stLyr = byId('stLyr');
+  const bCov = byId('bCov');
+  const bLyr = byId('bLyr');
+  if (stCov) stCov.classList.toggle('hide', isLyrics);
+  if (stLyr) stLyr.classList.toggle('hide', !isLyrics);
+  if (bCov) bCov.classList.toggle('on', !isLyrics);
+  if (bLyr) bLyr.classList.toggle('on', isLyrics);
 }
 
 export function parseLRC(lrc) {
@@ -126,8 +138,8 @@ export function parseLRC(lrc) {
 }
 
 export function lyMeta(t) {
-  const rawTitle = dec(t?.title || '');
-  const rawChannel = dec(t?.channel || '');
+  const rawTitle = dec(t && t.title ? t.title : '');
+  const rawChannel = dec(t && t.channel ? t.channel : '');
 
   let title = rawTitle
     .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
@@ -151,7 +163,7 @@ export function lyMeta(t) {
 }
 
 function getBodyEl() {
-  return $('lyBody') || $('lyrc');
+  return byId('lyBody') || byId('lyrc');
 }
 
 function renderLyrics(entry, currentSec = 0) {
@@ -187,7 +199,7 @@ function renderLyrics(entry, currentSec = 0) {
 export async function fetchLyrics(t, getCurFn = () => null, getSecFn = () => 0) {
   const track = t || (typeof getCurFn === 'function' ? getCurFn() : null);
   const box = getBodyEl();
-  const trackId = track?.id || null;
+  const trackId = track && track.id ? track.id : null;
   lastLyTrackId = trackId;
   renderOffsetBadge(trackId);
 
@@ -199,7 +211,7 @@ export async function fetchLyrics(t, getCurFn = () => null, getSecFn = () => 0) 
   }
 
   const secNow = typeof getSecFn === 'function' ? Number(getSecFn()) || 0 : 0;
-  const key = track.id || `${track.title}|${track.channel}`;
+  const key = track.id || `${track.title || ''}|${track.channel || ''}`;
   lines = [];
   activeIdx = -1;
   hi = -1;
@@ -280,7 +292,8 @@ export function lySync(s) {
   hi = Math.max(hi, n);
   activeIdx = n;
 
-  const list = getBodyEl()?.querySelector('.ly-list');
+  const box = getBodyEl();
+  const list = box ? box.querySelector('.ly-list') : null;
   if (!list) return;
 
   list.querySelectorAll('.ly-line.on').forEach((el) => el.classList.remove('on'));
