@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Airrfyx">
 <link rel="manifest" href="/manifest.json">
 <link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preconnect" href="https://airrfyx-audio-server-production-e4f09032.up.railway.app">
 <title>Airrfyx — Liquid Glass Music</title>
 <style>
 :root{--bg:#070c14;--tx:#fff;--sub:rgba(255,255,255,.66);--ac:#38bdf8;--ac2:#7dd3fc;--acd:#0284c7;--ink:#041522;
@@ -266,6 +267,7 @@ const dec=s=>{ent.innerHTML=String(s||'');return ent.value};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const thumb=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const fmt=s=>{s=Math.max(0,s|0);return`${s/60|0}:${String(s%60).padStart(2,'0')}`};
+const AUDIO_SERVER='https://airrfyx-audio-server-production-e4f09032.up.railway.app';
 
 let isPlaying=false,isShuf=false,isRep=false,queue=[],cur=null,isLight=false,tab='home',ip=null,wl=null;
 let hist=LS('airrfyx_history',[]),liked=LS('airrfyx_liked',[]),user=localStorage.getItem('airrfyx_username')||'Airrfyx';
@@ -340,9 +342,9 @@ $('sf').addEventListener('submit',e=>{
  runSearch(q);
 });
 
-/* ---------- player engine (HTML5 Audio -> /api/stream) ---------- */
+/* ---------- player engine (HTML5 Audio -> Railway Audio Server) ---------- */
 const aud=$('aud');
-const streamUrl=id=>`/api/stream?id=${encodeURIComponent(id)}`;
+const streamUrl=id=>`${AUDIO_SERVER}/stream?id=${encodeURIComponent(id)}`;
 
 aud.addEventListener('loadedmetadata',()=>{
  if(Number.isFinite(aud.duration)&&aud.duration>0){
