@@ -28,7 +28,7 @@ export default async function handler(req, res) {
       url.searchParams.set('order', 'date');
     } else {
       url.searchParams.set('q', q);
-      url.searchParams.set('type', 'video,channel');
+      url.searchParams.set('type', 'video');
       url.searchParams.set('videoCategoryId', '10');
     }
 
