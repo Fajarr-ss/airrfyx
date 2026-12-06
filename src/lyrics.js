@@ -84,7 +84,7 @@ export function resetLyricHighlight() {
   hi = -1;
   const box = getBodyEl();
   if (!box) return;
-  box.querySelectorAll('.ly-line.on').forEach((el) => el.classList.remove('on'));
+  box.querySelectorAll('.ly.cur').forEach((el) => el.classList.remove('cur'));
   box.scrollTo({ top: 0, behavior: 'auto' });
 }
 
@@ -212,7 +212,7 @@ function renderLyrics(entry, currentSec = 0) {
   box.innerHTML = `<div class="ly-list">${lines
     .map(
       (l, i) =>
-        `<div class="ly-line" data-i="${i}" data-t="${l.time}"><span class="ly-t">${fmt(l.time)}</span>${esc(l.text)}</div>`
+        `<div class="ly" data-i="${i}" data-t="${l.time}"><span class="ly-t">${fmt(l.time)}</span><span>${esc(l.text)}</span></div>`
     )
     .join('')}</div>`;
 
@@ -324,11 +324,11 @@ export function lySync(s) {
   const list = box ? box.querySelector('.ly-list') : null;
   if (!list) return;
 
-  list.querySelectorAll('.ly-line.on').forEach((el) => el.classList.remove('on'));
+  list.querySelectorAll('.ly.cur').forEach((el) => el.classList.remove('cur'));
   if (n >= 0) {
     const el = list.children[n];
     if (el) {
-      el.classList.add('on');
+      el.classList.add('cur');
       lyScroll(el);
     }
   }
@@ -356,7 +356,7 @@ export function initLyrics(seekFn) {
   );
 
   box.addEventListener('click', (e) => {
-    const line = e.target.closest('.ly-line');
+    const line = e.target.closest('.ly');
     if (!line) return;
     const t = parseFloat(line.dataset.t);
     const off = getTrackOffset(lastLyTrackId);
