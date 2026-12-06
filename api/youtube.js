@@ -29,6 +29,7 @@ export default async function handler(req, res) {
     } else {
       url.searchParams.set('q', q);
       url.searchParams.set('type', 'video,channel');
+      url.searchParams.set('videoCategoryId', '10');
     }
 
     const response = await fetch(url.toString());
