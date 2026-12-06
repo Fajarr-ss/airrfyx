@@ -529,6 +529,14 @@ $('lyOffReset')?.addEventListener('click', () => {
   showToast('Offset lirik direset ke 0.0s');
 });
 
+/* ---------- Splash Hide ---------- */
+function hideSplash() {
+  const sp = $('splash');
+  if (!sp || sp.classList.contains('done')) return;
+  sp.classList.add('done');
+  setTimeout(() => sp.remove(), 460);
+}
+
 /* ---------- Expose inline handlers ---------- */
 Object.assign(window, {
   openName,
@@ -573,7 +581,9 @@ ui();
 renderLib();
 requestAnimationFrame(() => toBtn($('nav-home')));
 
-// Sinkronisasi lirik berkala mengikuti detik pemutar
+setTimeout(hideSplash, 950);
+window.addEventListener('load', () => setTimeout(hideSplash, 450));
+
 setInterval(() => {
   const cur = getCur();
   if (cur) lySync(getSec());
