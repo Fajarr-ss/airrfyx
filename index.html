@@ -117,6 +117,12 @@ header::before{content:"";position:absolute;z-index:-1;top:0;bottom:-18px;left:5
 #modal.open .glass{transform:none}
 #nameIn{width:100%;padding:10px 16px;border-radius:16px;font-weight:600}
 #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:50%;transform:translateX(-50%);z-index:80;padding:8px 16px;border-radius:99px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+#tpp{padding:14px 16px;border-radius:22px}
+#tpp .rw{display:flex;align-items:center;gap:10px;margin-top:10px}
+#tpp .rw label{width:52px;font-size:12px;font-weight:700}
+#tpp .rw output{width:54px;text-align:right;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ac)}
+#tpp input[type=range]{flex:1;min-width:0;height:28px;accent-color:var(--ac);cursor:pointer}
+#tpp input[type=range]:disabled{opacity:.4;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -245,6 +251,13 @@ header::before{content:"";position:absolute;z-index:-1;top:0;bottom:-18px;left:5
         <button class="pill lg" onclick="next()" aria-label="Berikutnya"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6zM16 6v12h2V6z"/></svg></button>
         <button id="rep" class="ib" style="width:40px;height:40px;opacity:.7" onclick="toggleRep()" aria-label="Ulangi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
       </div>
+      <div class="row cn"><button id="tpb" class="pill" onclick="toggleTp()">Tempo &amp; Nada</button></div>
+      <div id="tpp" class="glass hide">
+        <div class="row bt"><p class="cap" style="color:var(--ac)">Tempo &amp; Nada</p><button class="lnk" onclick="resetTp()">Reset</button></div>
+        <div class="rw"><label for="tempoR">Tempo</label><input id="tempoR" type="range" min="0.5" max="2" step="0.05" value="1" oninput="setTempo(this.value)"><output id="tempoV">1.00×</output></div>
+        <div class="rw"><label for="semiR">Nada</label><input id="semiR" type="range" min="-6" max="6" step="1" value="0" oninput="setSemi(this.value)"><output id="semiV">0</output></div>
+        <p id="tpn" class="sub s11" style="margin-top:8px">Tempo mengubah kecepatan tanpa mengubah nada.</p>
+      </div>
     </div>
   </div>
 </div>
@@ -347,6 +360,23 @@ $('sf').addEventListener('submit',e=>{
 const aud=$('aud');
 const streamUrl=id=>`${AUDIO_SERVER}/stream?id=${encodeURIComponent(id)}`;
 
+let tempo=+LS('airrfyx_tempo',1)||1,semi=+LS('airrfyx_semi',0)||0;
+function applyRate(){
+ const r=semi?Math.pow(2,semi/12):tempo,keep=semi===0;
+ try{aud.defaultPlaybackRate=r;aud.playbackRate=r}catch{}
+ for(const k of['preservesPitch','webkitPreservesPitch','mozPreservesPitch']){if(k in aud){try{aud[k]=keep}catch{}}}
+ const tr=$('tempoR');if(!tr)return;
+ tr.value=keep?tempo:r;tr.disabled=!keep;
+ $('tempoV').textContent=r.toFixed(2)+'×';
+ $('semiR').value=semi;$('semiV').textContent=(semi>0?'+':'')+semi;
+ $('tpn').textContent=keep?'Tempo mengubah kecepatan tanpa mengubah nada.':'Saat Nada diubah, kecepatan ikut berubah (seperti piringan hitam). Set Nada ke 0 untuk mengatur Tempo.';
+ $('tpb').classList.toggle('on',r!==1);
+}
+function setTempo(v){tempo=Math.max(.5,Math.min(2,+v||1));SV('airrfyx_tempo',tempo);applyRate()}
+function setSemi(v){semi=Math.max(-6,Math.min(6,Math.round(+v)||0));SV('airrfyx_semi',semi);applyRate()}
+function resetTp(){tempo=1;semi=0;SV('airrfyx_tempo',1);SV('airrfyx_semi',0);applyRate()}
+function toggleTp(){$('tpp').classList.toggle('hide')}
+
 function syncMediaSession(){
  if(!('mediaSession' in navigator)||!cur)return;
  const u=cur.thumbnail||`https://i.ytimg.com/vi/${cur.id}/hqdefault.jpg`;
@@ -370,6 +400,7 @@ if('mediaSession' in navigator){
  }catch{}
 }
 
+applyRate();
 function clearRecoverTimer(){clearTimeout(recoverTimer);recoverTimer=0}
 
 function recoverStream(){
@@ -386,7 +417,7 @@ function recoverStream(){
  recoverTimer=setTimeout(()=>{
   if(!cur||userPaused)return;
   aud.src=`${streamUrl(cur.id)}&_r=${Date.now()}`;
-  aud.load();
+  aud.load();applyRate();
   const onCanPlay=()=>{
    aud.removeEventListener('canplay',onCanPlay);
    try{if(resumeAt>1)aud.currentTime=Math.max(0,resumeAt-0.5)}catch{}
@@ -418,6 +449,7 @@ function resumeAudio(){
 }
 
 aud.addEventListener('loadedmetadata',()=>{
+ applyRate();
  if(Number.isFinite(aud.duration)&&aud.duration>0){
   dur=Math.round(aud.duration);
   if(cur)cur.durationSec=dur;
@@ -435,6 +467,7 @@ aud.addEventListener('timeupdate',()=>{
  if(Number.isFinite(aud.duration)&&aud.duration>0&&dur!==Math.round(aud.duration)){dur=Math.round(aud.duration);ui()}
 });
 aud.addEventListener('playing',()=>{
+ applyRate();
  clearRecoverTimer();
  recovering=false;
  retryCount=0;
@@ -524,7 +557,7 @@ function loadTrack(t,label='Airrfyx'){
  $('ntit').textContent=cur.title;$('nch').textContent=cur.channel;$('src').textContent=label;$('cov').src=u;
  $('amb').style.backgroundImage=`url('${u}')`;
  aud.src=streamUrl(cur.id);
- aud.load();
+ aud.load();applyRate();
  aud.play().catch(()=>{});
  isPlaying=true;startTick();setPlay(true);wake();syncMediaSession();likeIcons();addHist(cur);fetchLyrics(cur);
 }
