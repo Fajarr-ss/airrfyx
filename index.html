@@ -117,12 +117,22 @@ header::before{content:"";position:absolute;z-index:-1;top:0;bottom:-18px;left:5
 #modal.open .glass{transform:none}
 #nameIn{width:100%;padding:10px 16px;border-radius:16px;font-weight:600}
 #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:50%;transform:translateX(-50%);z-index:80;padding:8px 16px;border-radius:99px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
-#tpp{padding:14px 16px;border-radius:22px}
-#tpp .rw{display:flex;align-items:center;gap:10px;margin-top:10px}
-#tpp .rw label{width:52px;font-size:12px;font-weight:700}
-#tpp .rw output{width:54px;text-align:right;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ac)}
-#tpp input[type=range]{flex:1;min-width:0;height:28px;accent-color:var(--ac);cursor:pointer}
-#tpp input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+#mm{position:fixed;inset:0;z-index:75;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:rgba(4,10,18,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .2s}
+#mm.open{opacity:1;pointer-events:auto}
+.mmc{width:100%;max-width:512px;max-height:84vh;overflow-y:auto;border-radius:26px;padding:16px 18px;transform:translateY(30px);transition:transform .3s var(--spring)}
+#mm.open .mmc{transform:none}
+.mi+.mi{border-top:1px solid var(--edge)}
+.mh{width:100%;display:flex;align-items:center;gap:10px;padding:13px 2px;font-weight:700;font-size:14px;text-align:left}
+.mh>span:first-of-type{flex:1}
+.mh .ch{width:16px;height:16px;transition:transform .2s}.mh.o .ch{transform:rotate(180deg)}
+.ms{padding:0 2px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rw{display:flex;align-items:center;gap:10px;margin-top:8px}
+.rw label{width:58px;font-size:12px;font-weight:700}
+.rw output{width:54px;text-align:right;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ac)}
+.rw input[type=range]{flex:1;min-width:0;height:28px;accent-color:var(--ac);cursor:pointer}
+.rw input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+.pill:disabled{opacity:.45}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -241,7 +251,7 @@ header::before{content:"";position:absolute;z-index:-1;top:0;bottom:-18px;left:5
     <div class="stack s">
       <div class="row bt">
         <div class="col"><h2 id="ntit" class="tr" style="font-size:20px">Judul Lagu</h2><button onclick="closeFull();openChannel()" class="sub tr" style="display:block;max-width:100%;text-align:left;margin-top:2px"><span id="nch">Artis</span></button></div>
-        <button class="pill ic" style="width:44px;height:44px" onclick="toggleLike()" aria-label="Sukai lagu"><svg id="fheart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+        <div class="row fx" style="gap:8px"><button id="mmb" class="pill ic" style="width:44px;height:44px" onclick="openMenu()" aria-label="Menu lagu"><svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button><button class="pill ic" style="width:44px;height:44px" onclick="toggleLike()" aria-label="Sukai lagu"><svg id="fheart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div>
       </div>
       <div class="row bt s11 b sub" style="font-variant-numeric:tabular-nums"><span id="te">0:00</span><div class="wv"><i></i><i></i><i></i></div><span id="td">0:00</span></div>
       <div class="row bt">
@@ -251,14 +261,40 @@ header::before{content:"";position:absolute;z-index:-1;top:0;bottom:-18px;left:5
         <button class="pill lg" onclick="next()" aria-label="Berikutnya"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6zM16 6v12h2V6z"/></svg></button>
         <button id="rep" class="ib" style="width:40px;height:40px;opacity:.7" onclick="toggleRep()" aria-label="Ulangi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
       </div>
-      <div class="row cn"><button id="tpb" class="pill" onclick="toggleTp()">Tempo &amp; Nada</button></div>
-      <div id="tpp" class="glass hide">
-        <div class="row bt"><p class="cap" style="color:var(--ac)">Tempo &amp; Nada</p><button class="lnk" onclick="resetTp()">Reset</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="mm" onclick="if(event.target===this)closeMenu()">
+  <div class="glass mmc">
+    <div class="row bt" style="margin-bottom:4px"><p class="cap" style="color:var(--ac)">Menu Lagu</p><button class="pill ic" onclick="closeMenu()" aria-label="Tutup menu"><svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="mi">
+      <button class="mh" onclick="toggleSec('tp',this)"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9M12 7v5l3 2"/></svg><span>Tempo &amp; Nada</span><span id="tpbadge" class="bd hide">Aktif</span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div id="sec-tp" class="ms hide">
         <div class="rw"><label for="tempoR">Tempo</label><input id="tempoR" type="range" min="0.5" max="2" step="0.05" value="1" oninput="setTempo(this.value)"><output id="tempoV">1.00×</output></div>
         <div class="rw"><label for="semiR">Nada</label><input id="semiR" type="range" min="-6" max="6" step="1" value="0" oninput="setSemi(this.value)"><output id="semiV">0</output></div>
-        <p id="tpn" class="sub s11" style="margin-top:8px">Tempo mengubah kecepatan tanpa mengubah nada.</p>
+        <p id="tpn" class="sub s11" style="margin-top:8px"></p>
+        <div class="chips"><button class="pill" onclick="resetTp()">Reset</button></div>
       </div>
     </div>
+    <div class="mi">
+      <button class="mh" onclick="toggleSec('eq',this)"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 4v16M12 4v16M19 4v16M3 9h4M10 14h4M17 8h4"/></svg><span>Equalizer</span><span id="eqbadge" class="bd hide">Aktif</span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div id="sec-eq" class="ms hide">
+        <div class="chips" style="margin-top:0"><button class="pill eqp" data-p="Flat" onclick="setPreset(this.dataset.p)">Flat</button><button class="pill eqp" data-p="Bass Boost" onclick="setPreset(this.dataset.p)">Bass Boost</button><button class="pill eqp" data-p="Treble" onclick="setPreset(this.dataset.p)">Treble</button><button class="pill eqp" data-p="Vokal" onclick="setPreset(this.dataset.p)">Vokal</button><button class="pill eqp" data-p="Rock" onclick="setPreset(this.dataset.p)">Rock</button><button class="pill eqp" data-p="Pop" onclick="setPreset(this.dataset.p)">Pop</button></div>
+        <div class="rw"><label for="eq0">60 Hz</label><input id="eq0" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(0,this.value)"><output id="eqv0">0</output></div><div class="rw"><label for="eq1">230 Hz</label><input id="eq1" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(1,this.value)"><output id="eqv1">0</output></div><div class="rw"><label for="eq2">910 Hz</label><input id="eq2" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(2,this.value)"><output id="eqv2">0</output></div><div class="rw"><label for="eq3">3.6 kHz</label><input id="eq3" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(3,this.value)"><output id="eqv3">0</output></div><div class="rw"><label for="eq4">14 kHz</label><input id="eq4" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(4,this.value)"><output id="eqv4">0</output></div>
+        <p id="eqn" class="sub s11" style="margin-top:8px"></p>
+      </div>
+    </div>
+    <div class="mi">
+      <button class="mh" onclick="toggleSec('sl',this)"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.800z"/></svg><span>Timer Tidur</span><span id="slbadge" class="bd hide"></span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div id="sec-sl" class="ms hide">
+        <div class="chips" style="margin-top:0"><button class="pill sl" data-m="0" onclick="setSleep(0)">Mati</button><button class="pill sl" data-m="15" onclick="setSleep(15)">15 mnt</button><button class="pill sl" data-m="30" onclick="setSleep(30)">30 mnt</button><button class="pill sl" data-m="45" onclick="setSleep(45)">45 mnt</button><button class="pill sl" data-m="60" onclick="setSleep(60)">60 mnt</button><button class="pill sl" data-m="end" onclick="setSleep('end')">Akhir lagu</button></div>
+        <p id="sln" class="sub s11" style="margin-top:8px">Musik berhenti otomatis setelah waktu yang dipilih.</p>
+      </div>
+    </div>
+    <div class="mi"><button class="mh" onclick="copyLink()"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Salin Tautan YouTube</span></button></div>
+    <div class="mi"><button class="mh" onclick="openYT()"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Buka di YouTube</span></button></div>
+    <div class="mi"><button class="mh" onclick="dlAudio()"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 20h16"/></svg><span>Unduh Audio</span></button></div>
   </div>
 </div>
 
@@ -402,15 +438,19 @@ function ensureFx(){
    await ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
    const node=new AudioWorkletNode(ctx,'ps');
    const src=ctx.createMediaElementSource(aud);
-   src.connect(node);node.connect(ctx.destination);
+   const types=['lowshelf','peaking','peaking','peaking','highshelf'],freqs=[60,230,910,3600,14000];
+   const filters=freqs.map((f,i)=>{const b=ctx.createBiquadFilter();b.type=types[i];b.frequency.value=f;if(types[i]==='peaking')b.Q.value=1;return b});
+   const pre=ctx.createGain();
+   src.connect(node);let last=node;filters.forEach(b=>{last.connect(b);last=b});last.connect(pre);pre.connect(ctx.destination);
    ctx.addEventListener('statechange',()=>{if(ctx.state==='suspended'&&cur&&!userPaused&&!aud.paused)ctx.resume().catch(()=>{})});
    await ctx.resume().catch(()=>{});
-   fx={ctx,node};return true;
+   fx={ctx,node,filters,pre};applyEq();return true;
   }catch(e){fx=null;return false}
   finally{fxBusy=null}
  })();
  return fxBusy;
 }
+function fxAvail(){return corsOK===true&&!!(window.AudioContext||window.webkitAudioContext)&&typeof AudioWorkletNode!=='undefined'}
 function applyRate(){
  let r,keep;
  if(fx){r=tempo;keep=true;try{fx.node.parameters.get('pitch').value=Math.pow(2,semi/12)}catch{}}
@@ -418,12 +458,13 @@ function applyRate(){
  try{aud.defaultPlaybackRate=r;aud.playbackRate=r}catch{}
  for(const k of['preservesPitch','webkitPreservesPitch','mozPreservesPitch']){if(k in aud){try{aud[k]=keep}catch{}}}
  const tr=$('tempoR');if(!tr)return;
- const lock=!fx&&semi!==0;
+ const lock=!fx&&semi!==0&&!fxAvail();
  tr.value=lock?r:tempo;tr.disabled=lock;
  $('tempoV').textContent=r.toFixed(2)+'×';
  $('semiR').value=semi;$('semiV').textContent=(semi>0?'+':'')+semi;
- $('tpn').textContent=fx?'Tempo dan Nada diatur terpisah.':lock?'Mode terbatas: Nada ikut mengubah kecepatan. Set Nada ke 0 untuk mengatur Tempo.':corsOK===false?'Server audio belum mengirim header CORS, jadi Nada ikut mengubah kecepatan.':'Tempo mengubah kecepatan tanpa mengubah nada.';
- $('tpb').classList.toggle('on',r!==1||semi!==0);
+ $('tpn').textContent=fx||fxAvail()?'Tempo dan Nada diatur terpisah.':semi!==0?'Mode terbatas: Nada ikut mengubah kecepatan. Set Nada ke 0 untuk mengatur Tempo.':corsOK===false?'Server audio belum mengirim header CORS, jadi Nada ikut mengubah kecepatan.':'Tempo mengubah kecepatan tanpa mengubah nada.';
+ $('tpbadge').classList.toggle('hide',!(r!==1||semi!==0));
+ updEqUi();
 }
 function setTempo(v){tempo=Math.max(.5,Math.min(2,+v||1));SV('airrfyx_tempo',tempo);applyRate()}
 function setSemi(v){
@@ -432,7 +473,80 @@ function setSemi(v){
  if(fx)fx.ctx.resume().catch(()=>{});
 }
 function resetTp(){tempo=1;semi=0;SV('airrfyx_tempo',1);SV('airrfyx_semi',0);applyRate()}
-function toggleTp(){$('tpp').classList.toggle('hide')}
+
+const EQ_P={'Flat':[0,0,0,0,0],'Bass Boost':[7,5,1,0,0],'Treble':[0,0,0,4,7],'Vokal':[-2,-1,3,3,0],'Rock':[5,2,-2,3,5],'Pop':[-1,2,4,2,-1]};
+let eq=(LS('airrfyx_eq',[0,0,0,0,0])||[]).map(Number);if(eq.length!==5||eq.some(isNaN))eq=[0,0,0,0,0];
+function applyEq(){
+ if(fx){fx.filters.forEach((b,i)=>{b.gain.value=eq[i]});fx.pre.gain.value=Math.pow(10,-Math.max(0,...eq)/20)}
+ updEqUi();
+}
+function updEqUi(){
+ if(!$('eqn'))return;
+ const ok=fxAvail(),flat=eq.every(v=>v===0);
+ document.querySelectorAll('.eqr').forEach((r,i)=>{r.value=eq[i];r.disabled=!ok;$('eqv'+i).textContent=(eq[i]>0?'+':'')+eq[i]});
+ document.querySelectorAll('.eqp').forEach(b=>{b.disabled=!ok;b.classList.toggle('on',ok&&EQ_P[b.dataset.p].join()===eq.join())});
+ $('eqn').textContent=ok?'Equalizer 5 band. Gain otomatis diturunkan agar suara tidak pecah.':corsOK===false?'Equalizer butuh header CORS di server audio, jadi belum bisa dipakai.':'Memeriksa server audio...';
+ $('eqbadge').classList.toggle('hide',flat);
+ $('mmb').classList.toggle('on',!flat||tempo!==1||semi!==0||!!sleepEnd);
+}
+function ensureEq(){
+ if(fx){applyEq();fx.ctx.resume().catch(()=>{})}
+ else ensureFx().then(ok=>{if(ok){applyEq();applyRate()}});
+}
+function setEqBand(i,v){eq[i]=Math.max(-12,Math.min(12,Math.round(+v)||0));SV('airrfyx_eq',eq);ensureEq();updEqUi()}
+function setPreset(n){if(!EQ_P[n])return;eq=EQ_P[n].slice();SV('airrfyx_eq',eq);ensureEq();updEqUi()}
+
+let sleepEnd=0,sleepT=0,sleepTick=0,sleepAtEnd=false;
+function clearSleep(){clearTimeout(sleepT);clearInterval(sleepTick);sleepT=sleepTick=0;sleepEnd=0;sleepAtEnd=false}
+function setSleep(m){
+ clearSleep();
+ if(m==='end'){sleepAtEnd=true;showToast('Berhenti di akhir lagu')}
+ else if(m>0){
+  sleepEnd=Date.now()+m*60000;
+  sleepT=setTimeout(sleepFire,m*60000);
+  sleepTick=setInterval(updSleep,15000);
+  showToast(`Timer tidur ${m} menit`);
+ }
+ updSleep();updEqUi();
+}
+function sleepFire(){
+ clearSleep();updSleep();
+ let v=1;const f=setInterval(()=>{v-=.1;if(v<=0){clearInterval(f);pauseAudio();try{aud.volume=1}catch{}}else{try{aud.volume=v}catch{}}},300);
+}
+function updSleep(){
+ if(!$('sln'))return;
+ const left=sleepEnd?Math.max(1,Math.ceil((sleepEnd-Date.now())/60000)):0;
+ const b=$('slbadge');
+ b.classList.toggle('hide',!(left||sleepAtEnd));b.textContent=sleepAtEnd?'Akhir lagu':left+' mnt';
+ $('sln').textContent=sleepAtEnd?'Musik berhenti saat lagu ini selesai.':left?`Musik berhenti sekitar ${left} menit lagi.`:'Musik berhenti otomatis setelah waktu yang dipilih.';
+ document.querySelectorAll('.sl').forEach(x=>{const m=x.dataset.m;x.classList.toggle('on',m==='end'?sleepAtEnd:(m==='0'?(!left&&!sleepAtEnd):false))});
+}
+
+function openMenu(){if(!cur)return;$('mm').classList.add('open');applyRate();updSleep()}
+function closeMenu(){$('mm').classList.remove('open')}
+function toggleSec(id,btn){$('sec-'+id).classList.toggle('hide');btn.classList.toggle('o')}
+function copyLink(){
+ if(!cur)return;const u=`https://youtu.be/${cur.id}`;
+ const ok=()=>showToast('Tautan disalin');
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(u).then(ok).catch(()=>showToast(u));else showToast(u);
+}
+function openYT(){if(cur)window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(cur.id)}`,'_blank','noopener')}
+async function dlAudio(){
+ if(!cur)return;
+ const base=(cur.title||'audio').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,80)||'audio';
+ try{
+  if(!corsOK)throw 0;
+  showToast('Mengunduh...');
+  const r=await fetch(streamUrl(cur.id));if(!r.ok)throw 0;
+  const b=await r.blob(),t=b.type||'';
+  const ext=t.includes('webm')?'webm':t.includes('mp4')||t.includes('aac')||t.includes('m4a')?'m4a':t.includes('mpeg')?'mp3':t.includes('ogg')?'ogg':'audio';
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${base}.${ext}`;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);showToast('Unduhan dimulai');
+ }catch{
+  window.open(streamUrl(cur.id),'_blank','noopener');
+  showToast('Tahan lama atau pakai menu Bagikan untuk menyimpan');
+ }
+}
 
 function syncMediaSession(){
  if(!('mediaSession' in navigator)||!cur)return;
@@ -553,6 +667,7 @@ aud.addEventListener('ended',()=>{
   recoverStream();
   return;
  }
+ if(sleepAtEnd){clearSleep();updSleep();updEqUi();pauseAudio();return}
  if(isRep){seek(0);aud.play().catch(()=>{})}
  else next();
 });
