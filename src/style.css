@@ -37,16 +37,16 @@ img{display:block}h1,h2,h3{font-weight:800;letter-spacing:-.02em}h1{font-size:17
 .light .bd{color:var(--acd)}
 
 /* ===== Splash Logo Entrance ===== */
-#splash{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:radial-gradient(80% 60% at 50% 35%,rgba(45,212,191,.18),transparent 70%),var(--bg);transition:opacity .38s ease,transform .42s var(--spring),visibility .42s}
-#splash.done{opacity:0;transform:scale(1.06);visibility:hidden;pointer-events:none}
-.splash-card{display:flex;flex-direction:column;align-items:center;gap:14px}
-.splash-logo{width:118px;aspect-ratio:1;object-fit:cover;border-radius:28px;box-shadow:0 0 0 1px rgba(45,212,191,.38),0 22px 46px -14px rgba(0,0,0,.75);animation:logoIn .75s var(--spring) both,logoPulse 1.6s ease-in-out .55s infinite}
+#splash{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:radial-gradient(80% 60% at 50% 35%,rgba(45,212,191,.18),transparent 70%),var(--bg);transition:opacity .55s ease,transform .6s var(--spring),visibility .6s}
+#splash.done{opacity:0;transform:scale(1.05);visibility:hidden;pointer-events:none}
+.splash-card{display:flex;flex-direction:column;align-items:center;gap:16px}
+.splash-logo{width:124px;aspect-ratio:1;object-fit:cover;border-radius:28px;box-shadow:0 0 0 1px rgba(45,212,191,.38),0 22px 46px -14px rgba(0,0,0,.75);animation:logoIn 1.15s var(--spring) both,logoPulse 2.1s ease-in-out 1.05s infinite}
 .splash-bars{display:flex;align-items:flex-end;gap:4px;height:14px}
-.splash-bars i{width:3px;height:14px;border-radius:3px;background:#2dd4bf;transform-origin:bottom;animation:wv .85s ease-in-out infinite alternate}
-.splash-bars i:nth-child(2){animation-delay:.18s}
-.splash-bars i:nth-child(3){animation-delay:.36s}
-@keyframes logoIn{0%{opacity:0;transform:scale(.62) translateY(14px) rotate(-4deg)}100%{opacity:1;transform:scale(1) translateY(0) rotate(0)}}
-@keyframes logoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.splash-bars i{width:3px;height:14px;border-radius:3px;background:#2dd4bf;transform-origin:bottom;animation:wv 1.15s ease-in-out infinite alternate}
+.splash-bars i:nth-child(2){animation-delay:.24s}
+.splash-bars i:nth-child(3){animation-delay:.48s}
+@keyframes logoIn{0%{opacity:0;transform:scale(.58) translateY(18px) rotate(-5deg)}65%{opacity:1}100%{opacity:1;transform:scale(1) translateY(0) rotate(0)}}
+@keyframes logoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 
 /* ===== Lightweight Liquid Glass ===== */
 .glass,.pill,.tile{position:relative;background:var(--fill)}
