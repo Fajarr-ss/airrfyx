@@ -76,6 +76,15 @@ function renderOffsetBadge(trackId) {
   }
 }
 
+export function resetLyricHighlight() {
+  activeIdx = -1;
+  hi = -1;
+  const box = getBodyEl();
+  if (!box) return;
+  box.querySelectorAll('.ly-line.on').forEach((el) => el.classList.remove('on'));
+  box.scrollTo({ top: 0, behavior: 'auto' });
+}
+
 export function adjustLyricsOffset(deltaSec, trackId, currentSec = 0) {
   const id = trackId || lastLyTrackId;
   if (!id) return 0;
