@@ -33,22 +33,14 @@ export function setOnTrackHistory(fn) {
 /* ---------- Tempo, Pitch & EQ (AudioWorklet) ---------- */
 let tempo = +LS('airrfyx_tempo', 1) || 1;
 let semi = +LS('airrfyx_semi', 0) || 0;
-let corsOK = null;
+let corsOK = false;
 let trackCors = false;
 let fx = null;
 let fxBusy = null;
 
-if (AUDIO_SERVER) {
-  fetch(AUDIO_SERVER + '/', { mode: 'cors', cache: 'no-store' })
-    .then(() => { corsOK = true; applyRate(); })
-    .catch(() => { corsOK = false; applyRate(); });
-} else {
-  corsOK = false;
-}
-
-function setSrc(u) {
+function setSrc(u, useCors = false) {
   if (!aud) return;
-  if (corsOK) {
+  if (useCors) {
     aud.crossOrigin = 'anonymous';
     trackCors = true;
   } else {
@@ -131,7 +123,7 @@ function ensureFx() {
 }
 
 function fxAvail() {
-  return corsOK === true && !!(window.AudioContext || window.webkitAudioContext) && typeof AudioWorkletNode !== 'undefined';
+  return corsOK === true && trackCors === true && !!(window.AudioContext || window.webkitAudioContext) && typeof AudioWorkletNode !== 'undefined';
 }
 
 export function applyRate() {
@@ -168,8 +160,6 @@ export function applyRate() {
       ? 'Tempo dan Nada diatur terpisah.'
       : semi !== 0
       ? 'Mode terbatas: Nada ikut mengubah kecepatan. Set Nada ke 0 untuk mengatur Tempo.'
-      : corsOK === false
-      ? 'Server audio belum mengirim header CORS, jadi Nada ikut mengubah kecepatan.'
       : 'Tempo mengubah kecepatan tanpa mengubah nada.';
   $('tpbadge').classList.toggle('hide', !(r !== 1 || semi !== 0));
   updEqUi();
@@ -231,9 +221,7 @@ function updEqUi() {
   });
   $('eqn').textContent = ok
     ? 'Equalizer 5 band. Gain otomatis diturunkan agar suara tidak pecah.'
-    : corsOK === false
-    ? 'Equalizer butuh header CORS di server audio, jadi belum bisa dipakai.'
-    : 'Memeriksa server audio...';
+    : 'Equalizer aktif saat mode CORS/WebAudio tersedia.';
   $('eqbadge').classList.toggle('hide', flat);
   $('mmb').classList.toggle('on', !flat || tempo !== 1 || semi !== 0 || !!sleepEnd);
 }
@@ -333,7 +321,6 @@ export async function dlAudio() {
   if (!cur) return;
   const base = (cur.title || 'audio').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) || 'audio';
   try {
-    if (!corsOK) throw 0;
     showToast('Mengunduh...');
     const r = await fetch(streamUrl(cur.id));
     if (!r.ok) throw 0;
@@ -423,7 +410,7 @@ function recoverStream() {
   const resumeAt = Number.isFinite(aud.currentTime) && aud.currentTime > 0 ? aud.currentTime : lastReal;
   recoverTimer = setTimeout(() => {
     if (!cur || userPaused || !aud) return;
-    setSrc(`${streamUrl(cur.id)}&_r=${Date.now()}`);
+    setSrc(streamUrl(cur.id), false);
     aud.load();
     applyRate();
     const onCanPlay = () => {
@@ -459,7 +446,7 @@ export function resumeAudio() {
     showToast('Elemen pemutar audio tidak ditemukan');
     return;
   }
-  if (!aud.src) setSrc(streamUrl(cur.id));
+  if (!aud.src) setSrc(streamUrl(cur.id), false);
   showToast('Memuat audio...');
   aud.play().then(() => {
     isPlaying = true;
@@ -561,7 +548,7 @@ if (aud) {
     if (!cur || userPaused) return;
     if (trackCors && !fx && lastReal === 0) {
       corsOK = false;
-      setSrc(streamUrl(cur.id));
+      setSrc(streamUrl(cur.id), false);
       aud.load();
       applyRate();
       aud.play().catch(() => {});
@@ -691,7 +678,7 @@ export function loadTrack(t, label = 'Airrfyx', updateLikeUi = null) {
     return;
   }
 
-  setSrc(streamUrl(cur.id));
+  setSrc(streamUrl(cur.id), false);
   aud.load();
   applyRate();
   showToast('Memuat audio...');
