@@ -1,7 +1,7 @@
 import { $, LS, SV, PLAY, PAUSE, AUDIO_SERVER, dec, fmt, showToast } from './utils.js';
 import { lySync, resetLyricHighlight, fetchLyrics } from './lyrics.js';
 
-const aud = $('aud');
+const getAud = () => $('aud');
 const streamUrl = (id) => `${AUDIO_SERVER}/stream?id=${encodeURIComponent(id)}`;
 
 let isPlaying = false;
@@ -21,6 +21,7 @@ let retryCount = 0;
 let recoverTimer = 0;
 let lastReal = 0;
 let onTrackHistory = null;
+let listenersBound = false;
 
 export const getCur = () => cur;
 export const getSec = () => sec;
@@ -39,7 +40,9 @@ let fx = null;
 let fxBusy = null;
 
 function setSrc(u, useCors = false) {
+  const aud = getAud();
   if (!aud) return;
+  bindAudioEvents(aud);
   if (useCors) {
     aud.crossOrigin = 'anonymous';
     trackCors = true;
@@ -75,6 +78,7 @@ process(i,o,p){
 registerProcessor('ps',PS);`;
 
 function ensureFx() {
+  const aud = getAud();
   if (!aud) return Promise.resolve(false);
   if (fx) return Promise.resolve(true);
   if (!corsOK || !trackCors || !(window.AudioContext || window.webkitAudioContext) || typeof AudioWorkletNode === 'undefined') {
@@ -106,7 +110,8 @@ function ensureFx() {
       last.connect(pre);
       pre.connect(ctx.destination);
       ctx.addEventListener('statechange', () => {
-        if (ctx.state === 'suspended' && cur && !userPaused && aud && !aud.paused) ctx.resume().catch(() => {});
+        const a = getAud();
+        if (ctx.state === 'suspended' && cur && !userPaused && a && !a.paused) ctx.resume().catch(() => {});
       });
       await ctx.resume().catch(() => {});
       fx = { ctx, node, filters, pre };
@@ -127,6 +132,7 @@ function fxAvail() {
 }
 
 export function applyRate() {
+  const aud = getAud();
   let r, keep;
   if (fx) {
     r = tempo;
@@ -287,6 +293,7 @@ export function setSleep(m) {
 function sleepFire() {
   clearSleep();
   updSleep();
+  const aud = getAud();
   let v = 1;
   const f = setInterval(() => {
     v -= 0.1;
@@ -351,13 +358,13 @@ export async function dlAudio() {
 
 /* ---------- MediaSession & Stream Recovery ---------- */
 function getAudioErrorMsg() {
-  const err = aud?.error;
+  const err = getAud()?.error;
   if (!err) return 'Gagal memuat aliran audio';
-  if (err.code === 1) return 'Pemutaran audio dibatalkan';
-  if (err.code === 2) return 'Koneksi jaringan audio terganggu';
-  if (err.code === 3) return 'Format audio tidak dapat didekode';
-  if (err.code === 4) return 'Sumber audio tidak tersedia atau ditolak server';
-  return 'Gagal memutar audio';
+  if (err.code === 1) return 'Pemutaran audio dibatalkan (code 1)';
+  if (err.code === 2) return 'Koneksi jaringan audio terganggu (code 2)';
+  if (err.code === 3) return 'Format audio tidak dapat didekode (code 3)';
+  if (err.code === 4) return 'Sumber audio tidak tersedia atau ditolak (code 4)';
+  return `Gagal memutar audio (code ${err.code})`;
 }
 
 function syncMediaSession() {
@@ -396,6 +403,7 @@ function clearRecoverTimer() {
 }
 
 function recoverStream() {
+  const aud = getAud();
   if (!cur || userPaused || !aud) return;
   if (retryCount >= 3) {
     recovering = false;
@@ -409,27 +417,29 @@ function recoverStream() {
   retryCount += 1;
   const resumeAt = Number.isFinite(aud.currentTime) && aud.currentTime > 0 ? aud.currentTime : lastReal;
   recoverTimer = setTimeout(() => {
-    if (!cur || userPaused || !aud) return;
+    const a = getAud();
+    if (!cur || userPaused || !a) return;
     setSrc(streamUrl(cur.id), false);
-    aud.load();
+    a.load();
     applyRate();
     const onCanPlay = () => {
-      aud.removeEventListener('canplay', onCanPlay);
+      a.removeEventListener('canplay', onCanPlay);
       try {
-        if (resumeAt > 1) aud.currentTime = Math.max(0, resumeAt - 0.5);
+        if (resumeAt > 1) a.currentTime = Math.max(0, resumeAt - 0.5);
       } catch {}
-      aud.play().then(() => {
+      a.play().then(() => {
         recovering = false;
         retryCount = 0;
         syncMediaSession();
       }).catch(() => {});
     };
-    aud.addEventListener('canplay', onCanPlay, { once: true });
-    aud.play().catch(() => {});
+    a.addEventListener('canplay', onCanPlay, { once: true });
+    a.play().catch(() => {});
   }, 600 * retryCount);
 }
 
 export function pauseAudio() {
+  const aud = getAud();
   userPaused = true;
   clearRecoverTimer();
   try { aud?.pause(); } catch {}
@@ -440,12 +450,14 @@ export function pauseAudio() {
 }
 
 export function resumeAudio() {
+  const aud = getAud();
   if (!cur) return;
   userPaused = false;
   if (!aud) {
     showToast('Elemen pemutar audio tidak ditemukan');
     return;
   }
+  bindAudioEvents(aud);
   if (!aud.src) setSrc(streamUrl(cur.id), false);
   showToast('Memuat audio...');
   aud.play().then(() => {
@@ -467,7 +479,10 @@ export function resumeAudio() {
   });
 }
 
-if (aud) {
+function bindAudioEvents(aud) {
+  if (!aud || listenersBound) return;
+  listenersBound = true;
+
   aud.addEventListener('loadedmetadata', () => {
     applyRate();
     if (Number.isFinite(aud.duration) && aud.duration > 0) {
@@ -564,6 +579,10 @@ if (aud) {
   });
 }
 
+if (getAud()) {
+  bindAudioEvents(getAud());
+}
+
 async function wake() {
   if (!('wakeLock' in navigator) || wl) return;
   try {
@@ -578,6 +597,7 @@ function unwake() {
 }
 
 document.addEventListener('visibilitychange', () => {
+  const aud = getAud();
   if (!cur) return;
   if (!document.hidden && !userPaused) {
     wake();
@@ -602,6 +622,7 @@ export function ui() {
 function startTick() {
   stopTick();
   tickId = setInterval(() => {
+    const aud = getAud();
     if (!isPlaying || !cur || userPaused) return;
     if (aud && !aud.paused && Number.isFinite(aud.currentTime) && aud.currentTime > 0) {
       sec = aud.currentTime;
@@ -619,6 +640,7 @@ function stopTick() {
 }
 
 export function seek(t, fb) {
+  const aud = getAud();
   const maxD = dur > 0 ? dur : Number.isFinite(aud?.duration) && aud.duration > 0 ? aud.duration : 0;
   const c = maxD > 0 ? Math.max(0, Math.min(maxD, Math.round(t))) : Math.max(0, Math.round(t));
   sec = c;
@@ -637,6 +659,7 @@ function setPlay(p) {
 }
 
 export function loadTrack(t, label = 'Airrfyx', updateLikeUi = null) {
+  const aud = getAud();
   if (!t || !t.id) return;
   clearRecoverTimer();
   userPaused = false;
@@ -707,6 +730,7 @@ export function loadTrack(t, label = 'Airrfyx', updateLikeUi = null) {
 }
 
 export function closeNow() {
+  const aud = getAud();
   userPaused = true;
   recovering = false;
   retryCount = 0;
@@ -727,6 +751,7 @@ export function closeNow() {
 }
 
 export function togglePlay() {
+  const aud = getAud();
   if (!cur) return;
   if ((aud && !aud.paused) || isPlaying) pauseAudio();
   else resumeAudio();
@@ -741,6 +766,7 @@ function step(d) {
 }
 
 export function next() {
+  const aud = getAud();
   if (isRep && cur && aud) {
     seek(0);
     aud.play().catch(() => {});
