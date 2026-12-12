@@ -9,7 +9,6 @@
 <meta name="apple-mobile-web-app-title" content="Airrfyx">
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="apple-touch-icon" href="/logo.png">
-<link rel="preconnect" href="https://airrfyx-audio-server-production-e4f09032.up.railway.app">
 <title>Airrfyx — Liquid Glass Music</title>
 </head>
 <body>
@@ -21,7 +20,6 @@
 </div>
 
 <div id="amb"></div>
-<audio id="aud" preload="auto" playsinline></audio>
 
 <div class="wrap">
 <header class="row bt">
@@ -121,11 +119,12 @@
       <button class="pill ic" onclick="closeNow()" aria-label="Hentikan"><svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="row cn" style="gap:8px">
-      <button id="sc" class="pill on" onclick="setStage('cover')">Sampul</button>
+      <button id="sc" class="pill on" onclick="setStage('cover')">Video</button>
       <button id="sl" class="pill" onclick="setStage('lyrics')">Lirik<i id="lb" class="dot hide"></i></button>
     </div>
     <div id="stage">
-      <img id="cov" class="cov" src="" alt="">
+      <img id="cov" class="cov hide" src="" alt="">
+      <iframe id="ytp" class="cov" style="border:0;width:100%;aspect-ratio:16/9;border-radius:20px;background:#000" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
       <div id="lyrc" class="glass hide">
         <div class="row bt cap" style="padding:0 4px"><span id="lm">LRCLIB Sync</span><button class="lnk" onclick="fetchLyrics(cur,true)">Muat Ulang</button></div>
         <div id="lyr"><p class="sub emp">Ketuk tab Lirik untuk menampilkan lirik lagu.</p></div>
