@@ -3,11 +3,12 @@ import { lySync, resetLyricHighlight, fetchLyrics } from './lyrics.js';
 
 const getYt = () => $('ytp');
 const embedUrl = (id) =>
-  `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`;
+  `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`;
 
 let isPlaying = false;
 let isShuf = false;
 let isRep = false;
+let videoMode = false;
 let queue = [];
 let cur = null;
 let wl = null;
@@ -24,6 +25,31 @@ export const getSec = () => sec;
 export const setQueue = (q) => { queue = q; };
 export function setOnTrackHistory(fn) { onTrackHistory = fn; }
 
+function syncVideoUi() {
+  const cov = $('cov');
+  const ytw = $('ytwrap');
+  const lyrc = $('lyrc');
+  const onLyrics = lyrc && !lyrc.classList.contains('hide');
+  if (!onLyrics) {
+    cov?.classList.toggle('hide', videoMode);
+    ytw?.classList.toggle('hide', !videoMode);
+  }
+  if ($('vmlbl')) $('vmlbl').textContent = videoMode ? 'Tampilkan Sampul' : 'Tampilkan Video';
+  $('vmbadge')?.classList.toggle('hide', !videoMode);
+}
+
+export function toggleVideoMode() {
+  videoMode = !videoMode;
+  if ($('lyrc') && !$('lyrc').classList.contains('hide')) {
+    $('lyrc').classList.add('hide');
+    $('sc')?.classList.add('on');
+    $('sl')?.classList.remove('on');
+  }
+  syncVideoUi();
+  if (typeof window.closeMenu === 'function') window.closeMenu();
+}
+window.toggleVideoMode = toggleVideoMode;
+
 function ytCmd(func, args = []) {
   const f = getYt();
   if (!f || !f.contentWindow) return;
@@ -32,7 +58,7 @@ function ytCmd(func, args = []) {
   } catch {}
 }
 
-/* ---------- Tempo & Nada (Info Mode Iframe) ---------- */
+/* ---------- Tempo & Nada ---------- */
 let tempo = +LS('airrfyx_tempo', 1) || 1;
 let semi = +LS('airrfyx_semi', 0) || 0;
 
@@ -46,7 +72,7 @@ export function applyRate() {
   $('semiR').value = semi;
   $('semiR').disabled = true;
   $('semiV').textContent = (semi > 0 ? '+' : '') + semi;
-  $('tpn').textContent = 'Mode iframe YouTube: penggeser nada & equalizer dinonaktifkan.';
+  $('tpn').textContent = 'Mode pemutar YouTube: penggeser nada & equalizer dinonaktifkan.';
   $('tpbadge').classList.toggle('hide', tempo === 1);
   updEqUi();
 }
@@ -71,7 +97,6 @@ export function resetTp() {
   applyRate();
 }
 
-let eq = [0, 0, 0, 0, 0];
 function updEqUi() {
   if (!$('eqn')) return;
   document.querySelectorAll('.eqr').forEach((r, i) => {
@@ -83,7 +108,7 @@ function updEqUi() {
     b.disabled = true;
     b.classList.remove('on');
   });
-  $('eqn').textContent = 'Equalizer tidak tersedia pada pemutar iframe YouTube.';
+  $('eqn').textContent = 'Equalizer tidak tersedia pada mode pemutar YouTube.';
   $('eqbadge').classList.add('hide');
   $('mmb').classList.toggle('on', tempo !== 1 || !!sleepEnd);
 }
@@ -149,7 +174,7 @@ export function dlAudio() {
   showToast('Membuka video di YouTube');
 }
 
-/* ---------- MediaSession & Kontrol Iframe ---------- */
+/* ---------- MediaSession & Kontrol ---------- */
 function syncMediaSession() {
   if (!('mediaSession' in navigator) || !cur) return;
   const u = cur.thumbnail || `https://i.ytimg.com/vi/${cur.id}/hqdefault.jpg`;
@@ -330,6 +355,8 @@ export function loadTrack(t, label = 'Airrfyx', updateLikeUi = null) {
   if ($('src')) $('src').textContent = label;
   if ($('cov')) $('cov').src = u;
   if ($('amb')) $('amb').style.backgroundImage = `url('${u}')`;
+
+  syncVideoUi();
 
   if (f) {
     f.onload = () => {
