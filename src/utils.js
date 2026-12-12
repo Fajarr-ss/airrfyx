@@ -17,7 +17,7 @@ export const SV = (k, v) => {
 
 export const PLAY = 'M8 5v14l11-7z';
 export const PAUSE = 'M6 5h4v14H6zm8 0h4v14h-4z';
-export const AUDIO_SERVER = 'https://airrfyx-audio-server-production-e4f09032.up.railway.app';
+export const AUDIO_SERVER = '';
 
 const ent = document.createElement('textarea');
 export const dec = (s) => {
@@ -52,3 +52,8 @@ export function showToast(m) {
     e.style.opacity = 0;
   }, 2400);
 }
+```[cite: 2]
+
+Tinggal *replace* isi `utils.js` di repo Airrfyx, *push* ke GitHub supaya Vercel *deploy* ulang, lalu hapus/matikan *service* di Railway kalau sudah tidak diperlukan.
+
+Ada bagian lain di Airrfyx yang ingin kamu rapikan setelah melepas Railway?
