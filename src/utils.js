@@ -52,8 +52,3 @@ export function showToast(m) {
     e.style.opacity = 0;
   }, 2400);
 }
-```[cite: 2]
-
-Tinggal *replace* isi `utils.js` di repo Airrfyx, *push* ke GitHub supaya Vercel *deploy* ulang, lalu hapus/matikan *service* di Railway kalau sudah tidak diperlukan.
-
-Ada bagian lain di Airrfyx yang ingin kamu rapikan setelah melepas Railway?
