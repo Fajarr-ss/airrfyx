@@ -1,4 +1,4 @@
-import { $, LS, SV, PLAY, PAUSE, dec, fmt, showToast } from './utils.js';
+import { $, LS, SV, PLAY, PAUSE, dec, fmt, showToast, setHdThumb } from './utils.js';
 import { lySync, resetLyricHighlight, fetchLyrics } from './lyrics.js';
 
 const getYt = () => $('ytp');
@@ -9,6 +9,7 @@ let isPlaying = false;
 let isShuf = false;
 let isRep = false;
 let videoMode = false;
+let activeStage = 'cover'; // 'cover' | 'lyrics'
 let queue = [];
 let cur = null;
 let wl = null;
@@ -25,27 +26,33 @@ export const getSec = () => sec;
 export const setQueue = (q) => { queue = q; };
 export function setOnTrackHistory(fn) { onTrackHistory = fn; }
 
-function syncVideoUi() {
+function syncStage() {
   const cov = $('cov');
   const ytw = $('ytwrap');
   const lyrc = $('lyrc');
-  const onLyrics = lyrc && !lyrc.classList.contains('hide');
-  if (!onLyrics) {
-    cov?.classList.toggle('hide', videoMode);
-    ytw?.classList.toggle('hide', !videoMode);
-  }
+  const onLyrics = activeStage === 'lyrics';
+
+  lyrc?.classList.toggle('hide', !onLyrics);
+  cov?.classList.toggle('hide', onLyrics || videoMode);
+  ytw?.classList.toggle('hide', onLyrics || !videoMode);
+
+  $('sc')?.classList.toggle('on', !onLyrics);
+  $('sl')?.classList.toggle('on', onLyrics);
+
   if ($('vmlbl')) $('vmlbl').textContent = videoMode ? 'Tampilkan Sampul' : 'Tampilkan Video';
   $('vmbadge')?.classList.toggle('hide', !videoMode);
 }
 
+export function setStage(s) {
+  activeStage = s === 'lyrics' ? 'lyrics' : 'cover';
+  syncStage();
+}
+window.setStage = setStage;
+
 export function toggleVideoMode() {
   videoMode = !videoMode;
-  if ($('lyrc') && !$('lyrc').classList.contains('hide')) {
-    $('lyrc').classList.add('hide');
-    $('sc')?.classList.add('on');
-    $('sl')?.classList.remove('on');
-  }
-  syncVideoUi();
+  activeStage = 'cover';
+  syncStage();
   if (typeof window.closeMenu === 'function') window.closeMenu();
 }
 window.toggleVideoMode = toggleVideoMode;
@@ -177,7 +184,7 @@ export function dlAudio() {
 /* ---------- MediaSession & Kontrol ---------- */
 function syncMediaSession() {
   if (!('mediaSession' in navigator) || !cur) return;
-  const u = cur.thumbnail || `https://i.ytimg.com/vi/${cur.id}/hqdefault.jpg`;
+  const u = `https://i.ytimg.com/vi/${cur.id}/hqdefault.jpg`;
   try {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: cur.title || 'Airrfyx',
@@ -345,18 +352,18 @@ export function loadTrack(t, label = 'Airrfyx', updateLikeUi = null) {
   dur = cur._exact ? Math.round(t.durationSec) : 0;
   ui();
 
-  const u = t.thumbnail || `https://i.ytimg.com/vi/${cur.id}/hqdefault.jpg`;
+  const hdUrl = `https://i.ytimg.com/vi/${cur.id}/maxresdefault.jpg`;
   $('mini')?.classList.remove('hid');
   if ($('mtit')) $('mtit').textContent = cur.title;
   if ($('mch')) $('mch').textContent = cur.channel;
-  if ($('mcov')) $('mcov').src = u;
+  if ($('mcov')) setHdThumb($('mcov'), cur.id);
   if ($('ntit')) $('ntit').textContent = cur.title;
   if ($('nch')) $('nch').textContent = cur.channel;
   if ($('src')) $('src').textContent = label;
-  if ($('cov')) $('cov').src = u;
-  if ($('amb')) $('amb').style.backgroundImage = `url('${u}')`;
+  if ($('cov')) setHdThumb($('cov'), cur.id);
+  if ($('amb')) $('amb').style.backgroundImage = `url('${hdUrl}')`;
 
-  syncVideoUi();
+  syncStage();
 
   if (f) {
     f.onload = () => {
