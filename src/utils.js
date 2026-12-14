@@ -34,7 +34,24 @@ export const esc = (s) =>
     "'": '&#39;'
   }[c]));
 
-export const thumb = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+export const thumb = (id) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+
+export function setHdThumb(imgEl, id) {
+  if (!imgEl || !id) return;
+  const maxUrl = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+  const hqUrl = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
+  imgEl.onerror = () => {
+    imgEl.onerror = null;
+    imgEl.src = hqUrl;
+  };
+  imgEl.onload = () => {
+    if (imgEl.naturalWidth > 0 && imgEl.naturalWidth <= 120 && imgEl.src.includes('maxresdefault')) {
+      imgEl.src = hqUrl;
+    }
+  };
+  imgEl.src = maxUrl;
+}
 
 export const fmt = (s) => {
   s = Math.max(0, s | 0);
