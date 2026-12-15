@@ -9,7 +9,7 @@ let isPlaying = false;
 let isShuf = false;
 let isRep = false;
 let videoMode = false;
-let activeStage = 'cover'; // 'cover' | 'lyrics'
+let activeStage = 'cover';
 let queue = [];
 let cur = null;
 let wl = null;
@@ -27,7 +27,7 @@ export const setQueue = (q) => { queue = Array.isArray(q) ? q : []; };
 export function setOnTrackHistory(fn) { onTrackHistory = fn; }
 
 function syncStage() {
-  const cov = $('cov');
+  const cov = $('cov')?.closest('.cov-frame') || $('cov');
   const ytw = $('ytwrap');
   const lyrc = $('lyrc');
   const onLyrics = activeStage === 'lyrics';
@@ -74,7 +74,6 @@ function ytCmd(func, args = []) {
   } catch {}
 }
 
-/* ---------- Tempo & Nada ---------- */
 let tempo = +LS('airrfyx_tempo', 1) || 1;
 let semi = +LS('airrfyx_semi', 0) || 0;
 
@@ -124,7 +123,6 @@ function updEqUi() {
 export function setEqBand() { updEqUi(); }
 export function setPreset() { updEqUi(); }
 
-/* ---------- Sleep Timer ---------- */
 let sleepEnd = 0;
 let sleepT = 0;
 let sleepTick = 0;
@@ -187,7 +185,6 @@ export function dlAudio() {
   showToast('Membuka video di YouTube');
 }
 
-/* ---------- MediaSession & Kontrol ---------- */
 function syncMediaSession() {
   if (!('mediaSession' in navigator) || !cur) return;
   const u = `https://i.ytimg.com/vi/${cur.id}/hqdefault.jpg`;
