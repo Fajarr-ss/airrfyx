@@ -42,6 +42,7 @@
       </button>
       <button class="pill" onclick="installApp()">Install</button>
       <button class="pill" onclick="toggleTheme()"><span id="tlbl">Dark</span></button>
+      <button class="pill" onclick="openSettings()">Pengaturan</button>
     </div>
   </header>
 
@@ -165,6 +166,44 @@
   </div>
 </div>
 
+<!-- Settings Modal (#setModal) -->
+<div id="setModal" onclick="if(event.target===this)closeSettings()">
+  <div class="glass smc">
+    <div class="row bt" style="margin-bottom:14px">
+      <div>
+        <p class="cap" style="color:var(--ac)">Preferensi Aplikasi</p>
+        <h3 style="font-size:19px">Pengaturan</h3>
+      </div>
+      <button class="pill ic" onclick="closeSettings()" aria-label="Tutup pengaturan">
+        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="set-sec">
+      <p class="s12 b" style="margin-bottom:8px">Tema &amp; Warna UI</p>
+      <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <button class="pill" onclick="toggleTheme()">Mode: <b id="setModeLbl" style="margin-left:4px">Dark</b></button>
+      </div>
+      <div class="chips" style="margin-top:0">
+        <button class="pill theme-c" data-accent="emerald" onclick="setAccent('emerald')"><i class="sw" style="background:#1ed760"></i>Spotify Emerald</button>
+        <button class="pill theme-c" data-accent="ocean" onclick="setAccent('ocean')"><i class="sw" style="background:#38bdf8"></i>Ocean Glass</button>
+        <button class="pill theme-c" data-accent="violet" onclick="setAccent('violet')"><i class="sw" style="background:#a855f7"></i>Violet Glass</button>
+        <button class="pill theme-c" data-accent="amber" onclick="setAccent('amber')"><i class="sw" style="background:#f59e0b"></i>Amber Glow</button>
+      </div>
+    </div>
+
+    <div class="set-sec">
+      <div class="row bt">
+        <div>
+          <p class="s12 b">Spotify Liquid Glass</p>
+          <p class="sub s11" style="margin-top:2px">Ubah tampilan kartu, tombol, &amp; pemutar menjadi gaya Spotify Liquid Glass.</p>
+        </div>
+        <button id="spGlassBtn" class="pill" onclick="toggleSpotifyGlass()">Aktifkan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Floating Liquid Glass Mini Player -->
 <div id="mini" class="hid glass" onclick="openFull()">
   <img id="mcov" src="" alt="">
@@ -190,8 +229,7 @@
         <svg style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="ctr col">
-        <span class="sh-pill-tag">SEDANG DISTEL</span>
-        <p id="src" class="tr b s12" style="margin-top:2px">Airrfyx</p>
+        <p id="src" class="tr b s12">Airrfyx</p>
       </div>
       <button class="pill ic sh-btn" onclick="closeNow()" aria-label="Hentikan">
         <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
