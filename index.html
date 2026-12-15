@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Airrfyx">
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="apple-touch-icon" href="/logo.png">
-<title>Airrfyx — Liquid Glass</title>
+<title>Airrfyx</title>
 </head>
 <body>
 
@@ -25,17 +25,20 @@
 <div class="glass-bloom bloom-2"></div>
 
 <div class="wrap">
-  <header class="glass-bar row bt">
-    <div class="row col">
+  <header class="top-clean row bt">
+    <div class="row col" style="gap:10px">
       <button id="avatar" class="go" onclick="openName()" aria-label="Ganti nama profil">
         <span id="ini">A</span>
       </button>
-      <h1 id="greet" class="tr col">Selamat Siang</h1>
+      <div class="col">
+        <p class="cap" style="font-size:10px;letter-spacing:.08em;text-transform:uppercase">Airrfyx</p>
+        <h1 id="greet" class="tr" style="font-size:18px;line-height:1.15">Selamat Siang</h1>
+      </div>
     </div>
     <div class="row fx" style="gap:6px">
       <button class="pill" onclick="openName()">
         <svg style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-        <span id="uname" class="tr" style="max-width:72px">Airrfyx</span>
+        <span id="uname" class="tr" style="max-width:68px">Airrfyx</span>
       </button>
       <button class="pill" onclick="installApp()">Install</button>
       <button class="pill" onclick="toggleTheme()"><span id="tlbl">Dark</span></button>
@@ -45,28 +48,20 @@
   <main>
     <!-- HOME -->
     <section id="v-home" class="tab on stack">
-      <div class="hero-glass">
-        <span class="chip-tag">LIQUID GLASS AUDIO</span>
-        <h2 style="font-size:24px;margin-top:8px">Ruang Dengar Kaca Cair</h2>
-        <p class="sub s12" style="margin-top:4px">Putar lagu, sinkronkan lirik, dan nikmati lapisan kaca bening di setiap sentuhan.</p>
-        <div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">
-          <button class="go b s12" style="padding:10px 20px" onclick="switchTab('search',true)">Cari Lagu</button>
-          <button class="pill" data-cat="lagu pop indonesia terbaru">Pop Indonesia</button>
-          <button class="pill" data-cat="lofi study beats chill">Lo-Fi Santai</button>
-        </div>
-      </div>
-
       <div id="rwrap" class="stack s hide">
         <div class="row bt">
           <h2>Baru Saja Diputar</h2>
-          <button class="lnk" onclick="switchTab('library',true)">Lihat semua</button>
+          <div class="row" style="gap:10px">
+            <button class="lnk" onclick="switchTab('search',true)">Cari Lagu</button>
+            <button class="lnk" onclick="switchTab('library',true)">Lihat semua</button>
+          </div>
         </div>
         <div id="rec" class="shelf"></div>
       </div>
 
-      <div id="hempty" class="tile emp" style="padding:38px 20px;cursor:default">
-        <p class="b" style="font-size:15px">Belum ada lagu</p>
-        <p class="sub s12" style="margin:6px 0 16px">Cari lagu atau tempel link YouTube untuk mulai mendengarkan.</p>
+      <div id="hempty" class="tile emp" style="padding:44px 20px;cursor:default">
+        <p class="b" style="font-size:16px">Belum ada lagu</p>
+        <p class="sub s12" style="margin:6px 0 18px">Buka tab Cari untuk memutar lagu atau tempel tautan YouTube.</p>
         <button class="go b s12" style="padding:11px 24px;margin:0 auto" onclick="switchTab('search',true)">Buka Cari</button>
       </div>
     </section>
@@ -190,32 +185,34 @@
 <!-- Full-Screen Liquid Glass Player Sheet -->
 <div id="sheet">
   <div class="wrap sh">
-    <div class="row bt">
-      <button class="pill ic" onclick="closeFull()" aria-label="Tutup pemutar">
-        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+    <div class="sh-top row bt">
+      <button class="pill ic sh-btn" onclick="closeFull()" aria-label="Tutup pemutar">
+        <svg style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
-      <div class="ctr">
-        <p class="cap">Memutar dari Airrfyx</p>
-        <p id="src" class="tr b s12" style="max-width:200px">Airrfyx</p>
+      <div class="ctr col">
+        <span class="sh-pill-tag">SEDANG DISTEL</span>
+        <p id="src" class="tr b s12" style="margin-top:2px">Airrfyx</p>
       </div>
-      <button class="pill ic" onclick="closeNow()" aria-label="Hentikan">
+      <button class="pill ic sh-btn" onclick="closeNow()" aria-label="Hentikan">
         <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
 
-    <div class="row cn" style="gap:8px">
-      <button id="sc" class="pill on" onclick="setStage('cover')">Sampul</button>
-      <button id="sl" class="pill" onclick="setStage('lyrics')">Lirik<i id="lb" class="dot hide"></i></button>
+    <div class="sh-mode-bar">
+      <button id="sc" class="sh-seg on" onclick="setStage('cover')">Sampul</button>
+      <button id="sl" class="sh-seg" onclick="setStage('lyrics')">Lirik<i id="lb" class="dot hide"></i></button>
     </div>
 
-    <div id="stage">
-      <img id="cov" class="cov" src="" alt="">
+    <div id="stage" class="sh-stage">
+      <div class="cov-frame">
+        <img id="cov" class="cov" src="" alt="">
+      </div>
       <div id="ytwrap" class="yt-box bg-yt">
         <iframe id="ytp" allow="autoplay; encrypted-media" tabindex="-1"></iframe>
       </div>
       <div id="lyrc" class="glass hide">
         <div class="row bt cap" style="padding:0 4px">
-          <span id="lm">LRCLIB Sync</span>
+          <span id="lm">Lirik Sinkron</span>
           <div id="lyOffsetControls" class="row hide" style="gap:4px">
             <button id="lyOffMinus" class="pill" style="padding:3px 8px;font-size:10px">-0.5s</button>
             <button id="lyOffReset" class="pill" style="padding:3px 8px;font-size:10px"><span id="lyOffsetVal">0.0s</span></button>
@@ -227,41 +224,41 @@
       </div>
     </div>
 
-    <div class="stack s">
-      <div class="row bt">
+    <div class="sh-deck glass">
+      <div class="row bt" style="align-items:flex-start;gap:12px">
         <div class="col">
-          <h2 id="ntit" class="tr" style="font-size:21px">Judul Lagu</h2>
-          <button onclick="closeFull();openChannel()" class="sub tr" style="display:block;max-width:100%;text-align:left;margin-top:3px;font-weight:600">
+          <h2 id="ntit" class="tr" style="font-size:21px;line-height:1.2">Judul Lagu</h2>
+          <button onclick="closeFull();openChannel()" class="sub tr" style="display:block;max-width:100%;text-align:left;margin-top:4px;font-size:12px;font-weight:700;color:var(--ac2)">
             <span id="nch">Artis</span>
           </button>
         </div>
         <div class="row fx" style="gap:8px">
-          <button id="mmb" class="pill ic" style="width:44px;height:44px" onclick="openMenu()" aria-label="Menu lagu">
-            <svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+          <button id="mmb" class="pill ic" style="width:40px;height:40px" onclick="openMenu()" aria-label="Menu lagu">
+            <svg style="width:19px;height:19px" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
           </button>
-          <button class="pill ic" style="width:44px;height:44px" onclick="toggleLike()" aria-label="Sukai lagu">
+          <button class="pill ic" style="width:40px;height:40px" onclick="toggleLike()" aria-label="Sukai lagu">
             <svg id="fheart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           </button>
         </div>
       </div>
 
-      <div class="row bt s11 b sub" style="font-variant-numeric:tabular-nums">
+      <div class="sh-meter row bt s11 b sub" style="font-variant-numeric:tabular-nums">
         <span id="te">0:00</span>
-        <div class="wv"><i></i><i></i><i></i></div>
+        <div class="wv"><i></i><i></i><i></i><i></i></div>
         <span id="td">0:00</span>
       </div>
 
-      <div class="row bt">
+      <div class="sh-controls row bt">
         <button id="shuf" class="ib" style="width:42px;height:42px;opacity:.75" onclick="toggleShuf()" aria-label="Acak">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
         </button>
-        <button class="pill lg" onclick="prev()" aria-label="Sebelumnya">
+        <button class="pill lg sh-step" onclick="prev()" aria-label="Sebelumnya">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
         </button>
-        <button class="go" style="width:66px;height:66px" onclick="togglePlay()" aria-label="Putar atau Jeda">
-          <svg style="width:29px;height:29px" viewBox="0 0 24 24" fill="currentColor"><path id="fpp" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        <button class="go sh-main-play" style="width:68px;height:68px" onclick="togglePlay()" aria-label="Putar atau Jeda">
+          <svg style="width:30px;height:30px" viewBox="0 0 24 24" fill="currentColor"><path id="fpp" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
         </button>
-        <button class="pill lg" onclick="next()" aria-label="Berikutnya">
+        <button class="pill lg sh-step" onclick="next()" aria-label="Berikutnya">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6zM16 6v12h2V6z"/></svg>
         </button>
         <button id="rep" class="ib" style="width:42px;height:42px;opacity:.75" onclick="toggleRep()" aria-label="Ulangi">
