@@ -13,7 +13,6 @@ let activeIdx = -1;
 let hi = -1;
 let lyLock = 0;
 let lastLyTrackId = null;
-let lastFetchedKey = null;
 let lastSecSynced = 0;
 let onSeekCb = null;
 let getCurCb = () => null;
@@ -87,11 +86,8 @@ function getTrackOffset(trackId) {
 function setTrackOffset(trackId, nextOffset) {
   if (!trackId) return 0;
   const clamped = Math.max(-15, Math.min(15, Number(nextOffset.toFixed(1))));
-  if (Math.abs(clamped) < 0.05) {
-    delete lrcOffsets[trackId];
-  } else {
-    lrcOffsets[trackId] = clamped;
-  }
+  if (Math.abs(clamped) < 0.05) delete lrcOffsets[trackId];
+  else lrcOffsets[trackId] = clamped;
   saveOffsets();
   return clamped;
 }
@@ -105,17 +101,13 @@ function formatOffsetLabel(offsetSec) {
 function renderOffsetBadge(trackId) {
   const box = byId('lyOffsetControls');
   if (!box) return;
-
   if (!trackId) {
     box.classList.add('hide');
     return;
   }
-
   box.classList.remove('hide');
   const label = byId('lyOffsetVal');
-  if (label) {
-    label.textContent = formatOffsetLabel(getTrackOffset(trackId));
-  }
+  if (label) label.textContent = formatOffsetLabel(getTrackOffset(trackId));
 }
 
 function playLyricsLoadingAnim(box, text = 'Menyiapkan lirik...') {
@@ -137,7 +129,6 @@ function playLyricsRevealAnim(box, html, currentSec = 0) {
   box.innerHTML = html;
   box.scrollTop = 0;
 
-  // Beri jeda 1 frame agar animasi reveal Liquid Glass terlihat mulus
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       box.classList.add('is-ready');
@@ -158,50 +149,21 @@ export function resetLyricHighlight() {
 export function adjustLyricsOffset(deltaSec, trackId, currentSec = 0) {
   const id = trackId || lastLyTrackId;
   if (!id) return 0;
-
-  const prevOff = getTrackOffset(id);
-  const nextOff = setTrackOffset(id, prevOff + deltaSec);
+  const nextOff = setTrackOffset(id, getTrackOffset(id) + deltaSec);
   renderOffsetBadge(id);
-
   hi = -1;
-  if (lines.length) {
-    lySync(currentSec);
-  }
+  if (lines.length) lySync(currentSec);
   return nextOff;
 }
 
 export function resetLyricsOffset(trackId, currentSec = 0) {
   const id = trackId || lastLyTrackId;
   if (!id) return 0;
-
   setTrackOffset(id, 0);
   hi = -1;
   renderOffsetBadge(id);
-
-  if (lines.length) {
-    lySync(currentSec);
-  }
+  if (lines.length) lySync(currentSec);
   return 0;
-}
-
-export function setStage(stage) {
-  const isLyrics = stage === 'lyrics';
-  const cov = byId('cov');
-  const lyrc = byId('lyrc');
-  const sc = byId('sc');
-  const sl = byId('sl');
-
-  if (cov) cov.classList.toggle('hide', isLyrics);
-  if (lyrc) lyrc.classList.toggle('hide', !isLyrics);
-  if (sc) sc.classList.toggle('on', !isLyrics);
-  if (sl) sl.classList.toggle('on', isLyrics);
-
-  if (isLyrics) {
-    const curTrack = typeof getCurCb === 'function' ? getCurCb() : null;
-    if (curTrack) {
-      fetchLyrics(curTrack, getCurCb, getSecCb);
-    }
-  }
 }
 
 export function parseLRC(lrc) {
@@ -337,7 +299,6 @@ export async function fetchLyrics(t, getCurFn = null, getSecFn = null) {
   if (!box) return;
   if (!track) {
     lines = [];
-    lastFetchedKey = null;
     playLyricsRevealAnim(box, '<p class="sub emp">Belum ada lagu yang diputar.</p>', 0);
     return;
   }
@@ -345,7 +306,6 @@ export async function fetchLyrics(t, getCurFn = null, getSecFn = null) {
   const secNow = typeof getSecCb === 'function' ? Number(getSecCb()) || 0 : 0;
   const meta = lyMeta(track);
   const key = track.id || `${meta.title}|${meta.artist}`;
-  lastFetchedKey = key;
 
   const cached = lrcCache[key];
   if (cached && cached.type !== 'none') {
@@ -462,21 +422,8 @@ export function initLyrics(seekFn) {
   const box = getBodyEl();
   if (!box) return;
 
-  box.addEventListener(
-    'touchstart',
-    () => {
-      lyLock = Date.now() + 2400;
-    },
-    { passive: true }
-  );
-
-  box.addEventListener(
-    'wheel',
-    () => {
-      lyLock = Date.now() + 2400;
-    },
-    { passive: true }
-  );
+  box.addEventListener('touchstart', () => { lyLock = Date.now() + 2400; }, { passive: true });
+  box.addEventListener('wheel', () => { lyLock = Date.now() + 2400; }, { passive: true });
 
   box.addEventListener('click', (e) => {
     const line = e.target.closest('.ly');
