@@ -2,7 +2,6 @@ import './style.css';
 import { $, LS, SV, dec, esc, thumb, showToast } from './utils.js';
 import {
   initLyrics,
-  setStage,
   fetchLyrics,
   lySync,
   adjustLyricsOffset,
@@ -13,6 +12,8 @@ import {
   getSec,
   setQueue,
   setOnTrackHistory,
+  setStage,
+  toggleVideoMode,
   applyRate,
   setTempo,
   setSemi,
@@ -265,7 +266,6 @@ function addHist(t) {
 setOnTrackHistory((t) => {
   addHist(t);
   likeIcons();
-  fetchLyrics(t, getCur, getSec);
 });
 
 function playTrack(t, label) {
@@ -476,6 +476,7 @@ document.addEventListener('click', (e) => {
   const T = e.target;
   const k = T.closest('[data-cat]');
   if (k) {
+    if (tab !== 'search') switchTab('search', true);
     quickSearch(k.dataset.cat);
     return;
   }
@@ -553,7 +554,8 @@ Object.assign(window, {
   toggleLike,
   togglePlay,
   setStage,
-  fetchLyrics: (t, toastFn) => fetchLyrics(t || getCur(), getCur, getSec, toastFn || showToast),
+  toggleVideoMode,
+  fetchLyrics: () => fetchLyrics(getCur(), getCur, getSec),
   openChannel,
   openMenu,
   closeMenu,
@@ -583,8 +585,3 @@ requestAnimationFrame(() => toBtn($('nav-home')));
 
 setTimeout(hideSplash, 2200);
 window.addEventListener('load', () => setTimeout(hideSplash, 900));
-
-setInterval(() => {
-  const cur = getCur();
-  if (cur) lySync(getSec());
-}, 250);
