@@ -3,7 +3,6 @@ import { $, LS, SV, dec, esc, thumb, showToast } from './utils.js';
 import {
   initLyrics,
   fetchLyrics,
-  lySync,
   adjustLyricsOffset,
   resetLyricsOffset
 } from './lyrics.js';
@@ -45,7 +44,6 @@ let results = [];
 let npt = '';
 let lq = { mode: 'search', q: '', channelId: '', channelName: '' };
 
-/* ---------- API & Data Helpers ---------- */
 async function api(p) {
   const r = await fetch('/api/youtube?' + new URLSearchParams(p));
   const d = await r.json();
@@ -74,7 +72,6 @@ const sitem = (v) => ({
   thumbnail: v.thumbnail
 });
 
-/* ---------- Render Helpers ---------- */
 const img = (t, c = '') =>
   `<img class="${c}" src="${esc(t.thumbnail || thumb(t.id))}" alt="" loading="lazy" decoding="async">`;
 
@@ -112,7 +109,6 @@ function renderSearch(items, append) {
 
 const moreBtn = () => $('more').classList.toggle('hide', !npt);
 
-/* ---------- Search & Channel ---------- */
 async function runSearch(q, token = '', append = false) {
   lq = { mode: 'search', q, channelId: '', channelName: '' };
   const b = $('sbtn');
@@ -230,7 +226,6 @@ $('sf').addEventListener('submit', (e) => {
   runSearch(q);
 });
 
-/* ---------- Likes & History ---------- */
 function likeIcons() {
   const cur = getCur();
   const on = cur && liked.some((t) => t.id === cur.id);
@@ -289,7 +284,6 @@ function playLiked() {
   playTrack(q[0], 'Lagu yang Disukai');
 }
 
-/* ---------- Modal, Menu, Profile, Theme ---------- */
 const openFull = () => {
   if (getCur()) $('sheet').classList.add('open');
 };
@@ -377,7 +371,6 @@ async function installApp() {
   ip = null;
 }
 
-/* ---------- Dock + Liquid Lens ---------- */
 const dockEl = $('dock');
 const lensEl = $('lens');
 const dis = [...document.querySelectorAll('.di')];
@@ -471,7 +464,6 @@ function switchTab(t, snap = false) {
 addEventListener('load', () => toBtn($('nav-home')));
 addEventListener('resize', () => toBtn($('nav-' + tab)));
 
-/* ---------- Global Click Delegation ---------- */
 document.addEventListener('click', (e) => {
   const T = e.target;
   const k = T.closest('[data-cat]');
@@ -508,7 +500,6 @@ document.addEventListener('click', (e) => {
   }
 });
 
-/* ---------- Lyrics Offset Controls ---------- */
 $('lyOffMinus')?.addEventListener('click', () => {
   const cur = getCur();
   if (!cur) return;
@@ -530,7 +521,6 @@ $('lyOffReset')?.addEventListener('click', () => {
   showToast('Offset lirik direset ke 0.0s');
 });
 
-/* ---------- Splash Hide ---------- */
 function hideSplash() {
   const sp = $('splash');
   if (!sp || sp.classList.contains('done')) return;
@@ -538,7 +528,6 @@ function hideSplash() {
   setTimeout(() => sp.remove(), 600);
 }
 
-/* ---------- Expose inline handlers ---------- */
 Object.assign(window, {
   openName,
   closeName,
@@ -575,7 +564,6 @@ Object.assign(window, {
   dlAudio
 });
 
-/* ---------- Init ---------- */
 initLyrics(seek);
 applyRate();
 renderProfile();
