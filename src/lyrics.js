@@ -3,8 +3,8 @@ import { $, dec, esc, fmt } from './utils.js';
 const LRC_API = 'https://lrclib.net/api';
 const OFFSET_STORAGE_KEY = 'airrfyx_lrc_offsets_v1';
 const CACHE_STORAGE_KEY = 'airrfyx_lrc_cache_v2';
-const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 14; // 14 hari untuk lirik ditemukan
-const EMPTY_TTL_MS = 1000 * 60 * 30; // 30 menit untuk 'tidak ada lirik' agar bisa dicoba lagi
+const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 14;
+const EMPTY_TTL_MS = 1000 * 60 * 30;
 
 let lrcCache = loadCache();
 let lrcOffsets = loadOffsets();
@@ -63,7 +63,6 @@ function loadCache() {
 
 function saveCache() {
   try {
-    // Batasi maksimal 120 entri agar localStorage tetap ringan
     const entries = Object.entries(lrcCache);
     if (entries.length > 120) {
       entries.sort((a, b) => (b[1]?.savedAt || 0) - (a[1]?.savedAt || 0));
@@ -119,13 +118,41 @@ function renderOffsetBadge(trackId) {
   }
 }
 
+function playLyricsLoadingAnim(box, text = 'Menyiapkan lirik...') {
+  if (!box) return;
+  box.classList.remove('is-ready');
+  box.classList.add('is-loading');
+  box.innerHTML = `
+    <div class="ly-loader">
+      <div class="ly-wave"><i></i><i></i><i></i><i></i></div>
+      <p class="sub s12">${esc(text)}</p>
+    </div>
+  `;
+}
+
+function playLyricsRevealAnim(box, html, currentSec = 0) {
+  if (!box) return;
+  box.classList.remove('is-loading');
+  box.classList.remove('is-ready');
+  box.innerHTML = html;
+  box.scrollTop = 0;
+
+  // Beri jeda 1 frame agar animasi reveal Liquid Glass terlihat mulus
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      box.classList.add('is-ready');
+      lySync(currentSec);
+    });
+  });
+}
+
 export function resetLyricHighlight() {
   activeIdx = -1;
   hi = -1;
   const box = getBodyEl();
   if (!box) return;
   box.querySelectorAll('.ly.cur').forEach((el) => el.classList.remove('cur'));
-  box.scrollTo({ top: 0, behavior: 'auto' });
+  box.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 export function adjustLyricsOffset(deltaSec, trackId, currentSec = 0) {
@@ -239,27 +266,28 @@ function renderLyrics(entry, currentSec = 0) {
 
   if (!entry || entry.type === 'none') {
     lines = [];
-    box.innerHTML = '<p class="sub emp">Lirik tidak ditemukan untuk lagu ini.</p>';
+    playLyricsRevealAnim(box, '<p class="sub emp">Lirik tidak ditemukan untuk lagu ini.</p>', currentSec);
     return;
   }
 
   if (entry.type === 'plain') {
     lines = [];
-    box.innerHTML = `<div class="ly-plain">${esc(entry.text)}</div>`;
+    playLyricsRevealAnim(box, `<div class="ly-plain">${esc(entry.text)}</div>`, currentSec);
     return;
   }
 
   lines = entry.lines;
   activeIdx = -1;
   hi = -1;
-  box.innerHTML = `<div class="ly-list">${lines
-    .map(
-      (l, i) =>
-        `<div class="ly" data-i="${i}" data-t="${l.time}"><span class="ly-t">${fmt(l.time)}</span><span>${esc(l.text)}</span></div>`
-    )
+
+  const listHtml = `<div class="ly-list">${lines
+    .map((l, i) => {
+      const delay = Math.min(i * 18, 280);
+      return `<div class="ly" style="--d:${delay}ms" data-i="${i}" data-t="${l.time}"><span class="ly-t">${fmt(l.time)}</span><span class="ly-txt">${esc(l.text)}</span></div>`;
+    })
     .join('')}</div>`;
 
-  lySync(currentSec);
+  playLyricsRevealAnim(box, listHtml, currentSec);
 }
 
 async function fetchJsonWithTimeout(url, timeoutMs = 6500) {
@@ -310,7 +338,7 @@ export async function fetchLyrics(t, getCurFn = null, getSecFn = null) {
   if (!track) {
     lines = [];
     lastFetchedKey = null;
-    box.innerHTML = '<p class="sub emp">Belum ada lagu yang diputar.</p>';
+    playLyricsRevealAnim(box, '<p class="sub emp">Belum ada lagu yang diputar.</p>', 0);
     return;
   }
 
@@ -328,13 +356,12 @@ export async function fetchLyrics(t, getCurFn = null, getSecFn = null) {
   lines = [];
   activeIdx = -1;
   hi = -1;
-  box.innerHTML = '<p class="sub emp">Mencari lirik...</p>';
+  playLyricsLoadingAnim(box, 'Menyelaraskan lirik...');
 
   const { title, artist } = meta;
   const dur = Number(track.durationSec || track.duration || 0);
   let data = null;
 
-  // 1. Coba /get dengan durasi bila tersedia
   if (title) {
     const q1 = new URLSearchParams({ track_name: title });
     if (artist) q1.set('artist_name', artist);
@@ -343,7 +370,6 @@ export async function fetchLyrics(t, getCurFn = null, getSecFn = null) {
     if (res1 && (res1.syncedLyrics || res1.plainLyrics)) data = res1;
   }
 
-  // 2. Coba /get tanpa durasi (durasi YouTube kadang beda beberapa detik dari rekaman studio)
   if (!data && title) {
     const q2 = new URLSearchParams({ track_name: title });
     if (artist) q2.set('artist_name', artist);
@@ -351,14 +377,12 @@ export async function fetchLyrics(t, getCurFn = null, getSecFn = null) {
     if (res2 && (res2.syncedLyrics || res2.plainLyrics)) data = res2;
   }
 
-  // 3. Fallback ke /search dengan judul + artis
   if (!data) {
     const queryMain = `${title} ${artist}`.trim() || dec(track.title || '');
     const arr1 = await fetchJsonWithTimeout(`${LRC_API}/search?q=${encodeURIComponent(queryMain)}`);
     data = pickBestCandidate(arr1, title, artist);
   }
 
-  // 4. Fallback terakhir ke /search judul saja
   if (!data && title) {
     const arr2 = await fetchJsonWithTimeout(`${LRC_API}/search?q=${encodeURIComponent(title)}`);
     data = pickBestCandidate(arr2, title, artist);
@@ -399,7 +423,6 @@ export function lySync(s) {
   if (!lines.length) return;
   const curSec = Number(s) || 0;
 
-  // Jika pengguna menggeser waktu ke belakang (seek mundur), izinkan baris aktif turun kembali
   if (curSec + 0.6 < lastSecSynced) {
     hi = -1;
   }
