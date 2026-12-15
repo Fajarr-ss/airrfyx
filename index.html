@@ -3,316 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05070b">
+<meta name="theme-color" content="#05080e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Airrfyx">
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="apple-touch-icon" href="/logo.png">
-<title>Airrfyx — Liquid Glass Edition</title>
-<style>
-:root{
-  --bg:#05070b;
-  --fg:#f8fafc;
-  --sub:rgba(226,232,240,.62);
-  --glass:rgba(15,20,30,.52);
-  --glass-2:rgba(255,255,255,.06);
-  --glass-hi:rgba(255,255,255,.14);
-  --line:rgba(255,255,255,.12);
-  --rim:rgba(255,255,255,.28);
-  --ac:#1ed760;
-  --ac-glow:rgba(30,215,96,.38);
-  --ac2:#38bdf8;
-  --go-fg:#031107;
-  --blur:blur(32px) saturate(185%);
-  --shadow:0 24px 60px rgba(0,0,0,.62),inset 0 1px 0 var(--rim),inset 0 -1px 0 rgba(255,255,255,.05);
-}
-html.light{
-  --bg:#edf2f7;
-  --fg:#090d16;
-  --sub:rgba(9,13,22,.58);
-  --glass:rgba(255,255,255,.58);
-  --glass-2:rgba(255,255,255,.45);
-  --glass-hi:rgba(255,255,255,.92);
-  --line:rgba(15,23,42,.09);
-  --rim:rgba(255,255,255,.95);
-  --ac:#16a34a;
-  --ac-glow:rgba(22,163,74,.28);
-  --ac2:#0284c7;
-  --go-fg:#ffffff;
-  --shadow:0 20px 48px rgba(15,23,42,.12),inset 0 1px 0 var(--rim),inset 0 -1px 0 rgba(15,23,42,.04);
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-body{
-  background:
-    radial-gradient(ellipse 80% 50% at 12% -8%,rgba(30,215,96,.22),transparent 60%),
-    radial-gradient(ellipse 70% 45% at 92% 4%,rgba(56,189,248,.20),transparent 60%),
-    radial-gradient(ellipse 90% 55% at 50% 108%,rgba(16,185,129,.16),transparent 65%),
-    var(--bg);
-  padding-bottom:148px;
-}
-
-/* Dynamic Ambient Liquid Mesh */
-#amb{
-  position:fixed;inset:-24%;z-index:0;pointer-events:none;
-  background-size:cover;background-position:center;
-  filter:blur(88px) saturate(1.85) brightness(.62);
-  opacity:.48;transform:scale(1.1);
-  transition:background-image .7s cubic-bezier(.22,1,.36,1),opacity .5s ease;
-}
-html.light #amb{opacity:.28;filter:blur(92px) saturate(1.45) brightness(1.06)}
-
-/* Splash Screen */
-#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);transition:opacity .4s ease,visibility .4s ease}
-#splash.done,#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
-.splash-card{
-  display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 40px;
-  border-radius:34px;background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
-  border:1px solid var(--line);box-shadow:var(--shadow);
-}
-.splash-logo{width:72px;height:72px;border-radius:22px;object-fit:cover;box-shadow:0 16px 36px var(--ac-glow)}
-.splash-bars{display:flex;gap:6px;height:20px;align-items:center}
-.splash-bars i{display:block;width:4px;height:100%;border-radius:99px;background:var(--ac);animation:barWave .85s ease-in-out infinite}
-.splash-bars i:nth-child(2){animation-delay:.16s;background:var(--ac2)}
-.splash-bars i:nth-child(3){animation-delay:.32s}
-@keyframes barWave{0%,100%{transform:scaleY(.3);opacity:.45}50%{transform:scaleY(1);opacity:1}}
-
-/* Core Layout & Utilities */
-.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:16px 18px 28px}
-.row{display:flex;align-items:center;gap:10px}
-.row.bt{justify-content:space-between}
-.row.cn{justify-content:center}
-.col{flex:1;min-width:0}
-.fx{flex-shrink:0}
-.stack{display:flex;flex-direction:column;gap:18px}
-.stack.s{gap:12px}
-.hide{display:none!important}
-.tr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sub{color:var(--sub)}
-.b{font-weight:700}
-.s11{font-size:11px}
-.s12{font-size:12px}
-.cap{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
-.ctr{text-align:center}
-.emp{text-align:center;color:var(--sub)}
-
-h1,h2,h3,p{margin:0;letter-spacing:-.02em}
-button,input{font-family:inherit;color:inherit}
-button{background:none;border:0;padding:0;cursor:pointer}
-
-/* Liquid Glass Primitives */
-.glass{
-  background:linear-gradient(155deg,var(--glass-hi) 0%,var(--glass) 48%,rgba(10,14,22,.66) 100%);
-  backdrop-filter:var(--blur);
-  -webkit-backdrop-filter:var(--blur);
-  border:1px solid var(--line);
-  box-shadow:var(--shadow);
-}
-html.light .glass{
-  background:linear-gradient(155deg,rgba(255,255,255,.88) 0%,var(--glass) 55%,rgba(241,245,249,.65) 100%);
-}
-.tile{
-  background:linear-gradient(155deg,var(--glass-hi),var(--glass-2) 60%,rgba(255,255,255,.01));
-  backdrop-filter:blur(24px) saturate(170%);
-  -webkit-backdrop-filter:blur(24px) saturate(170%);
-  border:1px solid var(--line);
-  box-shadow:0 12px 32px rgba(0,0,0,.24),inset 0 1px 0 var(--rim);
-  border-radius:22px;
-  transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s ease,background .2s ease,box-shadow .2s ease;
-}
-.tile:hover{border-color:var(--rim)}
-.tile:active{transform:scale(.978)}
-
-.go{
-  display:inline-flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,var(--ac) 0%,#4ade80 100%);
-  color:var(--go-fg);
-  border-radius:999px;
-  box-shadow:0 10px 26px var(--ac-glow),inset 0 1.5px 0 rgba(255,255,255,.55);
-  transition:transform .18s cubic-bezier(.22,1,.36,1),filter .18s ease,box-shadow .18s ease;
-}
-.go:hover{filter:brightness(1.06);box-shadow:0 14px 32px var(--ac-glow),inset 0 1.5px 0 rgba(255,255,255,.65)}
-.go:active{transform:scale(.94)}
-.go svg{width:20px;height:20px}
-
-.pill{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  padding:8px 14px;border-radius:999px;font-size:12px;font-weight:650;
-  background:linear-gradient(160deg,var(--glass-hi),var(--glass-2));
-  backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);
-  border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.16),inset 0 1px 0 var(--rim);
-  transition:all .18s cubic-bezier(.22,1,.36,1);
-}
-.pill:hover{border-color:var(--rim)}
-.pill:active{transform:scale(.95)}
-.pill.on{
-  background:linear-gradient(135deg,var(--ac),#4ade80);
-  color:var(--go-fg);border-color:transparent;font-weight:800;
-  box-shadow:0 8px 22px var(--ac-glow),inset 0 1px 0 rgba(255,255,255,.55);
-}
-.pill.ic{width:38px;height:38px;padding:0}
-.pill.lg{width:50px;height:50px;padding:0;border-radius:50%}
-
-.ib{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:38px;height:38px;border-radius:50%;color:var(--fg);
-  transition:transform .16s ease,background .16s ease;
-}
-.ib:hover{background:var(--glass-2)}
-.ib:active{transform:scale(.9)}
-.ib svg{width:20px;height:20px}
-.lnk{font-size:12px;font-weight:750;color:var(--ac);letter-spacing:-.01em}
-
-/* Top Glass Header */
-header{
-  position:sticky;top:10px;z-index:20;
-  padding:10px 14px;margin-bottom:6px;
-  border-radius:999px;
-  background:linear-gradient(160deg,var(--glass-hi),var(--glass));
-  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
-  border:1px solid var(--line);
-  box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 1px 0 var(--rim);
-}
-#avatar{width:36px;height:36px;font-size:15px;font-weight:800}
-#greet{font-size:17px;font-weight:800}
-
-/* Tabs */
-.tab{display:none}
-.tab.on{display:flex;animation:liquidRise .28s cubic-bezier(.22,1,.36,1)}
-@keyframes liquidRise{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
-
-/* Home Shelf & Track Lists (Works seamlessly with dynamic JS cards) */
-.shelf{display:flex;gap:13px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
-.shelf::-webkit-scrollbar{display:none}
-.shelf>*{flex:0 0 152px}
-.shelf img{border-radius:16px;aspect-ratio:1/1;object-fit:cover;width:100%}
-.l{display:flex;flex-direction:column;gap:10px}
-.l .tile{padding:10px 12px;border-radius:20px}
-.l img{border-radius:13px;object-fit:cover}
-
-/* Search & Category Cards */
-.field{width:100%;padding:13px 16px 13px 42px;font-size:14px;outline:none;border-radius:18px}
-.field:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-glow),inset 0 1px 0 var(--rim)}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.cat{
-  position:relative;overflow:hidden;text-align:left;padding:18px;border-radius:24px;min-height:102px;
-  display:flex;flex-direction:column;justify-content:space-between;
-  background:var(--c),var(--glass);
-}
-.cat::after{
-  content:"";position:absolute;right:-18px;bottom:-18px;width:76px;height:76px;border-radius:22px;
-  background:rgba(255,255,255,.14);transform:rotate(22deg);pointer-events:none;
-  border:1px solid rgba(255,255,255,.22);
-}
-.cat b{font-size:16px;font-weight:800;display:block;letter-spacing:-.02em}
-.cat span{font-size:11px;color:var(--sub);margin-top:4px;display:block;font-weight:500}
-
-/* Modal */
-#modal{position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,5,10,.66);backdrop-filter:blur(12px)}
-#modal.open{display:flex}
-#modal .glass{width:100%;max-width:390px;padding:22px;border-radius:30px}
-#nameIn{width:100%;padding:12px 15px;font-size:14px;outline:none}
-
-/* Floating Liquid Mini-Player */
-#mini{
-  position:fixed;left:14px;right:14px;bottom:84px;z-index:45;
-  max-width:692px;margin:0 auto;
-  display:flex;align-items:center;gap:12px;
-  padding:8px 14px 8px 8px;border-radius:26px;
-  transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .25s ease;
-}
-#mini.hid{transform:translateY(160%);opacity:0;pointer-events:none}
-#mcov{width:48px;height:48px;border-radius:16px;object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 1px var(--line)}
-
-/* Full-Screen Liquid Glass Player Sheet */
-#sheet{
-  position:fixed;inset:0;z-index:60;
-  background:linear-gradient(180deg,rgba(8,12,20,.76) 0%,rgba(5,7,11,.90) 100%);
-  backdrop-filter:blur(44px) saturate(195%);
-  -webkit-backdrop-filter:blur(44px) saturate(195%);
-  transform:translateY(100%);
-  transition:transform .38s cubic-bezier(.22,1,.36,1);
-  overflow-y:auto;
-}
-html.light #sheet{background:linear-gradient(180deg,rgba(241,245,249,.82) 0%,rgba(226,232,240,.92) 100%)}
-#sheet.open{transform:translateY(0)}
-.sh{min-height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:36px}
-
-/* Stage (Cover / Clean Iframe / Synced Lyrics) */
-#stage{position:relative;width:100%;max-width:380px;margin:0 auto;display:grid;place-items:center}
-.cov{
-  width:100%;aspect-ratio:1/1;border-radius:30px;object-fit:cover;
-  box-shadow:0 28px 68px rgba(0,0,0,.62),0 0 0 1px var(--rim);
-  transition:transform .35s cubic-bezier(.22,1,.36,1);
-}
-#sheet.paused .cov{transform:scale(.95)}
-.yt-box{
-  position:relative;width:100%;aspect-ratio:16/9;border-radius:26px;overflow:hidden;background:#000;
-  box-shadow:0 24px 56px rgba(0,0,0,.6),0 0 0 1px var(--rim);
-}
-.yt-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
-#lyrc{
-  width:100%;min-height:280px;max-height:360px;border-radius:28px;padding:16px;
-  display:flex;flex-direction:column;gap:10px;overflow-y:auto;
-}
-#lyr{flex:1;overflow-y:auto;font-size:15px;line-height:1.8;font-weight:600}
-#stage>.hide{display:none!important}
-
-/* Live Audio Wave */
-.wv{display:flex;align-items:center;gap:3.5px;height:15px}
-.wv i{display:block;width:3px;height:100%;border-radius:99px;background:var(--ac);animation:wvAnim .95s ease-in-out infinite}
-.wv i:nth-child(2){animation-delay:.18s;background:var(--ac2)}
-.wv i:nth-child(3){animation-delay:.36s}
-#sheet.paused .wv i{animation-play-state:paused;height:4px;opacity:.4}
-@keyframes wvAnim{0%,100%{transform:scaleY(.28)}50%{transform:scaleY(1)}}
-
-/* Three-dot Song Menu (#mm) */
-#mm{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;padding:14px;background:rgba(2,5,10,.64);backdrop-filter:blur(12px)}
-#mm.open{display:flex}
-.mmc{width:100%;max-width:520px;max-height:84vh;overflow-y:auto;border-radius:32px;padding:18px;display:flex;flex-direction:column;gap:9px}
-.mi{border-radius:20px;background:var(--glass-2);border:1px solid var(--line);overflow:hidden;transition:border-color .18s ease}
-.mi:hover{border-color:var(--rim)}
-.mh{width:100%;display:flex;align-items:center;gap:12px;padding:14px 15px;font-size:13px;font-weight:650;text-align:left}
-.mh span:first-of-type{flex:1}
-.mh .ch{width:16px;height:16px;opacity:.65;transition:transform .22s ease}
-.mh.open .ch{transform:rotate(180deg)}
-.bd{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--ac);color:var(--go-fg)}
-.ms{padding:0 15px 15px}
-.rw{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:12px}
-.rw label{width:56px;color:var(--sub)}
-.rw input[type=range]{flex:1;accent-color:var(--ac)}
-.rw output{width:44px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-
-/* Bottom Floating Liquid Glass Navigation Dock */
-#dock{
-  position:fixed;left:16px;right:16px;bottom:14px;z-index:50;
-  max-width:420px;margin:0 auto;
-  display:grid;grid-template-columns:repeat(3,1fr);
-  padding:6px;border-radius:999px;
-}
-.di{
-  position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:3px;padding:7px 8px;border-radius:999px;font-size:10px;font-weight:750;
-  color:var(--sub);transition:all .22s cubic-bezier(.22,1,.36,1);
-}
-.di.on{
-  color:var(--fg);
-  background:linear-gradient(160deg,var(--glass-hi),var(--glass-2));
-  box-shadow:0 4px 14px rgba(0,0,0,.22),inset 0 1px 0 var(--rim);
-}
-.di svg{width:19px;height:19px}
-
-/* Toast */
-#toast{
-  position:fixed;left:50%;bottom:148px;transform:translateX(-50%);z-index:90;
-  padding:10px 18px;border-radius:999px;font-size:12px;font-weight:750;
-  opacity:0;pointer-events:none;transition:opacity .22s ease;white-space:nowrap;
-}
-</style>
+<title>Airrfyx — Liquid Glass</title>
 </head>
 <body>
+
 <div id="splash" aria-hidden="true">
   <div class="splash-card">
     <img class="splash-logo" src="/logo.png" alt="Airrfyx Logo">
@@ -321,141 +21,282 @@ html.light #sheet{background:linear-gradient(180deg,rgba(241,245,249,.82) 0%,rgb
 </div>
 
 <div id="amb"></div>
+<div class="glass-bloom bloom-1"></div>
+<div class="glass-bloom bloom-2"></div>
 
 <div class="wrap">
-<header class="row bt">
-  <div class="row col">
-    <button id="avatar" class="go" onclick="openName()" aria-label="Ganti nama profil"><span id="ini">A</span></button>
-    <h1 id="greet" class="tr col">Selamat Siang</h1>
-  </div>
-  <div class="row fx" style="gap:6px">
-    <button class="pill" onclick="openName()"><svg style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg><span id="uname" class="tr" style="max-width:74px">Airrfyx</span></button>
-    <button class="pill" onclick="installApp()">Install</button>
-    <button class="pill" onclick="toggleTheme()"><span id="tlbl">Dark</span></button>
-  </div>
-</header>
-
-<main>
-<section id="v-home" class="tab on stack">
-  <div id="rwrap" class="stack s hide">
-    <div class="row bt"><h2 style="font-size:19px;font-weight:800">Baru Saja Diputar</h2><button class="lnk" onclick="switchTab('library',true)">Lihat semua</button></div>
-    <div id="rec" class="shelf"></div>
-  </div>
-  <div id="hempty" class="tile emp" style="padding:38px 20px;cursor:default"><p class="b" style="font-size:15px">Belum ada lagu</p><p class="sub s12" style="margin:6px 0 16px">Cari lagu atau tempel link YouTube untuk mulai mendengarkan.</p><button class="go b s12" style="padding:11px 24px;margin:0 auto" onclick="switchTab('search',true)">Buka Cari</button></div>
-</section>
-
-<section id="v-search" class="tab stack s">
-  <h2 style="font-size:26px;font-weight:800">Cari</h2>
-  <form id="sf" class="row">
-    <div class="col" style="position:relative">
-      <svg style="position:absolute;left:15px;top:50%;margin-top:-8px;width:16px;height:16px;opacity:.65" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M19.5 19.5l-3.8-3.8"/></svg>
-      <input id="q" class="tile field" type="text" placeholder="Artis, lagu, atau link YouTube...">
+  <header class="glass-bar row bt">
+    <div class="row col">
+      <button id="avatar" class="go" onclick="openName()" aria-label="Ganti nama profil">
+        <span id="ini">A</span>
+      </button>
+      <h1 id="greet" class="tr col">Selamat Siang</h1>
     </div>
-    <button id="sbtn" type="submit" class="go b s12" style="padding:13px 20px;border-radius:18px">Cari</button>
-  </form>
-  <div id="cban" class="tile row bt hide" style="padding:13px 15px;cursor:default">
-    <div class="col"><p class="cap">Artis / Channel</p><h3 id="cbt" class="tr" style="font-size:15px;font-weight:800">Nama Channel</h3></div>
-    <button class="pill" onclick="clearChannel()">Tutup</button>
-  </div>
-  <div id="cats" class="stack s">
-    <h3 style="font-size:15px;font-weight:800">Jelajahi Semua</h3>
-    <div class="g2">
-      <button class="tile cat" data-cat="lagu pop indonesia terbaru" style="--c:linear-gradient(135deg,rgba(30,215,96,.38),rgba(5,150,105,.20))"><b>Pop Indonesia</b><span>Hits teratas hari ini</span></button>
-      <button class="tile cat" data-cat="indie folk indonesia" style="--c:linear-gradient(135deg,rgba(56,189,248,.38),rgba(3,105,161,.22))"><b>Indie &amp; Senja</b><span>Akustik &amp; santai</span></button>
-      <button class="tile cat" data-cat="hip hop r&b chill" style="--c:linear-gradient(135deg,rgba(168,85,247,.36),rgba(30,27,75,.28))"><b>Hip-Hop &amp; R&amp;B</b><span>Beat &amp; groove</span></button>
-      <button class="tile cat" data-cat="lofi study beats chill" style="--c:linear-gradient(135deg,rgba(45,212,191,.36),rgba(15,118,110,.24))"><b>Fokus &amp; Lo-Fi</b><span>Teman kerja &amp; belajar</span></button>
+    <div class="row fx" style="gap:6px">
+      <button class="pill" onclick="openName()">
+        <svg style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        <span id="uname" class="tr" style="max-width:72px">Airrfyx</span>
+      </button>
+      <button class="pill" onclick="installApp()">Install</button>
+      <button class="pill" onclick="toggleTheme()"><span id="tlbl">Dark</span></button>
     </div>
-  </div>
-  <p id="sst" class="sub s12 hide"></p>
-  <div id="res" class="l"></div>
-  <button id="more" class="pill hide" style="width:100%;padding:11px" onclick="loadMore()">Muat Lebih Banyak</button>
-</section>
+  </header>
 
-<section id="v-library" class="tab stack s">
-  <div class="row bt"><h2 style="font-size:26px;font-weight:800">Koleksi <span id="libOwner" style="color:var(--ac)">Kamu</span></h2><button class="pill" onclick="openName()">Ganti Nama</button></div>
-  <div class="row bt">
-    <div class="row" style="gap:8px"><button class="pill on" data-lt="liked">Lagu Disukai</button><button class="pill" data-lt="history">Riwayat Putar</button></div>
-    <span id="libCnt" class="sub s12">0 lagu</span>
-  </div>
-  <div id="likedBan" class="tile row bt" style="padding:18px;border-radius:26px;cursor:default;background:linear-gradient(135deg,rgba(30,215,96,.38),rgba(56,189,248,.22))">
-    <div class="row" style="gap:14px">
-      <div class="go" style="width:58px;height:58px;border-radius:20px;background:linear-gradient(135deg,#1ed760,#0284c7)"><svg style="width:28px;height:28px;color:#fff" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8.1 3 4.5 6.6 4.5c2 0 3.6 1 5.4 3 1.8-2 3.4-3 5.4-3 3.6 0 5.7 3.6 4.2 7.1C19.500 16.400 12 21 12 21z"/></svg></div>
-      <div><h3 style="font-size:17px;font-weight:800">Lagu yang Disukai</h3><p id="likedSub" class="sub s12">0 lagu tersimpan</p></div>
-    </div>
-    <button class="go" style="width:46px;height:46px" onclick="playLiked()" aria-label="Putar Lagu Disukai"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
-  </div>
-  <div id="lib" class="l"></div>
-</section>
-</main>
+  <main>
+    <!-- HOME -->
+    <section id="v-home" class="tab on stack">
+      <div class="hero-glass">
+        <span class="chip-tag">LIQUID GLASS AUDIO</span>
+        <h2 style="font-size:24px;margin-top:8px">Ruang Dengar Kaca Cair</h2>
+        <p class="sub s12" style="margin-top:4px">Putar lagu, sinkronkan lirik, dan nikmati lapisan kaca bening di setiap sentuhan.</p>
+        <div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">
+          <button class="go b s12" style="padding:10px 20px" onclick="switchTab('search',true)">Cari Lagu</button>
+          <button class="pill" data-cat="lagu pop indonesia terbaru">Pop Indonesia</button>
+          <button class="pill" data-cat="lofi study beats chill">Lo-Fi Santai</button>
+        </div>
+      </div>
+
+      <div id="rwrap" class="stack s hide">
+        <div class="row bt">
+          <h2>Baru Saja Diputar</h2>
+          <button class="lnk" onclick="switchTab('library',true)">Lihat semua</button>
+        </div>
+        <div id="rec" class="shelf"></div>
+      </div>
+
+      <div id="hempty" class="tile emp" style="padding:38px 20px;cursor:default">
+        <p class="b" style="font-size:15px">Belum ada lagu</p>
+        <p class="sub s12" style="margin:6px 0 16px">Cari lagu atau tempel link YouTube untuk mulai mendengarkan.</p>
+        <button class="go b s12" style="padding:11px 24px;margin:0 auto" onclick="switchTab('search',true)">Buka Cari</button>
+      </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section id="v-search" class="tab stack s">
+      <h2 style="font-size:26px">Cari</h2>
+      <form id="sf" class="row">
+        <div class="col" style="position:relative">
+          <svg style="position:absolute;left:15px;top:50%;transform:translateY(-50%);width:16px;height:16px;opacity:.62" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M19.5 19.5l-3.8-3.8"/></svg>
+          <input id="q" class="tile field" type="text" placeholder="Artis, lagu, atau link YouTube...">
+        </div>
+        <button id="sbtn" type="submit" class="go b s12" style="padding:13px 20px;border-radius:18px">Cari</button>
+      </form>
+
+      <div id="cban" class="tile row bt hide" style="padding:13px 16px;cursor:default">
+        <div class="col">
+          <p class="cap">Artis / Channel</p>
+          <h3 id="cbt" class="tr" style="font-size:15px">Nama Channel</h3>
+        </div>
+        <button class="pill" onclick="clearChannel()">Tutup</button>
+      </div>
+
+      <div id="cats" class="stack s">
+        <h3 style="font-size:15px">Jelajahi Semua</h3>
+        <div class="g2">
+          <button class="tile cat" data-cat="lagu pop indonesia terbaru" style="--c:linear-gradient(135deg,rgba(30,215,96,.38),rgba(5,150,105,.20))">
+            <b>Pop Indonesia</b><span>Hits teratas hari ini</span>
+          </button>
+          <button class="tile cat" data-cat="indie folk indonesia" style="--c:linear-gradient(135deg,rgba(56,189,248,.38),rgba(3,105,161,.22))">
+            <b>Indie &amp; Senja</b><span>Akustik &amp; santai</span>
+          </button>
+          <button class="tile cat" data-cat="hip hop r&b chill" style="--c:linear-gradient(135deg,rgba(168,85,247,.36),rgba(30,27,75,.28))">
+            <b>Hip-Hop &amp; R&amp;B</b><span>Beat &amp; groove</span>
+          </button>
+          <button class="tile cat" data-cat="lofi study beats chill" style="--c:linear-gradient(135deg,rgba(45,212,191,.36),rgba(15,118,110,.24))">
+            <b>Fokus &amp; Lo-Fi</b><span>Teman kerja &amp; belajar</span>
+          </button>
+        </div>
+      </div>
+
+      <p id="sst" class="sub s12 hide"></p>
+      <div id="res" class="l"></div>
+      <button id="more" class="pill hide" style="width:100%;padding:11px" onclick="loadMore()">Muat Lebih Banyak</button>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="v-library" class="tab stack s">
+      <div class="row bt">
+        <h2 style="font-size:26px">Koleksi <span id="libOwner" style="color:var(--ac)">Kamu</span></h2>
+        <button class="pill" onclick="openName()">Ganti Nama</button>
+      </div>
+      <div class="row bt">
+        <div class="row" style="gap:8px">
+          <button class="pill on" data-lt="liked">Lagu Disukai</button>
+          <button class="pill" data-lt="history">Riwayat Putar</button>
+        </div>
+        <span id="libCnt" class="sub s12">0 lagu</span>
+      </div>
+
+      <div id="likedBan" class="hero-glass row bt" style="padding:18px">
+        <div class="row" style="gap:14px">
+          <div class="go" style="width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#1ed760,#0284c7)">
+            <svg style="width:26px;height:26px;color:#fff" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8.1 3 4.5 6.6 4.5c2 0 3.6 1 5.4 3 1.8-2 3.4-3 5.4-3 3.6 0 5.7 3.6 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg>
+          </div>
+          <div>
+            <h3 style="font-size:17px">Lagu yang Disukai</h3>
+            <p id="likedSub" class="sub s12">0 lagu tersimpan</p>
+          </div>
+        </div>
+        <button class="go" style="width:46px;height:46px" onclick="playLiked()" aria-label="Putar Lagu Disukai">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+
+      <div id="lib" class="l"></div>
+    </section>
+  </main>
 </div>
 
+<!-- Profile Modal -->
 <div id="modal" onclick="if(event.target===this)closeName()">
   <div class="glass">
     <div class="row bt" style="margin-bottom:16px">
-      <div><p class="cap" style="color:var(--ac)">Profil Pendengar</p><h3 style="font-size:19px;font-weight:800">Ganti Nama</h3></div>
-      <button class="pill ic" onclick="closeName()" aria-label="Tutup"><svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <div>
+        <p class="cap" style="color:var(--ac)">Profil Pendengar</p>
+        <h3 style="font-size:19px">Ganti Nama</h3>
+      </div>
+      <button class="pill ic" onclick="closeName()" aria-label="Tutup">
+        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
     <form id="nf" class="l" style="margin:0">
       <label for="nameIn" class="s12 b sub">Nama panggilanmu</label>
       <input id="nameIn" class="tile" type="text" maxlength="24" required placeholder="Masukkan namamu...">
-      <div class="row" style="justify-content:flex-end;padding-top:8px"><button type="button" class="pill" style="padding:8px 16px" onclick="closeName()">Batal</button><button type="submit" class="go b s12" style="padding:10px 22px">Simpan</button></div>
+      <div class="row" style="justify-content:flex-end;padding-top:8px">
+        <button type="button" class="pill" style="padding:8px 16px" onclick="closeName()">Batal</button>
+        <button type="submit" class="go b s12" style="padding:10px 22px">Simpan</button>
+      </div>
     </form>
   </div>
 </div>
 
+<!-- Floating Liquid Glass Mini Player (Bukan Dynamic Island) -->
 <div id="mini" class="hid glass" onclick="openFull()">
   <img id="mcov" src="" alt="">
-  <div class="col"><p id="mtit" class="tr b s12">Judul Lagu</p><p id="mch" class="tr sub s11">Artis</p></div>
+  <div class="col">
+    <p id="mtit" class="tr b s12">Judul Lagu</p>
+    <p id="mch" class="tr sub s11">Artis</p>
+  </div>
   <div class="row" style="gap:4px" onclick="event.stopPropagation()">
-    <button class="ib" onclick="toggleLike()" aria-label="Sukai lagu"><svg id="mheart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
-    <button class="ib" style="color:var(--ac)" onclick="togglePlay()" aria-label="Putar atau Jeda"><svg viewBox="0 0 24 24" fill="currentColor"><path id="mpp" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+    <button class="ib" onclick="toggleLike()" aria-label="Sukai lagu">
+      <svg id="mheart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </button>
+    <button class="ib" style="color:var(--ac)" onclick="togglePlay()" aria-label="Putar atau Jeda">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path id="mpp" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+    </button>
   </div>
 </div>
 
+<!-- Full-Screen Liquid Glass Player Sheet -->
 <div id="sheet">
   <div class="wrap sh">
     <div class="row bt">
-      <button class="pill ic" onclick="closeFull()" aria-label="Tutup pemutar"><svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
-      <div class="ctr"><p class="cap">Memutar dari Airrfyx</p><p id="src" class="tr b s12" style="max-width:200px">Airrfyx</p></div>
-      <button class="pill ic" onclick="closeNow()" aria-label="Hentikan"><svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button class="pill ic" onclick="closeFull()" aria-label="Tutup pemutar">
+        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="ctr">
+        <p class="cap">Memutar dari Airrfyx</p>
+        <p id="src" class="tr b s12" style="max-width:200px">Airrfyx</p>
+      </div>
+      <button class="pill ic" onclick="closeNow()" aria-label="Hentikan">
+        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
+
     <div class="row cn" style="gap:8px">
       <button id="sc" class="pill on" onclick="setStage('cover')">Sampul</button>
       <button id="sl" class="pill" onclick="setStage('lyrics')">Lirik<i id="lb" class="dot hide"></i></button>
     </div>
+
     <div id="stage">
       <img id="cov" class="cov" src="" alt="">
       <div id="ytwrap" class="yt-box hide">
         <iframe id="ytp" allow="autoplay; encrypted-media" tabindex="-1"></iframe>
       </div>
       <div id="lyrc" class="glass hide">
-        <div class="row bt cap" style="padding:0 4px"><span id="lm">LRCLIB Sync</span><button class="lnk" onclick="fetchLyrics(cur,true)">Muat Ulang</button></div>
+        <div class="row bt cap" style="padding:0 4px">
+          <span id="lm">LRCLIB Sync</span>
+          <div id="lyOffsetControls" class="row hide" style="gap:4px">
+            <button id="lyOffMinus" class="pill" style="padding:3px 8px;font-size:10px">-0.5s</button>
+            <button id="lyOffReset" class="pill" style="padding:3px 8px;font-size:10px"><span id="lyOffsetVal">0.0s</span></button>
+            <button id="lyOffPlus" class="pill" style="padding:3px 8px;font-size:10px">+0.5s</button>
+          </div>
+          <button class="lnk" onclick="fetchLyrics()">Muat Ulang</button>
+        </div>
         <div id="lyr"><p class="sub emp">Ketuk tab Lirik untuk menampilkan lirik lagu.</p></div>
       </div>
     </div>
+
     <div class="stack s">
       <div class="row bt">
-        <div class="col"><h2 id="ntit" class="tr" style="font-size:21px;font-weight:800">Judul Lagu</h2><button onclick="closeFull();openChannel()" class="sub tr" style="display:block;max-width:100%;text-align:left;margin-top:3px;font-weight:600"><span id="nch">Artis</span></button></div>
-        <div class="row fx" style="gap:8px"><button id="mmb" class="pill ic" style="width:44px;height:44px" onclick="openMenu()" aria-label="Menu lagu"><svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button><button class="pill ic" style="width:44px;height:44px" onclick="toggleLike()" aria-label="Sukai lagu"><svg id="fheart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div>
+        <div class="col">
+          <h2 id="ntit" class="tr" style="font-size:21px">Judul Lagu</h2>
+          <button onclick="closeFull();openChannel()" class="sub tr" style="display:block;max-width:100%;text-align:left;margin-top:3px;font-weight:600">
+            <span id="nch">Artis</span>
+          </button>
+        </div>
+        <div class="row fx" style="gap:8px">
+          <button id="mmb" class="pill ic" style="width:44px;height:44px" onclick="openMenu()" aria-label="Menu lagu">
+            <svg style="width:20px;height:20px" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+          </button>
+          <button class="pill ic" style="width:44px;height:44px" onclick="toggleLike()" aria-label="Sukai lagu">
+            <svg id="fheart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+        </div>
       </div>
-      <div class="row bt s11 b sub" style="font-variant-numeric:tabular-nums"><span id="te">0:00</span><div class="wv"><i></i><i></i><i></i></div><span id="td">0:00</span></div>
+
+      <div class="row bt s11 b sub" style="font-variant-numeric:tabular-nums">
+        <span id="te">0:00</span>
+        <div class="wv"><i></i><i></i><i></i></div>
+        <span id="td">0:00</span>
+      </div>
+
       <div class="row bt">
-        <button id="shuf" class="ib" style="width:42px;height:42px;opacity:.75" onclick="toggleShuf()" aria-label="Acak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
-        <button class="pill lg" onclick="prev()" aria-label="Sebelumnya"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
-        <button class="go" style="width:66px;height:66px" onclick="togglePlay()" aria-label="Putar atau Jeda"><svg style="width:29px;height:29px" viewBox="0 0 24 24" fill="currentColor"><path id="fpp" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
-        <button class="pill lg" onclick="next()" aria-label="Berikutnya"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6zM16 6v12h2V6z"/></svg></button>
-        <button id="rep" class="ib" style="width:42px;height:42px;opacity:.75" onclick="toggleRep()" aria-label="Ulangi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+        <button id="shuf" class="ib" style="width:42px;height:42px;opacity:.75" onclick="toggleShuf()" aria-label="Acak">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        </button>
+        <button class="pill lg" onclick="prev()" aria-label="Sebelumnya">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        </button>
+        <button class="go" style="width:66px;height:66px" onclick="togglePlay()" aria-label="Putar atau Jeda">
+          <svg style="width:29px;height:29px" viewBox="0 0 24 24" fill="currentColor"><path id="fpp" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        </button>
+        <button class="pill lg" onclick="next()" aria-label="Berikutnya">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6zM16 6v12h2V6z"/></svg>
+        </button>
+        <button id="rep" class="ib" style="width:42px;height:42px;opacity:.75" onclick="toggleRep()" aria-label="Ulangi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </button>
       </div>
     </div>
   </div>
 </div>
 
+<!-- Three-dot Menu (#mm) -->
 <div id="mm" onclick="if(event.target===this)closeMenu()">
   <div class="glass mmc">
-    <div class="row bt" style="margin-bottom:4px"><p class="cap" style="color:var(--ac)">Menu Lagu</p><button class="pill ic" onclick="closeMenu()" aria-label="Tutup menu"><svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-    <div class="mi"><button class="mh" onclick="toggleVideoMode()"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3V9z"/></svg><span id="vmlbl">Tampilkan Video</span><span id="vmbadge" class="bd hide">Aktif</span></button></div>
+    <div class="row bt" style="margin-bottom:4px">
+      <p class="cap" style="color:var(--ac)">Menu Lagu</p>
+      <button class="pill ic" onclick="closeMenu()" aria-label="Tutup menu">
+        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
     <div class="mi">
-      <button class="mh" onclick="toggleSec('tp',this)"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9M12 7v5l3 2"/></svg><span>Tempo &amp; Nada</span><span id="tpbadge" class="bd hide">Aktif</span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="mh" onclick="toggleVideoMode()">
+        <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3V9z"/></svg>
+        <span id="vmlbl">Tampilkan Video</span>
+        <span id="vmbadge" class="bd hide">Aktif</span>
+      </button>
+    </div>
+
+    <div class="mi">
+      <button class="mh" onclick="toggleSec('tp',this)">
+        <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9M12 7v5l3 2"/></svg>
+        <span>Tempo &amp; Nada</span>
+        <span id="tpbadge" class="bd hide">Aktif</span>
+        <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
       <div id="sec-tp" class="ms hide">
         <div class="rw"><label for="tempoR">Tempo</label><input id="tempoR" type="range" min="0.5" max="2" step="0.05" value="1" oninput="setTempo(this.value)"><output id="tempoV">1.00×</output></div>
         <div class="rw"><label for="semiR">Nada</label><input id="semiR" type="range" min="-6" max="6" step="1" value="0" oninput="setSemi(this.value)"><output id="semiV">0</output></div>
@@ -463,33 +304,66 @@ html.light #sheet{background:linear-gradient(180deg,rgba(241,245,249,.82) 0%,rgb
         <div class="chips"><button class="pill" onclick="resetTp()">Reset</button></div>
       </div>
     </div>
+
     <div class="mi">
-      <button class="mh" onclick="toggleSec('eq',this)"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 4v16M12 4v16M19 4v16M3 9h4M10 14h4M17 8h4"/></svg><span>Equalizer</span><span id="eqbadge" class="bd hide">Aktif</span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="mh" onclick="toggleSec('eq',this)">
+        <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 4v16M12 4v16M19 4v16M3 9h4M10 14h4M17 8h4"/></svg>
+        <span>Equalizer</span>
+        <span id="eqbadge" class="bd hide">Aktif</span>
+        <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
       <div id="sec-eq" class="ms hide">
-        <div class="chips" style="margin-top:0"><button class="pill eqp" data-p="Flat" onclick="setPreset(this.dataset.p)">Flat</button><button class="pill eqp" data-p="Bass Boost" onclick="setPreset(this.dataset.p)">Bass Boost</button><button class="pill eqp" data-p="Treble" onclick="setPreset(this.dataset.p)">Treble</button><button class="pill eqp" data-p="Vokal" onclick="setPreset(this.dataset.p)">Vokal</button><button class="pill eqp" data-p="Rock" onclick="setPreset(this.dataset.p)">Rock</button><button class="pill eqp" data-p="Pop" onclick="setPreset(this.dataset.p)">Pop</button></div>
-        <div class="rw"><label for="eq0">60 Hz</label><input id="eq0" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(0,this.value)"><output id="eqv0">0</output></div><div class="rw"><label for="eq1">230 Hz</label><input id="eq1" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(1,this.value)"><output id="eqv1">0</output></div><div class="rw"><label for="eq2">910 Hz</label><input id="eq2" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(2,this.value)"><output id="eqv2">0</output></div><div class="rw"><label for="eq3">3.6 kHz</label><input id="eq3" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(3,this.value)"><output id="eqv3">0</output></div><div class="rw"><label for="eq4">14 kHz</label><input id="eq4" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(4,this.value)"><output id="eqv4">0</output></div>
+        <div class="chips" style="margin-top:0">
+          <button class="pill eqp" data-p="Flat" onclick="setPreset(this.dataset.p)">Flat</button>
+          <button class="pill eqp" data-p="Bass Boost" onclick="setPreset(this.dataset.p)">Bass Boost</button>
+          <button class="pill eqp" data-p="Treble" onclick="setPreset(this.dataset.p)">Treble</button>
+          <button class="pill eqp" data-p="Vokal" onclick="setPreset(this.dataset.p)">Vokal</button>
+          <button class="pill eqp" data-p="Rock" onclick="setPreset(this.dataset.p)">Rock</button>
+          <button class="pill eqp" data-p="Pop" onclick="setPreset(this.dataset.p)">Pop</button>
+        </div>
+        <div class="rw"><label for="eq0">60 Hz</label><input id="eq0" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(0,this.value)"><output id="eqv0">0</output></div>
+        <div class="rw"><label for="eq1">230 Hz</label><input id="eq1" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(1,this.value)"><output id="eqv1">0</output></div>
+        <div class="rw"><label for="eq2">910 Hz</label><input id="eq2" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(2,this.value)"><output id="eqv2">0</output></div>
+        <div class="rw"><label for="eq3">3.6 kHz</label><input id="eq3" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(3,this.value)"><output id="eqv3">0</output></div>
+        <div class="rw"><label for="eq4">14 kHz</label><input id="eq4" class="eqr" type="range" min="-12" max="12" step="1" value="0" oninput="setEqBand(4,this.value)"><output id="eqv4">0</output></div>
         <p id="eqn" class="sub s11" style="margin-top:8px"></p>
       </div>
     </div>
+
     <div class="mi">
-      <button class="mh" onclick="toggleSec('sl',this)"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.800z"/></svg><span>Timer Tidur</span><span id="slbadge" class="bd hide"></span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="mh" onclick="toggleSec('sl',this)">
+        <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <span>Timer Tidur</span>
+        <span id="slbadge" class="bd hide"></span>
+        <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
       <div id="sec-sl" class="ms hide">
-        <div class="chips" style="margin-top:0"><button class="pill sl" data-m="0" onclick="setSleep(0)">Mati</button><button class="pill sl" data-m="15" onclick="setSleep(15)">15 mnt</button><button class="pill sl" data-m="30" onclick="setSleep(30)">30 mnt</button><button class="pill sl" data-m="45" onclick="setSleep(45)">45 mnt</button><button class="pill sl" data-m="60" onclick="setSleep(60)">60 mnt</button><button class="pill sl" data-m="end" onclick="setSleep('end')">Akhir lagu</button></div>
+        <div class="chips" style="margin-top:0">
+          <button class="pill sl" data-m="0" onclick="setSleep(0)">Mati</button>
+          <button class="pill sl" data-m="15" onclick="setSleep(15)">15 mnt</button>
+          <button class="pill sl" data-m="30" onclick="setSleep(30)">30 mnt</button>
+          <button class="pill sl" data-m="45" onclick="setSleep(45)">45 mnt</button>
+          <button class="pill sl" data-m="60" onclick="setSleep(60)">60 mnt</button>
+          <button class="pill sl" data-m="end" onclick="setSleep('end')">Akhir lagu</button>
+        </div>
         <p id="sln" class="sub s11" style="margin-top:8px">Musik berhenti otomatis setelah waktu yang dipilih.</p>
       </div>
     </div>
+
     <div class="mi"><button class="mh" onclick="copyLink()"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Salin Tautan YouTube</span></button></div>
     <div class="mi"><button class="mh" onclick="openYT()"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Buka di YouTube</span></button></div>
     <div class="mi"><button class="mh" onclick="dlAudio()"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 20h16"/></svg><span>Unduh Audio</span></button></div>
   </div>
 </div>
 
+<!-- Liquid Glass Dock -->
 <nav id="dock" class="glass">
   <div id="lens"></div>
-  <button id="nav-home" class="di on" data-tab="home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.500 11.500h2.700V20a1 1 0 0 0 1 1H10v-5.500h4V21h3.800a1 1 0 0 0 1-1v-8.500h2.700z"/></svg><span>Home</span></button>
-  <button id="nav-search" class="di" data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M19.500 19.500l-3.800-3.800"/></svg><span>Search</span></button>
-  <button id="nav-library" class="di" data-tab="library"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="5" height="18" rx="1.500"/><rect x="10" y="3" width="5" height="18" rx="1.500"/><path d="m16.700 3.600 2-.5a1.500 1.500 0 0 1 1.800 1.100l3 13.800a1.500 1.500 0 0 1-1.100 1.800l-2 .5a1.500 1.500 0 0 1-1.800-1.100l-3-13.800a1.500 1.500 0 0 1 1.100-1.800z"/></svg><span>Library</span></button>
+  <button id="nav-home" class="di on" data-tab="home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 11.5h2.7V20a1 1 0 0 0 1 1H10v-5.5h4V21h3.8a1 1 0 0 0 1-1v-8.5h2.7z"/></svg><span>Home</span></button>
+  <button id="nav-search" class="di" data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M19.5 19.5l-3.8-3.8"/></svg><span>Search</span></button>
+  <button id="nav-library" class="di" data-tab="library"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="18" rx="1.5"/><path d="m16.7 3.6 2-.5a1.5 1.5 0 0 1 1.8 1.1l3 13.8a1.5 1.5 0 0 1-1.1 1.8l-2 .5a1.5 1.5 0 0 1-1.8-1.1l-3-13.8a1.5 1.5 0 0 1 1.1-1.8z"/></svg><span>Library</span></button>
 </nav>
+
 <div id="toast" class="glass"></div>
 
 <script type="module" src="/src/main.js"></script>
