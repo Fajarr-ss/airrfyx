@@ -34,6 +34,8 @@ import {
 } from './audio.js';
 
 let isLight = false;
+let accent = localStorage.getItem('airrfyx_accent') || 'emerald';
+let spotifyGlass = localStorage.getItem('airrfyx_spotify_glass') === '1';
 let tab = 'home';
 let ip = null;
 let hist = LS('airrfyx_history', []);
@@ -43,6 +45,48 @@ let libTab = 'liked';
 let results = [];
 let npt = '';
 let lq = { mode: 'search', q: '', channelId: '', channelName: '' };
+
+function applyThemePrefs() {
+  document.body.dataset.accent = accent;
+  document.body.classList.toggle('spotify-glass', spotifyGlass);
+  document.body.classList.toggle('light', isLight);
+
+  if ($('tlbl')) $('tlbl').textContent = isLight ? 'Light' : 'Dark';
+  if ($('setModeLbl')) $('setModeLbl').textContent = isLight ? 'Light' : 'Dark';
+
+  document.querySelectorAll('.theme-c').forEach((b) => {
+    b.classList.toggle('on', b.dataset.accent === accent);
+  });
+
+  const spBtn = $('spGlassBtn');
+  if (spBtn) {
+    spBtn.textContent = spotifyGlass ? 'Aktif' : 'Aktifkan';
+    spBtn.classList.toggle('on', spotifyGlass);
+  }
+}
+
+function setAccent(nextAccent) {
+  accent = nextAccent || 'emerald';
+  localStorage.setItem('airrfyx_accent', accent);
+  applyThemePrefs();
+  showToast('Warna UI diperbarui');
+}
+
+function toggleSpotifyGlass() {
+  spotifyGlass = !spotifyGlass;
+  localStorage.setItem('airrfyx_spotify_glass', spotifyGlass ? '1' : '0');
+  applyThemePrefs();
+  showToast(spotifyGlass ? 'Spotify Liquid Glass aktif' : 'Mode kaca standar aktif');
+}
+
+function openSettings() {
+  applyThemePrefs();
+  $('setModal')?.classList.add('open');
+}
+
+function closeSettings() {
+  $('setModal')?.classList.remove('open');
+}
 
 async function api(p) {
   const r = await fetch('/api/youtube?' + new URLSearchParams(p));
@@ -351,8 +395,7 @@ $('nf').addEventListener('submit', (e) => {
 
 function toggleTheme() {
   isLight = !isLight;
-  document.body.classList.toggle('light', isLight);
-  $('tlbl').textContent = isLight ? 'Light' : 'Dark';
+  applyThemePrefs();
 }
 
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
@@ -531,6 +574,10 @@ function hideSplash() {
 Object.assign(window, {
   openName,
   closeName,
+  openSettings,
+  closeSettings,
+  setAccent,
+  toggleSpotifyGlass,
   installApp,
   toggleTheme,
   switchTab,
@@ -565,6 +612,7 @@ Object.assign(window, {
 });
 
 initLyrics(seek);
+applyThemePrefs();
 applyRate();
 renderProfile();
 ui();
