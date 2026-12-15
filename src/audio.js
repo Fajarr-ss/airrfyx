@@ -23,7 +23,7 @@ let onTrackHistory = null;
 
 export const getCur = () => cur;
 export const getSec = () => sec;
-export const setQueue = (q) => { queue = q; };
+export const setQueue = (q) => { queue = Array.isArray(q) ? q : []; };
 export function setOnTrackHistory(fn) { onTrackHistory = fn; }
 
 function syncStage() {
@@ -33,8 +33,16 @@ function syncStage() {
   const onLyrics = activeStage === 'lyrics';
 
   lyrc?.classList.toggle('hide', !onLyrics);
-  cov?.classList.toggle('hide', onLyrics || videoMode);
-  ytw?.classList.toggle('hide', onLyrics || !videoMode);
+
+  if (ytw) {
+    const showVideo = !onLyrics && videoMode;
+    ytw.classList.toggle('bg-yt', !showVideo);
+    ytw.classList.toggle('hide', onLyrics && !cur);
+  }
+
+  if (cov) {
+    cov.classList.toggle('hide', onLyrics || videoMode);
+  }
 
   $('sc')?.classList.toggle('on', !onLyrics);
   $('sl')?.classList.toggle('on', onLyrics);
@@ -46,8 +54,10 @@ function syncStage() {
 export function setStage(s) {
   activeStage = s === 'lyrics' ? 'lyrics' : 'cover';
   syncStage();
+  if (activeStage === 'lyrics' && cur) {
+    fetchLyrics(cur, getCur, getSec);
+  }
 }
-window.setStage = setStage;
 
 export function toggleVideoMode() {
   videoMode = !videoMode;
@@ -55,7 +65,6 @@ export function toggleVideoMode() {
   syncStage();
   if (typeof window.closeMenu === 'function') window.closeMenu();
 }
-window.toggleVideoMode = toggleVideoMode;
 
 function ytCmd(func, args = []) {
   const f = getYt();
@@ -75,12 +84,14 @@ export function applyRate() {
   if (!tr) return;
   tr.value = tempo;
   tr.disabled = false;
-  $('tempoV').textContent = tempo.toFixed(2) + '×';
-  $('semiR').value = semi;
-  $('semiR').disabled = true;
-  $('semiV').textContent = (semi > 0 ? '+' : '') + semi;
-  $('tpn').textContent = 'Mode pemutar YouTube: penggeser nada & equalizer dinonaktifkan.';
-  $('tpbadge').classList.toggle('hide', tempo === 1);
+  if ($('tempoV')) $('tempoV').textContent = tempo.toFixed(2) + '×';
+  if ($('semiR')) {
+    $('semiR').value = semi;
+    $('semiR').disabled = true;
+  }
+  if ($('semiV')) $('semiV').textContent = (semi > 0 ? '+' : '') + semi;
+  if ($('tpn')) $('tpn').textContent = 'Mode pemutar YouTube: kontrol nada dinonaktifkan.';
+  $('tpbadge')?.classList.toggle('hide', tempo === 1);
   updEqUi();
 }
 
@@ -105,19 +116,9 @@ export function resetTp() {
 }
 
 function updEqUi() {
-  if (!$('eqn')) return;
-  document.querySelectorAll('.eqr').forEach((r, i) => {
-    r.value = 0;
-    r.disabled = true;
-    $('eqv' + i).textContent = '0';
-  });
-  document.querySelectorAll('.eqp').forEach((b) => {
-    b.disabled = true;
-    b.classList.remove('on');
-  });
-  $('eqn').textContent = 'Equalizer tidak tersedia pada mode pemutar YouTube.';
-  $('eqbadge').classList.add('hide');
-  $('mmb').classList.toggle('on', tempo !== 1 || !!sleepEnd);
+  if ($('eqn')) $('eqn').textContent = 'Equalizer tidak tersedia pada mode pemutar YouTube.';
+  $('eqbadge')?.classList.add('hide');
+  $('mmb')?.classList.toggle('on', tempo !== 1 || !!sleepEnd || sleepAtEnd || videoMode);
 }
 
 export function setEqBand() { updEqUi(); }
@@ -147,6 +148,8 @@ export function setSleep(m) {
     sleepT = setTimeout(sleepFire, m * 60000);
     sleepTick = setInterval(updSleep, 15000);
     showToast(`Timer tidur ${m} menit`);
+  } else {
+    showToast('Timer tidur dimatikan');
   }
   updSleep();
   updEqUi();
@@ -155,6 +158,7 @@ export function setSleep(m) {
 function sleepFire() {
   clearSleep();
   updSleep();
+  updEqUi();
   pauseAudio();
 }
 
@@ -162,8 +166,10 @@ export function updSleep() {
   if (!$('sln')) return;
   const left = sleepEnd ? Math.max(1, Math.ceil((sleepEnd - Date.now()) / 60000)) : 0;
   const b = $('slbadge');
-  b.classList.toggle('hide', !(left || sleepAtEnd));
-  b.textContent = sleepAtEnd ? 'Akhir lagu' : left + ' mnt';
+  if (b) {
+    b.classList.toggle('hide', !(left || sleepAtEnd));
+    b.textContent = sleepAtEnd ? 'Akhir lagu' : left + ' mnt';
+  }
   $('sln').textContent = sleepAtEnd
     ? 'Musik berhenti saat lagu ini selesai.'
     : left
@@ -213,12 +219,16 @@ window.addEventListener('message', (e) => {
   let d;
   try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
   if (!d || typeof d !== 'object') return;
+
   if (d.event === 'infoDelivery' && d.info) {
-    if (typeof d.info.currentTime === 'number') sec = d.info.currentTime;
-    if (typeof d.info.duration === 'number' && d.info.duration > 0) dur = Math.round(d.info.duration);
-    if (d.info.playerState === 1) {
+    if (typeof d.info.currentTime === 'number' && d.info.currentTime >= 0) {
+      sec = d.info.currentTime;
+    }
+    if (typeof d.info.duration === 'number' && d.info.duration > 0) {
+      dur = Math.round(d.info.duration);
+    }
+    if (d.info.playerState === 1 && !userPaused) {
       isPlaying = true;
-      userPaused = false;
       setPlay(true);
       startTick();
       syncMediaSession();
@@ -257,7 +267,7 @@ export function resumeAudio() {
   const f = getYt();
   if (!cur || !f) return;
   userPaused = false;
-  if (!f.src || f.src === 'about:blank') {
+  if (!f.src || f.src === 'about:blank' || !f.src.includes(cur.id)) {
     f.src = embedUrl(cur.id);
   } else {
     ytCmd('playVideo');
@@ -286,17 +296,17 @@ export function ui() {
   const s = sec | 0;
   if (s !== lS) {
     lS = s;
-    $('te').textContent = fmt(s);
+    if ($('te')) $('te').textContent = fmt(s);
   }
   if (dur !== lD) {
     lD = dur;
-    $('td').textContent = dur > 0 ? fmt(dur) : '0:00';
+    if ($('td')) $('td').textContent = dur > 0 ? fmt(dur) : '0:00';
   }
   lySync(sec);
 }
 
 function startTick() {
-  stopTick();
+  if (tickId) return;
   tickId = setInterval(() => {
     if (!isPlaying || !cur || userPaused) return;
     sec += 0.25 * tempo;
@@ -304,6 +314,7 @@ function startTick() {
       if (sleepAtEnd) {
         clearSleep();
         updSleep();
+        updEqUi();
         pauseAudio();
       } else if (isRep) {
         seek(0);
@@ -350,6 +361,8 @@ export function loadTrack(t, label = 'Airrfyx', updateLikeUi = null) {
   };
   sec = 0;
   dur = cur._exact ? Math.round(t.durationSec) : 0;
+  lS = -1;
+  lD = -1;
   ui();
 
   const hdUrl = `https://i.ytimg.com/vi/${cur.id}/maxresdefault.jpg`;
@@ -370,11 +383,13 @@ export function loadTrack(t, label = 'Airrfyx', updateLikeUi = null) {
       try {
         f.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), '*');
       } catch {}
+      if (tempo !== 1) ytCmd('setPlaybackRate', [tempo]);
     };
     f.src = embedUrl(cur.id);
   }
 
   isPlaying = true;
+  stopTick();
   startTick();
   setPlay(true);
   wake();
@@ -382,7 +397,7 @@ export function loadTrack(t, label = 'Airrfyx', updateLikeUi = null) {
 
   if (typeof updateLikeUi === 'function') updateLikeUi();
   if (typeof onTrackHistory === 'function') onTrackHistory(cur);
-  fetchLyrics(cur, getCur, getSec, (d) => { dur = d; ui(); });
+  fetchLyrics(cur, getCur, getSec);
 }
 
 export function closeNow() {
@@ -419,10 +434,18 @@ export function next() {
     resumeAudio();
     return;
   }
-  step(1);
+  if (queue.length > 1) {
+    step(1);
+  } else if (cur) {
+    seek(0);
+    resumeAudio();
+  }
 }
 
-export const prev = () => step(-1);
+export const prev = () => {
+  if (queue.length > 1) step(-1);
+  else if (cur) seek(0);
+};
 
 export function toggleShuf() {
   isShuf = !isShuf;
